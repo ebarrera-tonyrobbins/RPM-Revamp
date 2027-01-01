@@ -18,12 +18,20 @@ This is a long-running effort with no fixed end date. It's separate from the RPM
 - **Theme tokens in one shared file** (colors, type scale, spacing, radii), named to match the Figma variables.
 - Keep components small and reusable. Before adding any other library, explain why in plain words.
 
+## Design system
+- **affectUI is the base** of the whole design system. Follow [docs/design-system/rules.md](docs/design-system/rules.md).
+- Use the affectUI MCP to search and pull components. Setup: [docs/design-system/affectui.md](docs/design-system/affectui.md).
+- This repo is public. Commit **MIT** items only. Never commit Pro source or keys.
+- Do theming first: [docs/design-system/theming.md](docs/design-system/theming.md). Brand values are still placeholders.
+
 ## Working with Figma
 Esteban works in Figma and Claude Code at the same time. Figma is the source of truth for how things look. Code is the source of truth for how things behave. When they disagree, or a screen has no design yet, say so and propose something instead of guessing silently.
 
 ## Where things live
 - LIBRARY.md: lookup guide for any RPM question. Start here.
 - README.md: index of this repository.
+- docs/design-system/: affectUI setup, rules, theming plan, and draft component map.
+- The Next.js app lives at the repo root (`src/`, `package.json`). Run `npm install && npm run dev`.
 - course/: the original course material. course/transcripts/ has the audio transcripts; course/reading/ and course/source-pdfs/ have the workbooks and guides. The **Time of Your Life (TOYL) main course is the primary reference** and wins any conflict on how RPM works. Course material wins over summaries and notes.
 - rpm-master-context.md: a detailed summary of the three RPM courses (TOYL main course, mini course, RPM Fast Track). It's very large (~42k words), so read only the sections you need.
 - notes/: distilled notes, session notes, and Esteban's course notebook. Distilled notes are working drafts.
