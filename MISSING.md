@@ -1,11 +1,10 @@
 # Missing or incomplete items — RPM additions, January 1, 2027
 
+The 2026 RPM workbook PDF, the Oct 2026 master calendar PDF, and the 2025 RPM digital manual (PDF and page-by-page text) are now in the repository. See [README.md](README.md) and [LIBRARY.md](LIBRARY.md).
+
 | Item | Link | Status and reason |
 |---|---|---|
-| RPM26 Manual - interactive.pdf (original PDF) | https://rriteam.slack.com/files/U0BNGU5HBJN/F0B43BMQBNJ/rpm26_manual_-_interactive.pdf | **Text collected, PDF not.** The Slack connector returns only extracted text for PDFs, not the file itself. The full text of all 188 pages is in [course/reading/rpm-2026-manual/rpm26-manual-interactive.md](course/reading/rpm-2026-manual/rpm26-manual-interactive.md), and the raw extraction is in [course/source/slack-extractions/](course/source/slack-extractions/rpm26-manual-interactive.slack-extract.txt). Layout and images are not included. To add the PDF, download it from Slack by hand and put it in `course/source-pdfs/`. |
-| RPM Digital Workbook 2026.pdf | https://rriteam.slack.com/files/U0BNGU5HBJN/F0CBBP6UQCV/rpm_digital_workbook_2026.pdf | **Duplicate.** Same size (4,031,267 bytes) and identical extracted text as the RPM26 Manual, so it is stored once. |
-| RPM Oct 2026 Master Calendar V3 (original PDF) | https://rriteam.slack.com/files/U0BNGU5HBJN/F0CBKFA2ZN1/rpm_oct_2026_master_calendar_v3.pdf | **Text collected, PDF not** (same connector limitation). Text: [research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md). It is a table, so columns may be interleaved. |
-| RPM25 Manual_Digital.pdf | https://rriteam.slack.com/files/U0BNGU5HBJN/F097WQY9NTB/rpm25_manual_digital.pdf | **Not collected.** 14.3 MB, over the Slack connector's 10 MB file limit ("file_too_large"), and no copy was found on the shared computer or in Drive. So it could not be compared with `course/source-pdfs/rpm-guide.pdf` (49 pages, 6.5 MB, created April 30, 2025). Download it from Slack by hand to compare. |
+| RPM Digital Workbook 2026.pdf | https://rriteam.slack.com/files/U0BNGU5HBJN/F0CBBP6UQCV/rpm_digital_workbook_2026.pdf | **Duplicate.** Same size (4,031,267 bytes) and identical extracted text as the RPM26 Manual, so it is stored once as [course/source-pdfs/rpm26-manual-interactive.pdf](course/source-pdfs/rpm26-manual-interactive.pdf). |
 | Figma: RPM-2025 | https://www.figma.com/design/eUAUTNd1aX0RGaPILN5RrM/RPM-2025 | **Not readable.** Figma returned "Figma could not access the requested file" for Esteban's account. Link recorded in [design/figma-references.md](design/figma-references.md). |
 | Figma: High-Fidelity | https://www.figma.com/design/nIZ2pVC7XyDgjBuuJvIDLy/High-Fidelity | **Not readable**, same reason. Link recorded. |
 | Figma: RPM - 2024 Changes | https://www.figma.com/design/RlwGBfmCH9H8GmGMpLpQ5Y/RPM---2024-Changes | **Not readable**, same reason. Link recorded. |

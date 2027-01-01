@@ -12,7 +12,7 @@ Follow this procedure for every RPM question:
 2. **Confirm in the verbatim course material.** Open the transcripts and reading documents named in the topic index. Quote or paraphrase from those files. Cite the file path, plus the track (for audio) or page (for workbooks, cards, and the guide).
 3. **Apply the source hierarchy.**
    - **Course material wins** over notes, quizzes, and product drafts.
-   - Within course material, the **Time of Your Life (TOYL) main course is primary**. Its audio transcripts come first; the TOYL workbook and summary cards come next. The TOYL Mini-Course, RPM Fast Track audio, the 2025 guide, and the 2026 RPM workbook text are secondary.
+   - Within course material, the **Time of Your Life (TOYL) main course is primary**. Its audio transcripts come first; the TOYL workbook and summary cards come next. The TOYL Mini-Course, RPM Fast Track audio, the 2025 guide, the 2025 RPM manual, and the 2026 RPM workbook are secondary.
    - **Notes win over product drafts.** Distilled notes and session notes are working summaries. If a note conflicts with a course file, the course file wins.
    - **Product drafts, quizzes, mockups, and OUTCOME™ / Tony AI files are not method sources.** Use them only for questions about product proposals, quiz items, or the separate Tony AI integration. They do not decide how RPM works.
 4. **Cite what you used.** Name the file path and the track or page, for example: `course/transcripts/01-time-of-your-life/session-05/07-how-to-use-rpm-blocks.md` (TOYL Day 5, track 7) and `course/reading/time-of-your-life/workbook/day-05-how-to-get-what-you-really-want-the-power-of-chunking.md` (workbook p. 62).
@@ -30,6 +30,7 @@ Follow this procedure for every RPM question:
 | Mini WB p.x | Mini-Course workbook, PDF page | `course/reading/time-of-your-life-mini-course/workbook/` |
 | FT S# | RPM Fast Track audio, session 1–7 | `course/transcripts/03-rpm-fast-track/session-0#/` |
 | Guide / FT Guide p.x | 2025 RPM guide, PDF page | `course/reading/rpm-fast-track/guide/` |
+| RPM25 Manual p.x | 2025 RPM manual (digital), PDF page | `course/reading/rpm-2025-manual/rpm25-manual-digital.md` |
 | RPM26 p.x | 2026 RPM workbook, PDF page | `course/reading/rpm-2026-manual/rpm26-manual-interactive.md` |
 
 Workbook pages in the reading files are marked `*— p. N —*`. Mini-workbook and 2025-guide citations in the notes use PDF pages (printed folio is usually PDF − 1). [course/INDEX.md](course/INDEX.md) lists every transcript and reading document.
@@ -48,9 +49,6 @@ Further gaps recorded in the master context (not in the README list, but still a
 
 The following were not collected, or were collected only in part, with the January 1, 2027 additions. [MISSING.md](MISSING.md) has the full list and reasons.
 
-- **2026 RPM workbook PDF:** the 188-page text is in [course/reading/rpm-2026-manual/](course/reading/rpm-2026-manual/rpm26-manual-interactive.md); the original PDF, layout, and images were not collected. "RPM Digital Workbook 2026" is the same file and is stored once.
-- **Oct 2026 master calendar PDF:** the text is in [research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md); the original PDF was not collected. The text is a table, so columns may be interleaved.
-- **RPM25 Manual_Digital.pdf:** not collected. It is over the Slack 10 MB file limit, so it could not be compared with the 2025 guide already in this repository.
 - **Earlier RPM Figma files:** RPM-2025, High-Fidelity, RPM - 2024 Changes, and the Global Search flowchart could not be opened. Links are in [design/figma-references.md](design/figma-references.md).
 - **Granola transcripts** for the Dec 4, 9, 14, and 16 meetings: AI summaries are in [meetings/](meetings/); transcripts need a paid Granola plan. The Dec 14 shared-screen screenshots were not exported.
 - **Help Center videos:** page text and Vimeo links are in [research/old-app/help-center/](research/old-app/help-center/README.md); the videos were not transcribed.
@@ -153,11 +151,12 @@ Each row names the concept, then the files that actually cover it. Confirm in th
 
 Master context §16 indexes more stories and metaphors.
 
-### 2026 RPM workbook
+### 2025 and 2026 RPM manuals
 
 | Concept | Where to read |
 |---|---|
-| **2026 RPM workbook ("Master Your Time & Design Your Life")** | Full text: [course/reading/rpm-2026-manual/rpm26-manual-interactive.md](course/reading/rpm-2026-manual/rpm26-manual-interactive.md). Sections: 1. Introduction (p. 7), 2. The Seven Principles of Power (p. 17), 3. The Three Skills of Achievement (p. 107), 4. RPM Power Strategies (p. 171). Page numbers are PDF pages. This is extracted text, not a substitute for the TOYL audio. Confirm method questions in the TOYL course files. |
+| **2025 RPM manual ("Master Your Time & Design Your Life", digital)** | Original PDF: [course/source-pdfs/rpm25-manual-digital.pdf](course/source-pdfs/rpm25-manual-digital.pdf). Full text: [course/reading/rpm-2025-manual/rpm25-manual-digital.md](course/reading/rpm-2025-manual/rpm25-manual-digital.md). 218 PDF pages, updated July 2025. Sections: 1. Introduction (p. 7), 2. The Seven Principles of Power (p. 17), 3. The Three Skills of Achievement (p. 105), 4. RPM Enterprise Management (p. 169), 5. RPM Power Strategies (p. 201). This is a different file from the 49-page 2025 Fast Track guide. Secondary to TOYL. Confirm method questions in the TOYL course files. |
+| **2026 RPM workbook ("Master Your Time & Design Your Life")** | Original PDF: [course/source-pdfs/rpm26-manual-interactive.pdf](course/source-pdfs/rpm26-manual-interactive.pdf). Full text: [course/reading/rpm-2026-manual/rpm26-manual-interactive.md](course/reading/rpm-2026-manual/rpm26-manual-interactive.md). Sections: 1. Introduction (p. 7), 2. The Seven Principles of Power (p. 17), 3. The Three Skills of Achievement (p. 107), 4. RPM Power Strategies (p. 171). Page numbers are PDF pages. "RPM Digital Workbook 2026" is the same file. Secondary to TOYL. Confirm method questions in the TOYL course files. |
 
 ### Old RPM app: history, support issues, help docs
 
@@ -238,10 +237,11 @@ Labels: **verbatim course** · **distilled notes** · **product draft** · **qui
 | [course/reading/time-of-your-life/summary-cards/](course/reading/time-of-your-life/summary-cards/) | verbatim course | TOYL summary cards, 42 pages, one file per day. Short printed recaps. |
 | [course/reading/time-of-your-life-mini-course/workbook/](course/reading/time-of-your-life-mini-course/workbook/) | verbatim course | Mini workbook, 12 pages. Part 2 pages cover chunking because the video is missing. |
 | [course/reading/rpm-fast-track/guide/](course/reading/rpm-fast-track/guide/) | verbatim course | 2025 guide, 49 pages. Current language; omits weekly ritual, categories, projects, C-M-C, decisions. |
-| [course/reading/rpm-2026-manual/rpm26-manual-interactive.md](course/reading/rpm-2026-manual/rpm26-manual-interactive.md) | verbatim course | 2026 RPM workbook, "Master Your Time & Design Your Life", 188 PDF pages. Same content as "RPM Digital Workbook 2026". Text only; layout and images not included. Confirm method questions in the TOYL files. |
+| [course/reading/rpm-2025-manual/rpm25-manual-digital.md](course/reading/rpm-2025-manual/rpm25-manual-digital.md) | verbatim course | 2025 RPM manual, "Master Your Time & Design Your Life", 218 PDF pages. Full page-by-page text of [course/source-pdfs/rpm25-manual-digital.pdf](course/source-pdfs/rpm25-manual-digital.pdf). Different from the 49-page Fast Track guide. Confirm method questions in the TOYL files. |
+| [course/reading/rpm-2026-manual/rpm26-manual-interactive.md](course/reading/rpm-2026-manual/rpm26-manual-interactive.md) | verbatim course | 2026 RPM workbook, "Master Your Time & Design Your Life", 188 PDF pages. Same content as "RPM Digital Workbook 2026". Text of [course/source-pdfs/rpm26-manual-interactive.pdf](course/source-pdfs/rpm26-manual-interactive.pdf). Confirm method questions in the TOYL files. |
 | [course/source/slack-extractions/](course/source/slack-extractions/rpm26-manual-interactive.slack-extract.txt) | verbatim course | Unformatted Slack text extractions of the 2026 manual and the Oct 2026 master calendar. |
 | [course/reading/figures/](course/reading/figures/) | verbatim course | Page images for form, table, and diagram pages (`toyl-workbook`, `toyl-summary-cards`, `mini-workbook`, `rpm-guide`). |
-| [course/source-pdfs/](course/source-pdfs/) | verbatim course | Original PDFs: `toyl-workbook.pdf`, `toyl-summary-cards.pdf`, `mini-workbook.pdf`, `rpm-guide.pdf`. |
+| [course/source-pdfs/](course/source-pdfs/) | verbatim course | Original PDFs: `toyl-workbook.pdf`, `toyl-summary-cards.pdf`, `mini-workbook.pdf`, `rpm-guide.pdf`, `rpm25-manual-digital.pdf`, `rpm26-manual-interactive.pdf`, `rpm-oct-2026-master-calendar-v3.pdf`. |
 | [course/source/](course/source/) | verbatim course | Catalog metadata (`programs.json`, `manifest.json`, `local-audio.json`, `reading_index.json`) and PDF text/XML extractions. |
 | [course/tools/](course/tools/) | repo guide | Archived transcription/conversion scripts and summary-card patches. Not method content. |
 
@@ -331,7 +331,7 @@ Labels: **verbatim course** · **distilled notes** · **product draft** · **qui
 | [research/slack/2026-04-03-rpm-email-reminders-request.md](research/slack/2026-04-03-rpm-email-reminders-request.md) | old-app research | Customer request for email and reminders with the to-do list. |
 | [research/slack/2026-12-22-vanessa-duarte-rpm-ai-vs-tony-ai-training.md](research/slack/2026-12-22-vanessa-duarte-rpm-ai-vs-tony-ai-training.md) | product draft | RPM software AI vs Tony AI training content. |
 | [research/inspiration/esteban-self-dm-rpm-inspiration.md](research/inspiration/esteban-self-dm-rpm-inspiration.md) | product draft | Esteban's RPM inspiration saves, with images. |
-| [research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md) | old-app research | Oct 2026 RPM event run-of-show. |
+| [research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md) | old-app research | Oct 2026 RPM event run-of-show. Text of [course/source-pdfs/rpm-oct-2026-master-calendar-v3.pdf](course/source-pdfs/rpm-oct-2026-master-calendar-v3.pdf). The text is a table, so columns may be interleaved. |
 
 ### `meetings/` — Granola notes
 
