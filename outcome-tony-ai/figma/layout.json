@@ -1,0 +1,574 @@
+{
+ "v3": [
+  [
+   "Open decisions / notes",
+   [
+    {
+     "key": "v3-00",
+     "label": "Open decisions: notes page"
+    }
+   ]
+  ],
+  [
+   "Entry points & onboarding",
+   [
+    {
+     "key": "v3-01",
+     "label": "Entry: Programs, RPM key art card"
+    },
+    {
+     "key": "v3-02",
+     "label": "Entry: top-left menu, RPM (NEW)"
+    },
+    {
+     "key": "v3-03",
+     "label": "Welcome: “Stop scheduling busywork”"
+    },
+    {
+     "key": "v3-04",
+     "label": "Onboarding: planning day & time"
+    },
+    {
+     "key": "v3-05",
+     "label": "Onboarding: brain dump by voice"
+    },
+    {
+     "key": "v3-06",
+     "label": "Onboarding: first-week call with Tony"
+    },
+    {
+     "key": "v3-07",
+     "label": "Onboarding: Tony drafted your first blocks"
+    },
+    {
+     "key": "v3-08",
+     "label": "Returning user: “Welcome back, Esteban”"
+    }
+   ]
+  ],
+  [
+   "Home",
+   [
+    {
+     "key": "v3-09",
+     "label": "Home: starting out"
+    },
+    {
+     "key": "v3-10",
+     "label": "Home: your first week"
+    },
+    {
+     "key": "v3-11",
+     "label": "Home: Five to Thrive (All mode)"
+    },
+    {
+     "key": "v3-12",
+     "label": "Home: Five to Thrive (Must mode)"
+    }
+   ]
+  ],
+  [
+   "Week plan",
+   [
+    {
+     "key": "v3-13",
+     "label": "Week plan (All mode)"
+    }
+   ]
+  ],
+  [
+   "Day & close out",
+   [
+    {
+     "key": "v3-14",
+     "label": "Day: Tuesday, Jan 13 (All mode)"
+    },
+    {
+     "key": "v3-15",
+     "label": "Day: Tuesday, Jan 13 (Must mode)"
+    },
+    {
+     "key": "v3-16",
+     "label": "Day: close out Tuesday"
+    }
+   ]
+  ],
+  [
+   "Block / Result detail",
+   [
+    {
+     "key": "v3-17",
+     "label": "Block: starting out"
+    },
+    {
+     "key": "v3-18",
+     "label": "Block detail: Massive Action Plan"
+    }
+   ]
+  ],
+  [
+   "Categories & vision",
+   [
+    {
+     "key": "v3-19",
+     "label": "Categories list"
+    },
+    {
+     "key": "v3-20",
+     "label": "Category detail: Peak Vitality"
+    }
+   ]
+  ],
+  [
+   "Capture & sort",
+   [
+    {
+     "key": "v3-21",
+     "label": "Capture sheet"
+    },
+    {
+     "key": "v3-23",
+     "label": "Plan My Week: sort your captures"
+    },
+    {
+     "key": "v3-29",
+     "label": "Capture sorted: “Result added” confirmation"
+    }
+   ]
+  ],
+  [
+   "Plan My Week",
+   [
+    {
+     "key": "v3-22",
+     "label": "Plan My Week: review & celebrate"
+    },
+    {
+     "key": "v3-24",
+     "label": "Plan My Week: build blocks"
+    },
+    {
+     "key": "v3-25",
+     "label": "Plan My Week: pick your top Results"
+    },
+    {
+     "key": "v3-26",
+     "label": "Plan My Week: protect the time"
+    }
+   ]
+  ],
+  [
+   "Tony coaching & nudges",
+   [
+    {
+     "key": "v3-27",
+     "label": "Tony chat: planning check-in"
+    },
+    {
+     "key": "v3-28",
+     "label": "“This one keeps moving” nudge"
+    }
+   ]
+  ]
+ ],
+ "alex": [
+  [
+   "Bottom tabs",
+   [
+    {
+     "key": "alex-03",
+     "label": "Tab: Home (stub)"
+    },
+    {
+     "key": "alex-04",
+     "label": "Tab: Tony AI"
+    },
+    {
+     "key": "alex-05",
+     "label": "Tab: Programs (stub)"
+    }
+   ]
+  ],
+  [
+   "RPM Home",
+   [
+    {
+     "key": "alex-01",
+     "label": "RPM Home (Week toggle), full page"
+    },
+    {
+     "key": "alex-02",
+     "label": "RPM Home (Day toggle), full page"
+    }
+   ]
+  ],
+  [
+   "Categories",
+   [
+    {
+     "key": "alex-06",
+     "label": "Categories list"
+    },
+    {
+     "key": "alex-07",
+     "label": "Category detail: Peak Vitality (set up)"
+    },
+    {
+     "key": "alex-08",
+     "label": "Category detail: Family First (not set up)"
+    }
+   ]
+  ],
+  [
+   "Week & Day plan",
+   [
+    {
+     "key": "alex-09",
+     "label": "Week: List view"
+    },
+    {
+     "key": "alex-10",
+     "label": "Week: List, Must only"
+    },
+    {
+     "key": "alex-11",
+     "label": "Day: Calendar view (Mon, Dec 7)"
+    },
+    {
+     "key": "alex-12",
+     "label": "Day: Calendar, Must only"
+    },
+    {
+     "key": "alex-13",
+     "label": "Day: Schedule view (Mon, Dec 7)"
+    },
+    {
+     "key": "alex-14",
+     "label": "Day: Schedule, Must only"
+    },
+    {
+     "key": "alex-16",
+     "label": "Next week (Dec 14–20): empty state"
+    }
+   ]
+  ]
+ ],
+ "v2": [
+  [
+   "Entry points & onboarding",
+   [
+    {
+     "key": "v2-01",
+     "label": "Entry: Programs, RPM key art card"
+    },
+    {
+     "key": "v2-02",
+     "label": "Entry: top-left menu, RPM (NEW)"
+    },
+    {
+     "key": "v2-03",
+     "label": "Welcome: “Stop scheduling busywork”"
+    },
+    {
+     "key": "v2-04",
+     "label": "Onboarding: planning day & time"
+    },
+    {
+     "key": "v2-05",
+     "label": "Onboarding: brain dump by voice"
+    },
+    {
+     "key": "v2-06",
+     "label": "Onboarding: first-week call with Tony"
+    },
+    {
+     "key": "v2-07",
+     "label": "Onboarding: Tony drafted your first blocks"
+    },
+    {
+     "key": "v2-08",
+     "label": "Returning user: “Welcome back, Esteban”"
+    }
+   ]
+  ],
+  [
+   "Home",
+   [
+    {
+     "key": "v2-09",
+     "label": "Home: starting out"
+    },
+    {
+     "key": "v2-10",
+     "label": "Home: your first week"
+    },
+    {
+     "key": "v2-11",
+     "label": "Home: Five to Thrive (All mode)"
+    },
+    {
+     "key": "v2-12",
+     "label": "Home: Five to Thrive (Must mode)"
+    }
+   ]
+  ],
+  [
+   "Week plan",
+   [
+    {
+     "key": "v2-13",
+     "label": "Week plan (All mode)"
+    }
+   ]
+  ],
+  [
+   "Day & close out",
+   [
+    {
+     "key": "v2-14",
+     "label": "Day: Tuesday, Jan 13 (All mode)"
+    },
+    {
+     "key": "v2-15",
+     "label": "Day: Tuesday, Jan 13 (Must mode)"
+    },
+    {
+     "key": "v2-16",
+     "label": "Day: close out Tuesday"
+    }
+   ]
+  ],
+  [
+   "Block / Result detail",
+   [
+    {
+     "key": "v2-17",
+     "label": "Block: starting out"
+    },
+    {
+     "key": "v2-18",
+     "label": "Block detail: Massive Action Plan"
+    }
+   ]
+  ],
+  [
+   "Categories & vision",
+   [
+    {
+     "key": "v2-19",
+     "label": "Categories list"
+    },
+    {
+     "key": "v2-20",
+     "label": "Category detail: Peak Vitality"
+    }
+   ]
+  ],
+  [
+   "Capture & sort",
+   [
+    {
+     "key": "v2-21",
+     "label": "Capture sheet"
+    },
+    {
+     "key": "v2-23",
+     "label": "Plan My Week: sort your captures"
+    },
+    {
+     "key": "v2-29",
+     "label": "Capture sorted: “Result added” confirmation"
+    }
+   ]
+  ],
+  [
+   "Plan My Week",
+   [
+    {
+     "key": "v2-22",
+     "label": "Plan My Week: review & celebrate"
+    },
+    {
+     "key": "v2-24",
+     "label": "Plan My Week: build blocks"
+    },
+    {
+     "key": "v2-25",
+     "label": "Plan My Week: pick your top Results"
+    },
+    {
+     "key": "v2-26",
+     "label": "Plan My Week: protect the time"
+    }
+   ]
+  ],
+  [
+   "Tony coaching & nudges",
+   [
+    {
+     "key": "v2-27",
+     "label": "Tony chat: planning check-in"
+    },
+    {
+     "key": "v2-28",
+     "label": "“This one keeps moving” nudge"
+    }
+   ]
+  ]
+ ],
+ "v1": [
+  [
+   "Entry points & onboarding",
+   [
+    {
+     "key": "v1-01",
+     "label": "Entry: Programs, RPM key art card"
+    },
+    {
+     "key": "v1-02",
+     "label": "Entry: top-left menu, RPM (NEW)"
+    },
+    {
+     "key": "v1-03",
+     "label": "Welcome: “Stop scheduling busywork”"
+    },
+    {
+     "key": "v1-04",
+     "label": "Onboarding: planning day & time"
+    },
+    {
+     "key": "v1-05",
+     "label": "Onboarding: brain dump by voice"
+    },
+    {
+     "key": "v1-06",
+     "label": "Onboarding: first-week call with Tony"
+    },
+    {
+     "key": "v1-07",
+     "label": "Onboarding: Tony drafted your first blocks"
+    },
+    {
+     "key": "v1-08",
+     "label": "Returning user: “Welcome back, Esteban”"
+    }
+   ]
+  ],
+  [
+   "Home",
+   [
+    {
+     "key": "v1-09",
+     "label": "Home: starting out"
+    },
+    {
+     "key": "v1-10",
+     "label": "Home: your first week"
+    },
+    {
+     "key": "v1-11",
+     "label": "Home: Five to Thrive"
+    }
+   ]
+  ],
+  [
+   "Week plan",
+   [
+    {
+     "key": "v1-12",
+     "label": "Week plan"
+    }
+   ]
+  ],
+  [
+   "Day & close out",
+   [
+    {
+     "key": "v1-13",
+     "label": "Day: Tuesday, Jan 13"
+    },
+    {
+     "key": "v1-14",
+     "label": "Day: close out Tuesday"
+    }
+   ]
+  ],
+  [
+   "Block / Result detail",
+   [
+    {
+     "key": "v1-15",
+     "label": "Block: starting out"
+    },
+    {
+     "key": "v1-16",
+     "label": "Block detail: Massive Action Plan"
+    }
+   ]
+  ],
+  [
+   "Categories & vision",
+   [
+    {
+     "key": "v1-17",
+     "label": "Categories list"
+    },
+    {
+     "key": "v1-18",
+     "label": "Category detail: Peak Vitality"
+    }
+   ]
+  ],
+  [
+   "Capture & sort",
+   [
+    {
+     "key": "v1-19",
+     "label": "Capture sheet"
+    },
+    {
+     "key": "v1-21",
+     "label": "Plan My Week: sort your captures"
+    },
+    {
+     "key": "v1-27",
+     "label": "Capture sorted: “Category added” confirmation"
+    }
+   ]
+  ],
+  [
+   "Plan My Week",
+   [
+    {
+     "key": "v1-20",
+     "label": "Plan My Week: review & celebrate"
+    },
+    {
+     "key": "v1-22",
+     "label": "Plan My Week: build blocks"
+    },
+    {
+     "key": "v1-23",
+     "label": "Plan My Week: pick your top Results"
+    },
+    {
+     "key": "v1-24",
+     "label": "Plan My Week: protect the time"
+    }
+   ]
+  ],
+  [
+   "Tony coaching & nudges",
+   [
+    {
+     "key": "v1-25",
+     "label": "Tony chat: planning check-in"
+    },
+    {
+     "key": "v1-26",
+     "label": "“This one keeps moving” nudge"
+    }
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,2356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tony Robbins App — RPM Tab (POC)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#171C32; --inactive:#8A90B0;
+  --purple:#7B2FF2; --indigo:#2A2258; --mint:#A8E05F;
+  --r-card:22px;
+}
+html,body{height:100%}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:#0A0D14;
+  background-image:radial-gradient(70% 55% at 50% 0%,#17203A 0%,#0A0D14 70%);
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:16px;overflow-x:hidden;
+}
+.fit{position:relative;flex:none}
+.stage{position:absolute;top:0;left:0;transform-origin:top left;
+  display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone{
+  width:413px;padding:10px;border-radius:60px;background:#07080C;
+  box-shadow:0 0 0 2px #23262F,0 40px 90px rgba(0,0,0,.65),0 0 60px rgba(60,120,255,.12);
+  flex:none;
+}
+.screen{
+  position:relative;width:393px;height:852px;border-radius:50px;overflow:hidden;
+  isolation:isolate;background:#2E9BE8;
+}
+/* ---------- app background: fixed aurora ---------- */
+.bg{position:absolute;inset:0;z-index:0}
+.bg::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(115% 70% at 8% -5%, #3FC0F5 0%, rgba(63,192,245,0) 62%),
+    radial-gradient(90% 60% at 95% 12%, #5E8BF2 0%, rgba(94,139,242,0) 60%),
+    radial-gradient(120% 75% at 92% 102%, #FFFFFF 0%, rgba(214,230,255,.75) 22%, rgba(214,230,255,0) 58%),
+    radial-gradient(90% 60% at 0% 95%, #9FB6F0 0%, rgba(159,182,240,0) 55%),
+    linear-gradient(176deg, #2A9BE9 0%, #3473DD 38%, #5E73DC 62%, #A9B9EC 82%, #DEE8F8 100%);
+}
+.screen[data-tab="programs"] .bg::before{filter:hue-rotate(-14deg) saturate(1.05)}
+/* ---------- status bar ---------- */
+.status{position:absolute;top:0;left:0;right:0;height:54px;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;padding:14px 30px 0;
+  color:#fff;font-size:15px;font-weight:600;letter-spacing:.2px;pointer-events:none}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:126px;height:36px;border-radius:20px;background:#000;z-index:6}
+.status .right{display:flex;align-items:center;gap:6px}
+.status svg{display:block}
+/* ---------- scroll area ---------- */
+.scroll{position:absolute;inset:0;z-index:2;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.view{display:none;padding:66px 16px 132px;min-height:100%}
+.view.active{display:block}
+/* ---------- shared bits ---------- */
+.eyebrow{font-size:11px;font-weight:500;letter-spacing:1.4px;text-transform:uppercase;
+  color:rgba(255,255,255,.72)}
+.page-title{font-size:38px;font-weight:300;color:#fff;letter-spacing:-.6px;line-height:1.05;margin-top:4px}
+.page-sub{margin-top:8px;font-size:13.5px;font-weight:400;color:rgba(255,255,255,.72)}
+.stack{display:flex;flex-direction:column;gap:16px;margin-top:22px}
+.card{
+  position:relative;display:block;width:100%;border:0;text-align:left;
+  border-radius:var(--r-card);overflow:hidden;cursor:pointer;color:#fff;
+  font-family:inherit;background:none;
+  transition:transform .16s cubic-bezier(.2,.7,.3,1), box-shadow .16s ease;
+  box-shadow:0 10px 26px rgba(12,24,60,.22);
+}
+.card:active{transform:scale(.972)}
+.card:focus-visible{outline:3px solid rgba(255,255,255,.9);outline-offset:3px}
+.card .img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,10,30,.88) 0%,rgba(5,10,30,.45) 38%,rgba(5,10,30,0) 72%)}
+.go{
+  width:34px;height:34px;border-radius:50%;background:#fff;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(0,0,0,.25);
+}
+.go svg{width:15px;height:15px;stroke:#1B2240;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.go.ghost{background:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:none}
+.go.ghost svg{stroke:#fff}
+/* ---------- card 1: CTA ---------- */
+.c-cta{height:86px;background:linear-gradient(118deg,#8B33FF 0%,#6A21E0 48%,#4A17B4 100%)}
+.c-cta::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(90% 150% at 88% -30%,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 60%)}
+.c-cta .inner{position:relative;z-index:2;height:100%;display:flex;align-items:center;
+  justify-content:space-between;gap:14px;padding:0 18px 0 20px}
+.c-cta h2{font-size:19.5px;font-weight:600;line-height:1.2;letter-spacing:-.3px;white-space:nowrap}
+.pulse{position:absolute;inset:0;border-radius:var(--r-card);
+  box-shadow:0 0 0 0 rgba(168,106,255,.6);animation:pulse 2.8s ease-out infinite;z-index:1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(168,106,255,.55)}70%{box-shadow:0 0 0 14px rgba(168,106,255,0)}100%{box-shadow:0 0 0 0 rgba(168,106,255,0)}}
+/* ---------- card 2: Categories ---------- */
+.c-cat{height:212px}
+.c-cat .inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+  justify-content:flex-end;padding:18px}
+.c-cat .row{display:block}
+.c-cat .corner{position:absolute;top:16px;right:16px;z-index:3;
+  background:rgba(10,14,30,.34);border:1px solid rgba(255,255,255,.3)}
+.c-cat h2{font-size:23px;font-weight:600;letter-spacing:-.4px;margin-top:5px;line-height:1.15}
+.c-cat p{font-size:13px;color:rgba(255,255,255,.82);margin-top:3px;max-width:290px}
+.chips{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
+.chip{font-size:11.5px;font-weight:500;color:#fff;padding:6px 11px;border-radius:40px;
+  background:rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.26)}
+/* ---------- card 3: Weekly Plan ---------- */
+.c-plan{height:184px;background:linear-gradient(145deg,#312A6B 0%,#241D52 45%,#171238 100%)}
+.c-plan::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(75% 90% at 100% 0%,rgba(140,90,255,.45) 0%,rgba(140,90,255,0) 62%)}
+.c-plan .inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+  justify-content:space-between;padding:18px}
+.c-plan .top{display:flex;align-items:center;justify-content:space-between}
+.c-plan .label{font-size:13px;font-weight:500;color:rgba(255,255,255,.78)}
+.c-plan .mint{color:var(--mint);font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase}
+.c-plan h2{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.25px;margin-top:7px;max-width:290px}
+.c-plan .foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dots{display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.26)}
+.dot.on{background:var(--mint)}
+.c-plan .meta{font-size:12px;color:rgba(255,255,255,.62);margin-left:4px}
+/* ---------- card 4: Magic Moments ---------- */
+.c-magic{height:320px;background:rgba(8,11,24,.52);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.14);padding:13px}
+.c-magic .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.c-magic h2{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.c-magic .when{font-size:12px;color:rgba(255,255,255,.6);margin-left:8px;font-weight:400}
+.mosaic{display:grid;grid-template-columns:1fr 1.32fr 1.32fr;grid-template-rows:repeat(3,1fr);
+  gap:4px;height:calc(100% - 38px)}
+.tile{position:relative;border-radius:9px;overflow:hidden;background:#111}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .day{display:none}
+.t-hero{grid-column:2 / span 2;grid-row:1 / span 2}
+/* ---------- tab bar ---------- */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:10;height:86px;
+  display:grid;grid-template-columns:repeat(4,1fr);align-items:start;
+  padding:11px 4px 0;
+  background:rgba(243,243,250,.82);
+  backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6);
+  border-top-left-radius:26px;border-top-right-radius:26px;
+  box-shadow:0 -2px 24px rgba(20,30,70,.14);
+}
+.tab{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;
+  cursor:pointer;font-family:inherit;color:var(--inactive);padding:2px 0}
+.tab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round}
+.tab span{font-size:12px;font-weight:500;letter-spacing:-.1px;white-space:nowrap}
+.tab.active{color:var(--ink)}
+.tab.active span{font-weight:600}
+.tab.active svg{stroke-width:1.9}
+.home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  width:134px;height:5px;border-radius:3px;background:rgba(20,20,30,.82);z-index:11}
+/* ---------- stub views ---------- */
+.stub-note{display:inline-block;margin-top:14px;font-size:11px;font-weight:600;letter-spacing:1.2px;
+  text-transform:uppercase;color:rgba(255,255,255,.95);background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:40px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.skel{border-radius:var(--r-card);background:linear-gradient(100deg,rgba(255,255,255,.17) 30%,rgba(255,255,255,.3) 50%,rgba(255,255,255,.17) 70%);
+  background-size:220% 100%;animation:sh 2.1s linear infinite;border:1px solid rgba(255,255,255,.16)}
+@keyframes sh{to{background-position:-220% 0}}
+.ai-greet{font-size:33px;font-weight:300;color:#fff;line-height:1.22;letter-spacing:-.5px;margin-top:84px}
+.ai-chips{margin-top:56px;display:flex;flex-direction:column;gap:14px}
+.ai-chip{align-self:flex-start;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;
+  padding:16px 20px;color:#fff;font-size:17px;font-weight:400;display:flex;align-items:center;gap:10px}
+.ai-chip:nth-child(2){margin-left:56px}
+.ai-chip:nth-child(5){margin-left:28px}
+.ai-chip i{font-style:normal;opacity:.75;font-size:12px}
+.ai-dock{position:absolute;left:12px;right:12px;bottom:94px;z-index:9;height:58px;border-radius:30px;
+  background:#fff;display:flex;align-items:center;gap:12px;padding:0 10px 0 18px;
+  box-shadow:0 8px 28px rgba(10,30,80,.2)}
+.ai-dock .ph{flex:1;color:#8A8FA3;font-size:17px}
+.ai-dock .plus{color:#2A2F45;font-size:22px;font-weight:300;line-height:1}
+.ai-dock .call{width:40px;height:40px;border-radius:50%;background:#22C55E;flex:none}
+/* ================= V2 ================= */
+.sec{margin-top:26px}
+.sec:first-of-type{margin-top:22px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;
+  padding:0 2px 10px;gap:12px}
+.sec-head h3{font-size:19px;font-weight:600;color:#fff;letter-spacing:-.35px}
+.sec-head .meta{font-size:12.5px;color:rgba(255,255,255,.68);font-weight:400;white-space:nowrap}
+.sec-head.tight{padding-bottom:4px}
+.sec-sub{font-size:12.8px;line-height:1.42;color:rgba(255,255,255,.76);
+  padding:0 2px 11px;max-width:325px}
+/* weekly plan card (v2: no internal label) */
+.c-plan2{height:162px}
+.c-plan2 .inner{justify-content:center;gap:14px}
+.c-plan2 .corner{position:absolute;top:16px;right:16px;z-index:3}
+/* Five to Thrive carousel */
+.ftt-lbl{display:flex;align-items:center;justify-content:space-between;padding:0 2px 9px}
+.ftt-lbl .t{font-size:11px;font-weight:600;letter-spacing:1.3px;text-transform:uppercase;
+  color:rgba(255,255,255,.82)}
+.ftt-lbl .s{font-size:11px;color:rgba(255,255,255,.56);font-variant-numeric:tabular-nums}
+.ftt{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
+  margin:0 -16px;padding:2px 16px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  scroll-padding-left:16px;
+  -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 30px),transparent 100%);
+  mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 30px),transparent 100%)}
+.ftt::-webkit-scrollbar{display:none}
+.ftt::after{content:"";flex:0 0 2px}
+.out{flex:0 0 330px;scroll-snap-align:start;height:142px;border-radius:18px;padding:14px 15px;
+  background:linear-gradient(152deg,#332C70 0%,#262050 46%,#191441 100%);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 8px 22px rgba(8,14,40,.3);
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  cursor:pointer;text-align:left;color:#fff;font-family:inherit;
+  transition:transform .16s cubic-bezier(.2,.7,.3,1)}
+.out:active{transform:scale(.975)}
+.out .lbl{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:600;
+  letter-spacing:1.1px;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.out .cdot{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.out p{font-size:14.5px;font-weight:400;line-height:1.4;color:rgba(255,255,255,.96);
+  letter-spacing:-.1px}
+/* nudge to engage with the outcome rather than score it */
+.out .tcta{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.17);
+  border-radius:30px;padding:7px 10px 7px 9px;font-size:11.5px;font-weight:600;
+  color:rgba(255,255,255,.94);letter-spacing:-.1px}
+.out .tcta .sp{width:13px;height:13px;flex:none;stroke:var(--mint);stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.out .tcta .ch{width:10px;height:10px;flex:none;stroke:rgba(255,255,255,.55);stroke-width:2.4;
+  fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dotsrow{display:flex;justify-content:flex-start;gap:5px;margin-top:12px;padding-left:3px}
+.pd{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.3);
+  transition:width .22s ease,background .22s ease}
+.pd.on{background:rgba(255,255,255,.95);width:17px}
+/* week at a glance - RPM Go style day rings */
+.week{width:100%;border-radius:18px;padding:13px 13px 14px;margin-top:14px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.11);font-family:inherit;text-align:left;color:#fff;
+  background:rgba(9,9,16,.58);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:transform .16s cubic-bezier(.2,.7,.3,1)}
+.week:active{transform:scale(.978)}
+.week .wtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.week .wtop b{font-size:14px;font-weight:600;letter-spacing:-.1px}
+.week .wtop .m{display:flex;align-items:center;gap:7px;font-size:11.5px;color:rgba(255,255,255,.58)}
+.week .wtop svg{width:12px;height:12px;stroke:rgba(255,255,255,.7);stroke-width:2.3;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.wdays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wd .dl{font-size:9.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
+  color:rgba(255,255,255,.42)}
+.wd.today .dl{color:rgba(255,255,255,.95)}
+.ring{position:relative;width:32px;height:32px}
+.ring svg{width:32px;height:32px;display:block;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3}
+.ring .trk{stroke:rgba(255,255,255,.13)}
+.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:500;color:rgba(255,255,255,.9);letter-spacing:-.2px}
+.wd.rest .num{color:rgba(255,255,255,.34)}
+.wd.today .ring .disc{fill:#F2F4FA;stroke:none}
+.wd.today .num{color:#19143C;font-weight:700}
+.wlegend{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-top:13px;
+  padding-top:11px;border-top:1px solid rgba(255,255,255,.09);overflow:hidden}
+.wlegend .more{color:rgba(255,255,255,.44);white-space:nowrap}
+.wlegend span{display:flex;align-items:center;gap:5px;font-size:9.8px;font-weight:500;
+  letter-spacing:.3px;text-transform:uppercase;color:rgba(255,255,255,.58);
+  white-space:nowrap;min-width:0}
+.wlegend span b{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.wlegend i{width:6px;height:6px;border-radius:50%;display:block}
+/* weekly plan action row */
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.act{height:78px;border-radius:16px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  cursor:pointer;font-family:inherit;color:#fff;padding:6px 4px;
+  transition:transform .16s cubic-bezier(.2,.7,.3,1),background .16s ease}
+.act:active{transform:scale(.955);background:rgba(255,255,255,.24)}
+.act svg{width:21px;height:21px;stroke:#fff;stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.act.ai svg{stroke:var(--mint)}
+.act span{font-size:11.5px;font-weight:500;line-height:1.2;text-align:center;letter-spacing:-.1px}
+/* two-up module tiles */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mod{height:176px;border-radius:20px;position:relative;overflow:hidden;cursor:pointer;border:0;
+  font-family:inherit;text-align:left;color:#fff;padding:14px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:transform .16s cubic-bezier(.2,.7,.3,1);
+  box-shadow:0 10px 26px rgba(12,24,60,.24)}
+.mod:active{transform:scale(.965)}
+.mod.a{background:linear-gradient(145deg,#8B33FF 0%,#6321DF 50%,#3F12A8 100%)}
+.mod.b{background:linear-gradient(145deg,#FF9A3C 0%,#F8603F 48%,#E8356D 100%)}
+.mod::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(80% 110% at 85% -15%,rgba(255,255,255,.3),rgba(255,255,255,0) 60%)}
+.mod>*{position:relative;z-index:2}
+.mod .ic{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.22);
+  display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.26)}
+.mod .ic svg{width:19px;height:19px;stroke:#fff;stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.mod h4{font-size:16.5px;font-weight:600;line-height:1.2;letter-spacing:-.3px;margin-bottom:4px}
+.mod p{font-size:11.5px;line-height:1.35;color:rgba(255,255,255,.86)}
+.mod .modes{display:flex;gap:8px;margin-top:10px;align-items:center;height:24px}
+.mod .modes svg{width:15px;height:15px;stroke:rgba(255,255,255,.92);stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.mod .tag{display:inline-flex;align-items:center;height:24px;margin-top:10px;font-size:10.5px;font-weight:600;letter-spacing:.7px;
+  text-transform:uppercase;padding:0 10px;border-radius:30px;background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.28)}
+/* categories grid with fade - RPM Life Planner language */
+.catbox{position:relative;border-radius:var(--r-card);padding:11px;overflow:hidden;
+  background:rgba(6,9,20,.62);border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;height:272px}
+.cat{position:relative;border-radius:9px;overflow:hidden;height:104px;cursor:pointer;
+  border:0;padding:0;isolation:isolate;background:#0B1020;display:block;
+  transition:transform .16s cubic-bezier(.2,.7,.3,1)}
+.cat:active{transform:scale(.96)}
+/* Measured from the RPM Life Planner reference: brightness stays flat top to
+   bottom (v~40-50 throughout); the ONLY thing that changes is saturation,
+   ramping ~6% at the top to ~45-75% at the bottom. So: near-greyscale photo,
+   then re-introduce the accent hue with a linear alpha ramp, luminance intact. */
+.cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(1.25) contrast(1.04) brightness(1.04)}
+/* photo keeps its own colour at the top; the accent hue takes over on the way down */
+/* the hue covers the full tile: barely there at the top, fully in charge at the bottom */
+.cat .tint{position:absolute;inset:0;mix-blend-mode:color;
+  background:linear-gradient(to bottom,
+    rgba(var(--c),.16) 0%,
+    rgba(var(--c),.30) 18%,
+    rgba(var(--c),.50) 38%,
+    rgba(var(--c),.72) 58%,
+    rgba(var(--c),.88) 76%,
+    rgba(var(--c),1) 100%)}
+.cat .tint2{position:absolute;inset:0;opacity:.72;
+  background:linear-gradient(to bottom,
+    rgba(var(--c),.06) 0%,
+    rgba(var(--c),.16) 24%,
+    rgba(var(--c),.36) 48%,
+    rgba(var(--c),.64) 72%,
+    rgba(var(--c),.94) 100%)}
+.cat .shade{position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(4,7,18,.38) 0%,rgba(4,7,18,.1) 42%,rgba(4,7,18,0) 70%)}
+.cat .badge{position:absolute;top:8px;left:8px;z-index:3;width:21px;height:21px;border-radius:50%;
+  background:rgb(var(--c));display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.cat .badge svg{width:12px;height:12px;stroke:#0B1020;stroke-width:2;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.cat .kebab{position:absolute;top:8px;right:9px;z-index:3;color:rgba(255,255,255,.6);
+  font-size:13px;line-height:1;letter-spacing:-1px}
+.cat .txt{position:absolute;left:10px;right:10px;bottom:11px;z-index:3;text-align:left}
+.cat .nm{display:block;color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.cat .ds{display:block;color:rgba(255,255,255,.88);font-size:9.8px;font-weight:400;margin-top:3px;
+  text-shadow:0 1px 4px rgba(0,0,0,.55);
+  line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgb(var(--c));z-index:4;
+  filter:saturate(1.15) brightness(1.3)}
+.catfade{position:absolute;left:0;right:0;bottom:0;height:104px;z-index:5;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(7,10,21,0) 0%,rgba(7,10,21,.74) 44%,rgba(7,10,21,.98) 100%)}
+.catmore{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;
+  display:flex;align-items:center;gap:7px;cursor:pointer;border:1px solid rgba(255,255,255,.3);
+  background:rgba(255,255,255,.17);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  color:#fff;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 16px;border-radius:30px;
+  transition:transform .16s cubic-bezier(.2,.7,.3,1);white-space:nowrap}
+.catmore:active{transform:translateX(-50%) scale(.96)}
+.catmore svg{width:13px;height:13px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* Master RPM offers */
+.offers{display:flex;flex-direction:column;gap:10px}
+.offer{position:relative;display:block;width:100%;height:118px;border-radius:20px;overflow:hidden;
+  cursor:pointer;border:1px solid rgba(255,255,255,.1);padding:0;isolation:isolate;
+  font-family:inherit;text-align:left;color:#fff;background:#141033;
+  box-shadow:0 10px 26px rgba(8,14,40,.34);
+  transition:transform .16s cubic-bezier(.2,.7,.3,1)}
+.offer:active{transform:scale(.978)}
+.offer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(1.3) contrast(1.05)}
+.offer .hue{position:absolute;inset:0;mix-blend-mode:color;
+  background:linear-gradient(100deg,rgba(var(--c),.95) 0%,rgba(var(--c),.55) 48%,rgba(var(--c),0) 86%)}
+.offer .ov{position:absolute;inset:0;
+  background:linear-gradient(100deg,rgba(8,6,26,.93) 0%,rgba(8,6,26,.78) 44%,rgba(8,6,26,.3) 76%,rgba(8,6,26,.08) 100%)}
+.offer .body{position:absolute;inset:0;z-index:3;display:flex;align-items:center;gap:13px;
+  padding:14px 15px}
+.offer .oic{width:40px;height:40px;border-radius:13px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(var(--c),.3);border:1px solid rgba(var(--c),.6);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.offer .oic svg{width:20px;height:20px;stroke:#fff;stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.offer .otx{flex:1;min-width:0}
+.offer h4{font-size:15.5px;font-weight:600;letter-spacing:-.2px;line-height:1.2;
+  text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.offer p{font-size:11.8px;line-height:1.35;color:rgba(255,255,255,.84);margin-top:4px;
+  max-width:200px;text-shadow:0 1px 5px rgba(0,0,0,.5)}
+.offer .ogo{width:28px;height:28px;border-radius:50%;flex:none;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center}
+.offer .ogo svg{width:13px;height:13px;stroke:#fff;stroke-width:2.3;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+/* magic moments v2: header lives outside the card */
+.c-magic2{height:286px;padding:11px}
+.c-magic2 .mosaic{height:100%}
+/* version switcher */
+.verswitch{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.12);padding:5px;border-radius:40px}
+.verswitch button{border:0;background:none;color:#8F9ABB;font-family:inherit;font-size:13px;
+  font-weight:600;padding:7px 20px;border-radius:30px;cursor:pointer;letter-spacing:.3px;
+  transition:background .18s ease,color .18s ease}
+.verswitch button.on{background:#F2F4FA;color:#131726}
+.verswitch .lbl{color:#6A7490;font-size:11px;font-weight:600;letter-spacing:1.2px;
+  text-transform:uppercase;padding:0 8px 0 10px}
+/* ---------- toast ---------- */
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,14px);z-index:20;
+  background:rgba(12,16,34,.88);color:#fff;font-size:13.5px;font-weight:500;
+  padding:11px 18px;border-radius:40px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.14);opacity:0;pointer-events:none;
+  transition:opacity .22s ease, transform .22s cubic-bezier(.2,.7,.3,1);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---------- caption ---------- */
+.caption{color:#7C86A6;font-size:12.5px;text-align:center;line-height:1.6;max-width:430px}
+.caption b{color:#C8D2EA;font-weight:600}
+
+
+/* ===================== V3 OVERRIDES =====================
+   V3 was cloned from V2 and reuses every V2 class, so the two share CSS.
+   Scope EVERY V3-only rule with [data-view="rpm3"] so V2 stays frozen,
+   e.g.  [data-view="rpm3"] .out{ ... }
+   Put V3 work between the two markers below.
+   ======================================================== */
+/* V3-START */
+
+
+/* Alex 09:12 - nav was confusing. Fixes: (1) the back chevron and the prev arrow were the
+   same glyph in the same chrome, so BACK keeps the filled circle and the date arrows are now
+   bare, attached either side of the title; (2) two identical segmented controls sat side by
+   side doing different jobs, so the MODE stays segmented and the FILTER became a chip. */
+.wknav{display:none}
+.wkar{width:26px;height:26px;background:none;border-radius:8px}
+.wkar:hover{background:rgba(255,255,255,.10)}
+.wkar svg{width:17px;height:17px;stroke:rgba(255,255,255,.72)}
+.wkttl{font-size:15.5px;padding:0 2px}
+.wkmust{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.22);
+  background:none;cursor:pointer;border-radius:30px;padding:5px 12px 5px 10px;
+  font-family:inherit;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.66)}
+.wkmust .st{width:13px;height:13px;fill:none;stroke:rgba(255,255,255,.66);stroke-width:1.9;stroke-linejoin:round}
+.wkmust.on{background:#F2F4FA;border-color:#F2F4FA;color:#1B1F32}
+.wkmust.on .st{fill:#1B1F32;stroke:#1B1F32}
+
+.wknav{margin-left:auto;display:flex;gap:6px;flex:none}
+.wkar{width:28px;height:28px;flex:none;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.wkar svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.wkar.flip svg{transform:rotate(180deg)}
+.wkar:disabled{opacity:.3;cursor:default}
+.wkttl{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wksub{gap:8px}
+.wkcount{white-space:nowrap}
+.wkempty{display:none;flex-direction:column;align-items:center;text-align:center;padding:58px 24px 0}
+.wkpage.isempty .wkempty{display:flex}
+.wkpage.isempty .wkgrp{display:none}
+.wket{font-size:16px;font-weight:600;color:#fff;letter-spacing:-.2px}
+.wked{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.62);margin-top:7px;max-width:250px}
+.wkeb{margin-top:17px;border:0;cursor:pointer;border-radius:30px;padding:10px 18px;
+  background:#F2F4FA;color:#1B1F32;font-family:inherit;font-size:12.5px;font-weight:600}
+
+.wkpage{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;isolation:isolate;overflow:hidden;
+  background:#2E9BE8}
+/* Alex 09:07: the flat fill felt dead next to the app's aurora. This repaints the SAME
+   radial stack used by .bg::before so the page gets the identical moving blue, then lays a
+   soft scrim over it for list legibility. NOTE: the page cannot simply be transparent -
+   .scroll sits at z-index 2 between .bg (0) and .wkpage (4), so transparency reveals the
+   previous screen, not the aurora. That bug shipped briefly at 09:08 and was caught in QA. */
+.wkpage::before{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(115% 70% at 8% -5%, #3FC0F5 0%, rgba(63,192,245,0) 62%),
+    radial-gradient(90% 60% at 95% 12%, #5E8BF2 0%, rgba(94,139,242,0) 60%),
+    radial-gradient(120% 75% at 92% 102%, #FFFFFF 0%, rgba(214,230,255,.75) 22%, rgba(214,230,255,0) 58%),
+    radial-gradient(90% 60% at 0% 95%, #9FB6F0 0%, rgba(159,182,240,0) 55%),
+    linear-gradient(176deg, #2A9BE9 0%, #3473DD 38%, #5E73DC 62%, #A9B9EC 82%, #DEE8F8 100%);}
+.wkpage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(9,20,66,.34) 0%,rgba(9,20,66,.18) 30%,rgba(11,18,60,.30) 100%)}
+.screen.wkopen .wkpage{display:flex}
+.wkbar{flex:none;display:flex;align-items:center;gap:10px;padding:60px 16px 10px}
+.wkback{width:30px;height:30px;flex:none;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.wkback svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wkttl{font-size:18px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.wksub{flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 16px 12px}
+.wkseg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,.14)}
+.wkg{font-size:11.5px;font-weight:600;padding:4px 13px;border-radius:7px;color:rgba(255,255,255,.62);cursor:pointer;transition:background .15s,color .15s}
+.wkg.on{background:#F2F4FA;color:#1B1F32}
+.wkcount{font-size:11px;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
+.wklist{flex:1;overflow-y:auto;scrollbar-width:none;padding:0 16px 104px}
+.wklist::-webkit-scrollbar{display:none}
+.wkgrp{margin-bottom:19px}
+.wkgh{display:flex;align-items:center;gap:8px;padding:0 2px 8px;margin-bottom:7px;border-bottom:1px solid rgba(var(--c),.42)}
+.wkdot{width:9px;height:9px;border-radius:50%;background:rgb(var(--c));flex:none;box-shadow:0 0 0 3px rgba(var(--c),.26)}
+.wkgn{font-size:10.5px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#fff}
+@supports (color:color-mix(in srgb,red,white)){
+  .wkgn{color:color-mix(in srgb,rgb(var(--c)) 42%,#fff)}
+}
+.wkgc{margin-left:auto;font-size:10.5px;font-weight:600;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;letter-spacing:.2px}
+/* every row keeps the category side bar; only MUST rows get the colour fade (Alex 09:09) */
+.wkact{display:flex;align-items:flex-start;gap:10px;padding:10px 12px 10px 14px;margin-bottom:5px;
+  border-radius:13px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.09);
+  box-shadow:inset 3px 0 0 rgb(var(--c))}
+.wkact[data-must="1"]{border-color:rgba(var(--c),.34);
+  background:linear-gradient(90deg,rgba(var(--c),.34) 0%,rgba(var(--c),.15) 46%,rgba(var(--c),.09) 100%),
+             rgba(8,12,38,.14)}
+.wkstar{flex:none;width:21px;height:21px;padding:0;border:0;background:none;cursor:pointer;margin-top:1px}
+.wkstar .st{width:19px;height:19px;fill:none;stroke:rgba(255,255,255,.46);stroke-width:1.7;stroke-linejoin:round}
+.wkact[data-must="1"] .wkstar .st{fill:rgb(var(--c));stroke:rgb(var(--c))}
+@supports (color:color-mix(in srgb,red,white)){
+  .wkact[data-must="1"] .wkstar .st{
+    fill:color-mix(in srgb,rgb(var(--c)) 68%,#fff);
+    stroke:color-mix(in srgb,rgb(var(--c)) 68%,#fff)}
+}
+.wktx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wkt{font-size:13.5px;font-weight:450;color:#fff;line-height:1.3;letter-spacing:-.1px}
+.wkm{font-size:10.5px;color:rgba(255,255,255,.58);letter-spacing:.2px}
+.wkpage.mustonly .wkact:not([data-must="1"]){display:none}
+.wkpage.mustonly .wkgrp.nomust{display:none}
+
+
+[data-view="rpm3"] .wtog{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,.10)}
+[data-view="rpm3"] .wtg{font-size:11.5px;font-weight:600;letter-spacing:.2px;padding:4px 11px;border-radius:7px;color:rgba(255,255,255,.58);cursor:pointer;transition:background .15s,color .15s}
+[data-view="rpm3"] .wtg.on{background:#F2F4FA;color:#1B1F32}
+[data-view="rpm3"] .week .dyt{display:none}
+[data-view="rpm3"] .week .wday1{display:none}
+[data-view="rpm3"] .week.dayv .wkt{display:none}
+[data-view="rpm3"] .week.dayv .dyt{display:inline}
+[data-view="rpm3"] .week.dayv .wdays{display:none}
+[data-view="rpm3"] .week.dayv .wlegend{display:none}
+[data-view="rpm3"] .week.dayv .wday1{display:flex;align-items:center;gap:16px;padding:2px 2px 2px}
+[data-view="rpm3"] .d1ring{position:relative;width:76px;height:76px;flex:0 0 76px}
+[data-view="rpm3"] .d1ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+[data-view="rpm3"] .d1ring circle{fill:none;stroke-width:3.4}
+[data-view="rpm3"] .d1c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+[data-view="rpm3"] .d1c b{font-size:13px;font-weight:600;color:#fff;letter-spacing:-.3px}
+[data-view="rpm3"] .d1c i{font-size:9px;font-style:normal;letter-spacing:.5px;text-transform:uppercase;color:rgba(255,255,255,.45)}
+[data-view="rpm3"] .d1list{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+[data-view="rpm3"] .d1i{display:flex;align-items:center;gap:8px;font-size:11.5px;color:rgba(255,255,255,.78)}
+[data-view="rpm3"] .d1i i{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
+[data-view="rpm3"] .d1n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-view="rpm3"] .d1i b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+
+[data-view="rpm3"] .page-title{font-size:27px;letter-spacing:-.5px;line-height:1.12;margin-top:2px}
+
+/* Alex 09:17 - still busy on two rows, and he okayed a third. One job per row,
+   never more than two elements: chrome / subject / list controls. */
+.wkbar{padding:58px 16px 0;gap:10px;justify-content:space-between;position:static}
+.wkback{position:static;transform:none;width:29px;height:29px}
+.wkdate{display:flex;align-items:center;justify-content:center;gap:4px;
+  flex:none;padding:12px 16px 2px;min-width:0}
+.wkttl{font-size:19.5px;font-weight:600;letter-spacing:-.35px;padding:0 4px}
+.wkar{width:30px;height:30px}
+.wkar svg{width:18px;height:18px}
+.wksub{padding:10px 16px 12px;justify-content:space-between;gap:10px}
+.wkcount{margin-left:0;font-size:11.5px}
+/* Alex 09:24 - third axis added (List / Calendar / Schedule). Week/Day RETIRED: the view
+   now owns time granularity, so there is one time axis instead of two fighting.
+   Header rows: [X + Must] / < date > / totals / view switcher. */
+.wkviews{flex:none;display:flex;gap:3px;margin:2px 16px 10px;padding:3px;
+  border-radius:11px;background:rgba(255,255,255,.13)}
+.wkv{flex:1;text-align:center;font-size:12px;font-weight:600;padding:6px 0;border-radius:8px;
+  color:rgba(255,255,255,.60);cursor:pointer;transition:background .15s,color .15s}
+.wkv.on{background:#F2F4FA;color:#1B1F32}
+.wksub{padding:2px 16px 4px;justify-content:flex-start}
+.wkdate{padding:10px 16px 0}
+.wkcal,.wksched{display:none;flex:1;overflow-y:auto;scrollbar-width:none;padding:0 16px 104px}
+.wkcal::-webkit-scrollbar,.wksched::-webkit-scrollbar{display:none}
+.wkpage.v-cal .wklist,.wkpage.v-sched .wklist{display:none}
+.wkpage.v-cal .wkcal{display:block}
+.wkpage.v-sched .wksched{display:block}
+.wkpage.isempty .wkcal,.wkpage.isempty .wksched{display:none}
+
+/* calendar: one day, hour grid, blocks placed by start time */
+.calgrid{position:relative;margin-left:44px;border-top:1px solid rgba(255,255,255,.14)}
+.calhr{height:46px;border-bottom:1px solid rgba(255,255,255,.10);position:relative}
+.calhl{position:absolute;left:-44px;top:-7px;width:38px;text-align:right;
+  font-size:9.5px;color:rgba(255,255,255,.44);font-variant-numeric:tabular-nums}
+.calblk{position:absolute;left:3px;right:0;border-radius:9px;padding:4px 8px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;
+  border:1px solid rgba(var(--c),.45);box-shadow:inset 3px 0 0 rgb(var(--c));
+  background:linear-gradient(90deg,rgba(var(--c),.42),rgba(var(--c),.18)),rgba(8,12,38,.30)}
+.calblk b{display:block;font-size:11.5px;font-weight:600;color:#fff;line-height:1.25;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calblk i{font-size:9.5px;font-style:normal;color:rgba(255,255,255,.66)}
+.calnone{padding:26px 4px;text-align:center;font-size:12px;color:rgba(255,255,255,.52)}
+.calswipe{text-align:center;font-size:10px;color:rgba(255,255,255,.40);padding:8px 0 2px;letter-spacing:.3px}
+
+/* schedule: unscheduled pool on top, then everything in time order */
+.schhd{font-size:9.8px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;
+  color:rgba(255,255,255,.52);margin:4px 2px 7px}
+.schpool{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:16px}
+.schchip{display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  border-radius:20px;padding:4px 10px 4px 7px;font-size:11px;color:rgba(255,255,255,.88);
+  border:1px solid rgba(var(--c),.42);background:rgba(var(--c),.17)}
+.schchip s{width:5px;height:5px;border-radius:50%;background:rgb(var(--c));flex:none}
+.schchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.schrow{display:flex;gap:10px;align-items:stretch;margin-bottom:5px}
+.schtime{flex:0 0 46px;padding-top:11px;font-size:10.5px;color:rgba(255,255,255,.58);
+  font-variant-numeric:tabular-nums;text-align:right}
+.schbody{flex:1;min-width:0;border-radius:13px;padding:9px 12px 9px 13px;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.09);
+  box-shadow:inset 3px 0 0 rgb(var(--c))}
+.schrow[data-must="1"] .schbody{border-color:rgba(var(--c),.34);
+  background:linear-gradient(90deg,rgba(var(--c),.34),rgba(var(--c),.12)),rgba(8,12,38,.14)}
+.schbody b{display:block;font-size:13px;font-weight:450;color:#fff;line-height:1.3}
+.schbody i{font-size:10.5px;font-style:normal;color:rgba(255,255,255,.56)}
+/* Alex 09:37 - the dark floor was wrong, he wants the GLASS look but at a constant lightness.
+   Glass inherits the aurora, which is the whole bug: the background swings 108 luminance
+   between its light blue and its dark navy band, so the same card looked fine at the top and
+   muddy mid-scroll. Fix: pin the card to a FIXED base equal to what a .09 white glass card
+   looked like over the LIGHT end of the blue band - rgb(93,137,217) - at .92 alpha, so only
+   ~8% of the background still modulates it. Keeps the glass feel, kills the drift.
+   NOT pinned to the absolute palest patch of the aurora: that computes to rgb(168,180,215),
+   where white text measures 2.06:1 and is unreadable. 93,137,217 gives 3.47:1. */
+.wkact{border:1px solid rgba(255,255,255,.26);
+  -webkit-backdrop-filter:blur(9px) saturate(125%);backdrop-filter:blur(9px) saturate(125%);
+  background:linear-gradient(90deg,rgba(var(--c),.30),rgba(var(--c),.17)),
+             linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),
+             rgba(114,127,149,.92)}
+.wkact[data-must="1"]{border-color:rgba(var(--c),.58);
+  background:linear-gradient(90deg,rgba(var(--c),.74),rgba(var(--c),.44) 48%,rgba(var(--c),.30)),
+             linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),
+             rgba(114,127,149,.92)}
+.calblk{border:1px solid rgba(var(--c),.62);
+  -webkit-backdrop-filter:blur(9px) saturate(125%);backdrop-filter:blur(9px) saturate(125%);
+  background:linear-gradient(90deg,rgba(var(--c),.76),rgba(var(--c),.46)),
+             rgba(114,127,149,.92)}
+.schbody{border:1px solid rgba(255,255,255,.26);
+  -webkit-backdrop-filter:blur(9px) saturate(125%);backdrop-filter:blur(9px) saturate(125%);
+  background:linear-gradient(90deg,rgba(var(--c),.30),rgba(var(--c),.17)),
+             linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),
+             rgba(114,127,149,.92)}
+.schrow[data-must="1"] .schbody{border-color:rgba(var(--c),.58);
+  background:linear-gradient(90deg,rgba(var(--c),.74),rgba(var(--c),.42)),rgba(114,127,149,.92)}
+.schchip{border:1px solid rgba(var(--c),.56);
+  background:linear-gradient(90deg,rgba(var(--c),.46),rgba(var(--c),.28)),rgba(114,127,149,.92)}
+/* Alex 09:39 - the home card's day rings, brought onto this page. They double as a day
+   picker: tap a circle to jump straight into that day instead of stepping or scrolling. */
+.wkrings{flex:none;display:flex;justify-content:space-between;gap:2px;padding:9px 16px 2px}
+.wkrg{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:0;padding:0;cursor:pointer}
+/* Alex 09:45 - "the rings should retain their colors" and they were cramped.
+   Arc is now split into category segments like the home card, and the strip gets real
+   vertical space. Card base also desaturated from rgb(93,137,217) to rgb(114,127,149):
+   same luminance, saturation .62 -> .14, so the six categories read as six colours
+   (measured hue spread across categories went 26 deg -> 279 deg) instead of six blues. */
+.wkrings{padding:15px 12px 9px;gap:0}
+/* ============================================================
+   Alex 09:49 - RESET. Action rows get the SAME treatment as the
+   "Capture Action" tile on the RPM home screen (.act), plus the
+   category side bar on every row. Must/non-must look identical
+   again on purpose - the star is the only must signal - because
+   he wants a clean base to start editing from.
+   .act reference: rgba(255,255,255,.16) fill, 1px rgba(255,255,255,.28)
+   hairline, backdrop blur(14px), radius 16px.
+   These rules deliberately restate EVERY property the earlier
+   passes touched, so nothing leaks through from them.
+   ============================================================ */
+.wkact,
+.wkact[data-must="1"]{
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 3px 0 0 rgb(var(--c));
+  transition:transform .16s cubic-bezier(.2,.7,.3,1),background .16s ease}
+.wkact:active{transform:scale(.985);background:rgba(255,255,255,.24)}
+
+.schbody,
+.schrow[data-must="1"] .schbody{
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 3px 0 0 rgb(var(--c))}
+
+/* rings sit on their own glass panel so they read as one group, not seven loose circles */
+.wkrings{margin:4px 16px 2px;padding:12px 8px 10px;border-radius:18px;
+  border:1px solid rgba(255,255,255,.11);background:rgba(9,9,16,.58);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+/* Alex 10:18 - "let everything breathe more. vertical spacing on all nav elements still
+   feeling real cramped". Every band in the header gets real air, and the touch targets
+   inside the controls grow with it. */
+.wkbar{padding:56px 16px 4px}
+.wkdate{padding:18px 16px 2px}
+.wksub{padding:7px 16px 0;justify-content:center}
+.wkcount{font-size:12px;color:rgba(255,255,255,.60)}
+.wkrings{margin:18px 16px 0;padding:16px 9px 14px}
+.wkviews{margin:16px 16px 14px;padding:4px;gap:4px}
+.wkv{padding:9px 0;font-size:12.5px}
+.wkmust{padding:7px 14px 7px 11px}
+.wkback{width:31px;height:31px}
+.wkar{width:34px;height:34px}
+.wkttl{font-size:20px}
+/* the lists start lower now, so give their first heading a little room too */
+.wklist,.wkcal,.wksched{padding-top:2px}
+/* Alex 10:23 - ring CONSISTENCY AUDIT. The detail page had reimplemented the home rings
+   in parallel classes (.rw/.dn/.tk) that drifted: empty days looked identical to busy ones,
+   "today" was a teal letter instead of the home's filled disc, the track was .17 vs .13, the
+   day letter sat BELOW the ring instead of above, and the centre showed hours instead of the
+   date. Fixed structurally: the detail rings now emit the SAME markup and carry the SAME
+   classes as the home card (.wd .ring .trk .disc .num .dl, plus .today and .rest), so both
+   pages are styled by one set of rules and cannot drift again.
+   Only additions here are button reset and the picker-only "selected" state. */
+.wkrg{flex:1;background:none;border:0;padding:5px 0 3px;cursor:pointer;font-family:inherit}
+.wkrg .ring{position:relative}
+.wkrg.sel .ring::after{content:"";position:absolute;inset:-5px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.60)}
+.wkrg.rest .ring{opacity:.85}
+/* Alex 10:31 - "you need a better empty state... Don't just drop all the navigation and
+   circles". render() was calling rings.innerHTML='' on empty, which deleted the day picker -
+   the only control that gets you back out. Rings now always render; on an out-of-range week
+   every day simply reads as a REST day using the shared home treatment, which is both honest
+   and consistent. The empty state is a real card, and it is CONTEXTUAL: a starless Must
+   filter says something different from a genuinely open week, and each offers the action
+   that actually resolves it. */
+.wkempty{display:none;padding:18px 16px 0}
+.wkpage.isempty .wkempty{display:block}
+.wkecard{border-radius:16px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  padding:26px 22px 22px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.wkeicon svg{width:30px;height:30px;fill:none;stroke:rgba(255,255,255,.80);stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.wket{font-size:16.5px;font-weight:600;color:#fff;letter-spacing:-.2px;line-height:1.3}
+.wked{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.66);margin-top:8px;max-width:260px}
+.wkeb{margin-top:18px;border:0;cursor:pointer;border-radius:30px;padding:11px 20px;
+  background:#F2F4FA;color:#1B1F32;font-family:inherit;font-size:13px;font-weight:600}
+.wkeb2{margin-top:10px;border:0;background:none;cursor:pointer;font-family:inherit;
+  font-size:12.5px;font-weight:600;color:rgba(255,255,255,.70);padding:6px 10px}
+/* Alex 10:37 - navigating to an empty week made the screen jump, because elements were
+   being emptied and collapsing their rows. Nothing in the header may change height between
+   a populated and an empty period: the totals line now carries empty-state TEXT rather than
+   being blanked, and these min-heights guarantee the bands hold their size regardless. */
+.wksub{min-height:24px}
+.wkcount{display:block;min-height:17px;line-height:17px}
+.wkdate{min-height:40px}
+.wkrings{min-height:86px}
+/* Alex 10:51 - CONDENSED NAV on scroll. The full header is five bands and ~470 of 1180px.
+   Scrolling means you have already chosen the week and the view, so only three things must
+   survive: the way OUT, WHERE you are, and any ACTIVE FILTER - plus view switching, which
+   people do mid-scroll. Everything else (rings, totals, stepper) is recalled by tapping the
+   title or scrolling back up. One 54px bar replaces five bands: ~416px returned to content.
+   Hysteresis 130/60 so it cannot flicker on a nudge. */
+.wkcond{position:absolute;top:0;left:0;right:0;z-index:6;
+  display:flex;align-items:center;gap:10px;padding:54px 14px 10px;
+  background:rgba(9,9,16,.72);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  transform:translateY(-100%);opacity:0;pointer-events:none;
+  transition:transform .26s cubic-bezier(.2,.7,.3,1),opacity .2s ease}
+.wkpage.cond .wkcond{transform:none;opacity:1;pointer-events:auto}
+.wkcx{width:29px;height:29px;flex:none;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.wkcx svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.wkcttl{flex:1;min-width:0;text-align:left;background:none;border:0;cursor:pointer;
+  font-family:inherit;font-size:14.5px;font-weight:600;color:#fff;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0}
+.wkcv{flex:none;display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(255,255,255,.13)}
+.wkcvb{width:30px;height:26px;border-radius:7px;display:flex;align-items:center;
+  justify-content:center;cursor:pointer}
+.wkcvb svg{width:15px;height:15px;fill:none;stroke:rgba(255,255,255,.62);stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.wkcvb.on{background:#F2F4FA}
+.wkcvb.on svg{stroke:#1B1F32}
+.wkcm{width:29px;height:29px;flex:none;border:0;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.wkcm .st{width:15px;height:15px;fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.9;
+  stroke-linejoin:round}
+.wkpage.mustonly .wkcm{background:#F2F4FA}
+.wkpage.mustonly .wkcm .st{fill:#1B1F32;stroke:#1B1F32}
+/* the full header lifts away rather than vanishing, so the transition reads as one motion */
+.wkpage.cond .wkbar,.wkpage.cond .wkdate,.wkpage.cond .wksub,
+.wkpage.cond .wkrings,.wkpage.cond .wkviews{
+  max-height:0;opacity:0;overflow:hidden;
+  padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;min-height:0;
+  transform:translateY(-8px)}
+.wkbar,.wkdate,.wksub,.wkrings,.wkviews{
+  max-height:220px;transition:max-height .26s ease,opacity .18s ease,transform .26s ease,
+  padding .26s ease,margin .26s ease}
+/* Alex 10:55 - "i dont see anything in the prototype". Two real bugs, both mine:
+   1. the condensed X called hideWeek(), a function that does not exist, so the handler threw.
+   2. .wkpage was display:flex with NO flex-direction, so it defaulted to ROW. The header
+      bands and the scroll containers were laid out side by side, the list was never height
+      constrained, so it NEVER SCROLLED - and with no scroll the listener never fired and the
+      condensed bar could never appear. The page only looked right because each band happened
+      to be full width.
+   Making the page an explicit column gives the scroll containers a real height. */
+.wkbar,.wkdate,.wksub,.wkrings,.wkviews,.wkcond{flex:none}
+.wklist,.wkcal,.wksched{min-height:0}
+/* Alex 10:55 - "i dont see anything in the prototype". ROOT CAUSE of the invisible
+   condensed bar: .wkcond is position:absolute but .wkpage had NO position:relative, so the
+   bar anchored to a distant ancestor and rendered outside the phone frame. Classic absolute
+   positioning trap - the element existed in the DOM the whole time.
+   Also raising z-index above the status bar (5) but below the tab bar (10). */
+.wkcond{z-index:8}
+/* Alex 10:58 - "that's the right idea, can you make the transition more graceful".
+   ROOT CAUSE of the invisible bar, finally isolated by reading the BASE .wkpage rule:
+   .wkpage already had position:absolute + flex-direction:column + overflow:hidden. My three
+   earlier one-line overrides were redundant, and the real problem was that .wkcond's
+   translateY(-100%) hides it ABOVE the page while overflow:hidden clips it - correct - but
+   nothing was reliably adding .cond, because the QA hook set the class before show() ran and
+   show() rebuilds state. Fix is to drive the class from a real scroll only, and make the
+   motion graceful: the condensed bar now CROSS-FADES with a slide while the tall header
+   scales and lifts, so the two read as one continuous movement instead of a swap.
+   GRACEFUL TRANSITION per Alex: longer eased curve, slight scale on the collapsing header,
+   staggered so the bar arrives as the header leaves. */
+.wkcond{transform:translateY(-104%);transition:transform .34s cubic-bezier(.22,.61,.36,1),
+  opacity .22s ease .04s}
+.wkpage.cond .wkcond{transform:translateY(0);transition:transform .34s cubic-bezier(.22,.61,.36,1),
+  opacity .2s ease}
+.wkbar,.wkdate,.wksub,.wkrings,.wkviews{
+  transition:max-height .34s cubic-bezier(.22,.61,.36,1),
+             opacity .2s ease,
+             transform .34s cubic-bezier(.22,.61,.36,1),
+             padding .34s cubic-bezier(.22,.61,.36,1),
+             margin .34s cubic-bezier(.22,.61,.36,1);
+  transform-origin:top center}
+.wkpage.cond .wkbar,.wkpage.cond .wkdate,.wkpage.cond .wksub,
+.wkpage.cond .wkrings,.wkpage.cond .wkviews{transform:translateY(-10px) scale(.97)}
+/* Alex 14:53 - CATEGORY SPOTLIGHT. STRUCTURE borrowed from how RPM Planner organises a
+   category; every word of content is INVENTED for this prototype. No third-party data.
+   The structural pattern worth keeping: a full-bleed hero carrying the category image, its
+   name in caps, and the ROLE you play in it - then a scrolling body whose spine is
+   "The Big Picture" (ultimate vision), the Result, and why it is a must.
+   That Role + Vision layer is what the prototype was missing: a category was only a colour
+   and a list of actions, which makes it a to-do list grouped by area rather than RPM.
+   Reuses the .wkpage overlay pattern (absolute inset 0, toggled by a class on .screen)
+   instead of inventing a second mechanism. */
+.catpage{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;
+  isolation:isolate;overflow:hidden;background:#0B1220}
+.screen.catopen .catpage{display:flex}
+.cathero{position:relative;flex:none;height:292px}
+.cathero img{width:100%;height:100%;object-fit:cover;display:block}
+.catscrim{position:absolute;inset:0;background:linear-gradient(180deg,
+  rgba(6,10,26,.24) 0%,rgba(6,10,26,.30) 38%,rgba(8,12,28,.80) 76%,#0B1220 100%)}
+.catclose{position:absolute;top:56px;left:14px;width:31px;height:31px;border-radius:50%;
+  border:0;cursor:pointer;background:rgba(9,9,16,.55);z-index:2;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center}
+.catclose svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.cathead{position:absolute;left:18px;right:18px;bottom:18px}
+.cattitle{font-size:26px;font-weight:800;line-height:1.05;letter-spacing:-.3px;
+  text-transform:uppercase;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.catrole{margin-top:8px;font-size:11px;font-weight:700;letter-spacing:1.6px;
+  text-transform:uppercase;color:rgb(var(--cc,255,255,255))}
+.catbody{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 120px}
+.catlabel{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,.46);margin:20px 2px 9px}
+.catlabel.first{margin-top:2px}
+.catcard{border-radius:16px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:17px}
+.cattag{display:inline-block;font-size:9px;font-weight:800;letter-spacing:1.2px;
+  text-transform:uppercase;color:#10141F;background:rgb(var(--cc,242,244,250));
+  padding:4px 9px;border-radius:20px;margin-bottom:11px}
+.catvision{font-size:13.5px;line-height:1.64;color:rgba(255,255,255,.90)}
+.catres{font-size:17px;font-weight:700;line-height:1.34;color:#fff;letter-spacing:-.2px}
+.catwhy{margin:0;padding:0;list-style:none}
+.catwhy li{position:relative;padding-left:16px;font-size:13px;line-height:1.55;
+  color:rgba(255,255,255,.84);margin-bottom:10px}
+.catwhy li:last-child{margin-bottom:0}
+.catwhy li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;
+  border-radius:50%;background:rgb(var(--cc,255,255,255))}
+.catweek{width:100%;text-align:left;cursor:pointer;font-family:inherit;display:flex;
+  align-items:center;justify-content:space-between;gap:10px}
+.catweek b{font-size:14.5px;font-weight:700;color:#fff;display:block}
+.catweek i{font-style:normal;font-size:12px;color:rgba(255,255,255,.60);display:block;
+  margin-top:3px}
+.catweek em{font-style:normal;font-size:12px;font-weight:600;
+  color:rgb(var(--cc,255,255,255));white-space:nowrap}
+.catempty{text-align:center;padding:26px 20px}
+.catempty .et{font-size:15.5px;font-weight:600;color:#fff}
+.catempty .ed{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.62);margin-top:8px}
+.catempty .eb{margin-top:16px;border:0;cursor:pointer;border-radius:30px;padding:10px 18px;
+  background:#F2F4FA;color:#1B1F32;font-family:inherit;font-size:12.5px;font-weight:600}
+/* Alex 15:08 - filled the category out with the REAL rpmplanner field set, taken from the
+   schema table in the Phoenix brief, not from anyone's content:
+     id, name, color, icon, selectedImageUrl, role, ultimateVision, ultimatePurpose,
+     oneYearGoal, ninetyDayGoal, secondaryPurposes, order, isArchived
+   CORRECTION made at the same time: I had a "Result" on the category. That is wrong.
+   result/purpose live on BLOCK and PROJECT. A Category carries ultimatePurpose, not result.
+   Leaving it would have taught the wrong data model. */
+.catic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;
+  justify-content:center;margin-bottom:11px;background:rgba(var(--cc,255,255,255),.22);
+  border:1px solid rgba(var(--cc,255,255,255),.55)}
+.catic svg{width:20px;height:20px;fill:none;stroke:rgb(var(--cc,255,255,255));
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.catgoal{display:flex;gap:10px}
+.catgoal .g{flex:1}
+.catgoal .gh{font-size:9.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;
+  color:rgb(var(--cc,255,255,255));margin-bottom:7px}
+.catgoal .gv{font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.88)}
+.catmeta{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px}
+.catmeta span{font-size:9.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;
+  color:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.16);border-radius:20px;
+  padding:4px 9px}
+/* Alex 15:12 - "cooler / sexier / more motivating". The content was right and the page was
+   a stack of identical grey boxes, which is the opposite of motivating. Five moves:
+   1. CINEMA. Hero to 380px with a slow push-in on the image and a parallax drift as you
+      scroll, so the photo feels alive instead of pasted on.
+   2. THE COLOUR BECOMES LIGHT. A blurred aura in the category hue bleeds up out of the hero
+      into the page, so the category tints the room rather than just its labels.
+   3. THE VISION BECOMES A MANIFESTO. It was 13.5px body copy. It is now the largest text on
+      the page, set as a pull quote. It is the emotional payload; it should look like it.
+   4. TIME PRESSURE. Goals carry a progress bar and a live days-remaining count. "90 day goal"
+      is a label; "51 days left, 43% through" is a motivator.
+   5. DEPTH. Cards get a gradient, an inner top highlight and a real shadow instead of flat
+      fill, so the surface catches light. */
+.cathero{height:380px}
+.cathero img{animation:catpush 20s cubic-bezier(.2,.6,.3,1) forwards;transform-origin:52% 48%;
+  will-change:transform}
+@keyframes catpush{from{transform:scale(1.14)}to{transform:scale(1.005)}}
+.catscrim{background:linear-gradient(180deg,rgba(6,10,26,.06) 0%,rgba(6,10,26,.20) 40%,
+  rgba(8,12,28,.74) 72%,#0B1220 100%)}
+.cataura{position:absolute;left:50%;bottom:-130px;transform:translateX(-50%);
+  width:440px;height:280px;border-radius:50%;pointer-events:none;filter:blur(26px);
+  background:radial-gradient(circle,rgba(var(--cc,255,255,255),.40) 0%,
+    rgba(var(--cc,255,255,255),.12) 46%,rgba(var(--cc,255,255,255),0) 72%)}
+.cathead{bottom:22px}
+.cattitle{font-size:33px;line-height:.98;letter-spacing:-1px}
+.catrole{display:inline-block;margin-top:11px;padding:5px 13px;border-radius:30px;
+  font-size:10.5px;letter-spacing:1.7px;
+  color:#fff;border:1px solid rgba(var(--cc,255,255,255),.62);
+  background:rgba(var(--cc,255,255,255),.16);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.catic{width:42px;height:42px;border-radius:13px;
+  box-shadow:0 8px 26px rgba(var(--cc,0,0,0),.40)}
+.catlabel{display:flex;align-items:center;gap:9px}
+.catlabel::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(255,255,255,0))}
+.catcard{background:linear-gradient(165deg,rgba(255,255,255,.18),rgba(255,255,255,.065));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 12px 34px rgba(0,0,0,.30)}
+/* the vision, as the biggest voice on the page */
+.catvis{position:relative;padding-left:15px}
+.catvis::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;
+  border-radius:3px;background:linear-gradient(180deg,rgb(var(--cc,255,255,255)),
+    rgba(var(--cc,255,255,255),.15))}
+.catvis p{font-size:16.5px;line-height:1.56;font-weight:500;color:#fff;letter-spacing:-.2px}
+.catpurp{font-size:19px;font-weight:700;line-height:1.32;color:#fff;letter-spacing:-.35px}
+.catsec{margin:0;padding:0;list-style:none;counter-reset:cs}
+.catsec li{counter-increment:cs;position:relative;padding-left:34px;margin-bottom:14px;
+  font-size:13.5px;line-height:1.52;color:rgba(255,255,255,.86)}
+.catsec li:last-child{margin-bottom:0}
+.catsec li::before{content:"0" counter(cs);position:absolute;left:0;top:1px;font-size:11px;
+  font-weight:800;letter-spacing:.6px;color:rgb(var(--cc,255,255,255))}
+.catgw{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+.catgh{font-size:9.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;
+  color:rgb(var(--cc,255,255,255))}
+.catgd{font-size:10.5px;font-weight:600;color:rgba(255,255,255,.52);white-space:nowrap}
+.catbar{height:5px;border-radius:4px;background:rgba(255,255,255,.13);overflow:hidden;
+  margin-top:12px}
+.catbar i{display:block;height:100%;border-radius:4px;
+  background:linear-gradient(90deg,rgba(var(--cc,255,255,255),.55),rgb(var(--cc,255,255,255)))}
+.catstats{display:flex;gap:8px;margin-top:4px}
+.catstat{flex:1;text-align:center;border-radius:14px;padding:13px 6px;
+  border:1px solid rgba(255,255,255,.17);
+  background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.05))}
+.catstat b{display:block;font-size:21px;font-weight:800;color:#fff;letter-spacing:-.6px}
+.catstat span{display:block;margin-top:4px;font-size:9px;font-weight:700;letter-spacing:.9px;
+  text-transform:uppercase;color:rgba(255,255,255,.50)}
+/* Alex 15:13 - "maybe some white text on top of images with dark gradients?" Yes. The body
+   was still alternating glass boxes under a single photo. Now the three emotional beats -
+   the purpose, the one year goal and the 90 day goal - are each their own image panel with
+   a hard dark gradient and white type sitting on it.
+   The image is the SAME photo as the hero, re-cropped via object-position, rather than new
+   stock URLs: it stays on-brand for the category, it cannot 404, and the repetition reads
+   as one place rather than a mood board. */
+.catimg{position:relative;border-radius:18px;overflow:hidden;display:block;width:100%;
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 38px rgba(0,0,0,.36)}
+.catimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.catimg .gr{position:absolute;inset:0;background:linear-gradient(180deg,
+  rgba(6,10,26,.18) 0%,rgba(6,10,26,.52) 46%,rgba(5,8,20,.90) 100%)}
+.catimg .gr2{position:absolute;inset:0;mix-blend-mode:soft-light;
+  background:linear-gradient(140deg,rgba(var(--cc,255,255,255),.55),transparent 62%)}
+.catimg .in{position:relative;padding:18px;display:flex;flex-direction:column;
+  justify-content:flex-end;min-height:168px}
+.catimg .kick{font-size:9.5px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;
+  color:rgb(var(--cc,255,255,255));margin-bottom:8px;
+  text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.catimg .big{font-size:18.5px;font-weight:700;line-height:1.3;color:#fff;letter-spacing:-.35px;
+  text-shadow:0 2px 16px rgba(0,0,0,.55)}
+.catimg .sm{margin-top:9px;font-size:12px;line-height:1.5;color:rgba(255,255,255,.80);
+  text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.catimg.pos-t img{object-position:50% 18%}
+.catimg.pos-b img{object-position:50% 82%}
+.catimg.tall .in{min-height:196px}
+.catrow{display:flex;gap:10px}
+.catrow .catimg{flex:1}
+.catrow .catimg .in{min-height:150px;padding:14px}
+.catrow .big{font-size:14px;line-height:1.32}
+.gbar{margin-top:11px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);
+  overflow:hidden}
+.gbar i{display:block;height:100%;border-radius:4px;background:rgb(var(--cc,255,255,255));
+  box-shadow:0 0 12px rgba(var(--cc,255,255,255),.8)}
+.gmeta{margin-top:7px;font-size:10px;font-weight:700;letter-spacing:.5px;
+  color:rgba(255,255,255,.72);text-transform:uppercase}
+/* Alex 15:13 follow-up - the aura was painting a dark seam across the hero's bottom edge.
+   Cause: a radial gradient drawn OVER the scrim can only ever darken where its own alpha
+   falls off. mix-blend-mode:screen makes it purely additive, so it can add the category
+   colour as light but is mathematically incapable of darkening anything. */
+.cataura{mix-blend-mode:screen;filter:blur(34px);width:480px;height:300px;bottom:-150px;
+  background:radial-gradient(circle,rgba(var(--cc,255,255,255),.34) 0%,
+    rgba(var(--cc,255,255,255),.10) 48%,rgba(var(--cc,255,255,255),0) 74%)}
+/* Alex 15:23 - "the whole page needs to scroll, otherwise that top section takes up too
+   much room if its fixed". Correct. The hero was flex:none in a flex column and .catbody was
+   the only scroller, so a 380px photo was permanently occupying a third of a 1180px screen.
+   Now .catpage itself is the single scroller and the hero is ordinary content that scrolls
+   away. .catbody stops being a scroll container entirely - one page, one scrollbar.
+   The close button moves OUT of the hero and becomes position:sticky, because an absolutely
+   positioned child of a scrolling container scrolls with it, and losing the exit on scroll
+   is exactly the bug I shipped on the weekly plan this morning. Negative margin-bottom lets
+   it overlay the hero without occupying layout space. */
+.catpage{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.catbody{flex:none;min-height:0;overflow:visible}
+.cathero{flex:none}
+.catclose{position:sticky;top:56px;left:auto;align-self:flex-start;flex:none;z-index:6;
+  margin:56px 0 -87px 14px}
+/* Alex 15:23 follow-up - now that the whole page scrolls, body text was running up under
+   the notch and the status bar with nothing behind it. A sticky scrim pinned at top:0 with
+   an equal negative margin-bottom occupies no layout space but always sits between the
+   scrolling content and the status bar. It also lifts contrast for the clock over the
+   bright top of the hero photo, which was marginal before. */
+.cattop{position:sticky;top:0;height:98px;margin-bottom:-98px;z-index:5;flex:none;
+  pointer-events:none;display:block;
+  background:linear-gradient(180deg,rgba(9,14,28,.88) 0%,rgba(9,14,28,.58) 38%,
+    rgba(9,14,28,.22) 70%,rgba(9,14,28,0) 100%)}
+/* Alex 15:26 - intermediary page listing ALL categories. Each card is an image with a
+   gradient carrying the category name and icon. Sits between home and the spotlight.
+   DOM ORDER IS LOAD-BEARING: .catlist is placed BEFORE .catpage with the same z-index, so
+   the spotlight paints over the list and closing the spotlight reveals the list underneath.
+   Home -> list -> category -> back to list -> back to home, without rebuilding anything.
+   Cards are generated from the home tiles themselves, so name, colour and image have a
+   single source of truth and cannot drift from the home grid. */
+.catlist{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;
+  isolation:isolate;overflow-x:hidden;overflow-y:auto;background:#0B1220;
+  -webkit-overflow-scrolling:touch}
+.screen.catlistopen .catlist{display:flex}
+.catlhead{padding:4px 18px 14px}
+.catltitle{font-size:30px;font-weight:800;letter-spacing:-.8px;color:#fff;line-height:1.05}
+.catlsub{margin-top:7px;font-size:12px;font-weight:600;color:rgba(255,255,255,.52)}
+.catlgrid{padding:0 16px 120px}
+.catlc{position:relative;display:block;width:100%;padding:0;border:0;cursor:pointer;
+  border-radius:18px;overflow:hidden;margin-bottom:12px;background:none;font-family:inherit;
+  box-shadow:0 12px 32px rgba(0,0,0,.34);transition:transform .16s ease}
+.catlc:active{transform:scale(.985)}
+.catlc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.catlc .gr{position:absolute;inset:0;background:linear-gradient(90deg,
+  rgba(5,8,20,.90) 0%,rgba(5,8,20,.70) 42%,rgba(5,8,20,.34) 72%,rgba(5,8,20,.18) 100%)}
+.catlc .gr2{position:absolute;inset:0;mix-blend-mode:soft-light;
+  background:linear-gradient(120deg,rgba(var(--c,255,255,255),.62),transparent 58%)}
+.catlc .edge{position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:inset 3px 0 0 rgb(var(--c,255,255,255))}
+.catlc .in{position:relative;min-height:124px;display:flex;align-items:center;gap:14px;
+  padding:18px 16px;text-align:left}
+.catlc .ic{flex:none;width:42px;height:42px;border-radius:13px;display:flex;
+  align-items:center;justify-content:center;
+  background:rgba(var(--c,255,255,255),.26);border:1px solid rgba(var(--c,255,255,255),.60);
+  box-shadow:0 8px 22px rgba(var(--c,0,0,0),.38)}
+.catlc .ic svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+.catlc .nm{font-size:17.5px;font-weight:800;line-height:1.12;letter-spacing:-.3px;
+  text-transform:uppercase;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.catlc .rl{margin-top:6px;font-size:9.5px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:rgb(var(--c,255,255,255))}
+.catlc .rl.todo{color:rgba(255,255,255,.46)}
+.catlnew{width:100%;border-radius:18px;cursor:pointer;font-family:inherit;
+  border:1px dashed rgba(255,255,255,.30);background:rgba(255,255,255,.05);
+  color:rgba(255,255,255,.72);font-size:13px;font-weight:600;padding:17px}
+/* Alex 15:28 - two defects the first list screenshot exposed:
+   (a) .nm and .rl are spans inside a span, so they laid out INLINE and the role ran on the
+       same line as the name ("FAMILY FIRST NOT SET UP YET"). display:block stacks them.
+   (b) the "Categories" heading sat under the notch. The sticky scrim and sticky close button
+       both carry negative margins netting to zero height, so the heading began at y=0.
+       Pad it down past the close button. */
+.catlc .nm{display:block}
+.catlc .rl{display:block}
+.catlhead{padding:104px 18px 16px}
+/* Alex 15:34 - "categories page is cool, but too dark. keep it brand aligned with the rest
+   of what we're doing". He is right and the cause is specific: .screen is #2E9BE8 sky blue
+   with white glass cards (rgba(255,255,255,.16), blur 14, border .28). I built both category
+   pages on #0B1220 near-black, so they read as a different product bolted on.
+   Fix: both pages sit on the brand sky blue, every scrim resolves to #2E9BE8 instead of
+   near-black, and the gradients over photos use a deep BLUE shadow rather than black so the
+   darkening still reads as part of this palette. The glass cards already matched; they stay.
+   Muted text gets a contrast bump, because rgba(255,255,255,.46) that worked on near-black
+   is too faint on a bright sky. */
+.catpage,.catlist{background:#2E9BE8}
+.catscrim{background:linear-gradient(180deg,
+  rgba(14,58,96,.04) 0%,rgba(16,68,112,.16) 40%,rgba(26,110,176,.62) 74%,#2E9BE8 100%)}
+.cattop{background:linear-gradient(180deg,
+  rgba(26,112,180,.90) 0%,rgba(32,128,200,.56) 40%,rgba(46,155,232,.20) 72%,
+  rgba(46,155,232,0) 100%)}
+/* darkening over photographs: deep blue, not black */
+.catimg .gr{background:linear-gradient(180deg,
+  rgba(8,42,74,.16) 0%,rgba(8,42,74,.50) 46%,rgba(6,34,62,.88) 100%)}
+.catlc .gr{background:linear-gradient(90deg,
+  rgba(6,34,62,.88) 0%,rgba(8,42,74,.68) 42%,rgba(10,54,92,.32) 72%,rgba(12,62,104,.14) 100%)}
+.catclose{background:rgba(14,58,96,.46)}
+/* contrast bumps for a bright background */
+.catlabel{color:rgba(255,255,255,.72)}
+.catlsub{color:rgba(255,255,255,.72)}
+.catmeta span{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.26)}
+.catweek i{color:rgba(255,255,255,.74)}
+.catstat span{color:rgba(255,255,255,.66)}
+.catempty .ed{color:rgba(255,255,255,.74)}
+.catsec li{color:rgba(255,255,255,.92)}
+.catlc .rl.todo{color:rgba(255,255,255,.70)}
+.catlnew{border-color:rgba(255,255,255,.42);background:rgba(255,255,255,.12);
+  color:rgba(255,255,255,.90)}
+/* Alex 15:34 follow-up - after moving to the brand sky, a dark strip of bare photograph
+   was left along the hero's bottom edge. The scrim only reached #2E9BE8 at exactly 100%, so
+   the last few percent were still semi-transparent over dark asphalt and read as a hard
+   dark seam against the blue page. Ramp it to effectively solid by 88% and lift the title
+   so it still sits over visible photo rather than over flat colour. */
+.catscrim{background:linear-gradient(180deg,
+  rgba(14,58,96,.02) 0%,rgba(16,68,112,.12) 36%,rgba(24,104,168,.48) 62%,
+  rgba(38,136,210,.88) 86%,#2E9BE8 97%,#2E9BE8 100%)}
+.cathead{bottom:34px}
+/* Alex 15:34 - the deep-scroll shot showed the LOWER half of the category page still
+   rendering dark while the top was correctly sky blue. The glass cards (.catcard, .catstat,
+   .catweek) are translucent white, so they inherit whatever sits behind them: if the body
+   area is not painted brand blue they read as dark grey panels. Painting .catbody and
+   .catlgrid explicitly guarantees the brand background under every card regardless of how
+   the scroll container resolves its own background box. */
+.catbody,.catlgrid{background:#2E9BE8}
+/* glass panels, now explicitly over the sky: lift them so they read as white glass */
+.catcard{background:linear-gradient(165deg,rgba(255,255,255,.26),rgba(255,255,255,.12));
+  border-color:rgba(255,255,255,.38)}
+.catstat{background:linear-gradient(165deg,rgba(255,255,255,.24),rgba(255,255,255,.10));
+  border-color:rgba(255,255,255,.32)}
+.catweek b{color:#fff}
+.catbar{background:rgba(255,255,255,.30)}
+/* Alex 15:34 - ROOT CAUSE of both the "dark seam" under the hero AND the whole lower half
+   of the page reading dark on a sky-blue background:
+   .cathero had NO overflow:hidden. Its <img> is absolutely positioned to inset:0, but the
+   push-in animation scales it to 1.14, and a transform paints OUTSIDE the parent box unless
+   that box clips. So a 380px hero was painting roughly 430px of photograph, and the extra
+   ~50px sat behind the content below, under every translucent glass card - which is exactly
+   why the cards looked like dark grey panels instead of white glass on blue.
+   I previously "fixed" the seam by ramping the scrim to solid blue sooner. That treated the
+   symptom and left the real bleed in place. One property fixes both. */
+.cathero{overflow:hidden}
+/* V3-END */
+</style>
+</head>
+<body>
+<div class="fit" id="fit">
+<div class="stage" id="stage">
+  <div class="verswitch" id="verswitch">
+    <span class="lbl">Version</span>
+    <button data-ver="rpm">V1</button>
+    <button data-ver="rpm2">V2</button>
+    <button data-ver="rpm3">V3</button>
+  </div>
+  <div class="phone">
+    <div class="screen" id="screen" data-tab="rpm">
+      <div class="bg"></div>
+      <div class="island"></div>
+      <div class="status">
+        <span>9:41</span>
+        <span class="right">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="#fff"><path d="M8.5 11.5 .8 3.9A10.9 10.9 0 0 1 16.2 3.9L8.5 11.5Z" opacity=".95"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3.2" stroke="#fff" stroke-opacity=".6"/><rect x="2.2" y="2.2" width="11" height="7.6" rx="2" fill="#fff"/><path d="M22.4 4.2v3.6a2 2 0 0 0 0-3.6Z" fill="#fff" fill-opacity=".6"/></svg>
+        </span>
+      </div>
+
+      <div class="scroll" id="scroll">
+
+        <!-- ================= HOME (stub) ================= -->
+        <section class="view" data-view="home">
+          <div class="eyebrow">Free for you</div>
+          <h1 class="page-title">Start here</h1>
+          <div class="stub-note">Stub screen</div>
+          <div class="stack">
+            <div class="skel" style="height:190px"></div>
+            <div class="skel" style="height:120px"></div>
+            <div class="skel" style="height:190px"></div>
+          </div>
+        </section>
+
+        <!-- ================= TONY AI (stub) ================= -->
+        <section class="view" data-view="ai">
+          <div class="ai-greet">Hi Alex<br>What do you want to dive into today?</div>
+          <div class="ai-chips">
+            <div class="ai-chip">Finances <i>&#9656;</i></div>
+            <div class="ai-chip">A Relationship <i>&#9656;</i></div>
+            <div class="ai-chip">Business <i>&#9656;</i></div>
+            <div class="ai-chip">Myself <i>&#9656;</i></div>
+            <div class="ai-chip">I'm not sure <i>&#9656;</i></div>
+          </div>
+        </section>
+
+        <!-- ================= PROGRAMS (stub) ================= -->
+        <section class="view" data-view="programs">
+          <div class="eyebrow">Your library</div>
+          <h1 class="page-title">Programs</h1>
+          <div class="stub-note">Stub screen</div>
+          <div class="stack">
+            <div class="skel" style="height:260px"></div>
+            <div class="skel" style="height:200px"></div>
+          </div>
+        </section>
+
+        <!-- ================= RPM (the real one) ================= -->
+        <section class="view active" data-view="rpm">
+          <div class="eyebrow">Rapid Planning Method</div>
+          <h1 class="page-title">RPM</h1>
+          <div class="page-sub">Week of December 7 &middot; tap any card</div>
+
+          <div class="stack">
+
+            <!-- 1. CTA -->
+            <button class="card c-cta" data-name="Get out of overwhelm">
+              <span class="pulse"></span>
+              <span class="inner">
+                <h2>Get out of overwhelm NOW</h2>
+                <span class="go"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+              </span>
+            </button>
+
+            <!-- 2. Categories -->
+            <button class="card c-cat" data-name="Categories">
+              <img class="img" alt="" src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=900&q=75&fit=crop">
+              <span class="scrim"></span>
+              <span class="go ghost corner"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+              <span class="inner">
+                <span class="row">
+                  <span class="eyebrow">Categories</span>
+                  <h2>The areas of your life</h2>
+                  <p>Seven categories. One of them needs you this week.</p>
+                </span>
+                <span class="chips">
+                  <span class="chip">Family</span>
+                  <span class="chip">Health</span>
+                  <span class="chip">Business</span>
+                  <span class="chip">+4</span>
+                </span>
+              </span>
+            </button>
+
+            <!-- 3. Weekly Plan -->
+            <button class="card c-plan" data-name="Weekly Plan">
+              <span class="inner">
+                <span class="top">
+                  <span class="label">Weekly Plan</span>
+                  <span class="go ghost"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </span>
+                <span>
+                  <span class="mint">Core outcome</span>
+                  <h2>Show up for family with kindness and support no matter what.</h2>
+                </span>
+                <span class="foot">
+                  <span class="dots">
+                    <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span>
+                    <span class="dot"></span><span class="dot"></span>
+                    <span class="meta">3 of 5 actions done</span>
+                  </span>
+                </span>
+              </span>
+            </button>
+
+              <!-- 4. Magic Moments -->
+            <button class="card c-magic" data-name="Magic Moments">
+              <span class="head">
+                <span style="display:flex;align-items:baseline">
+                  <h2>Magic Moments</h2><span class="when">December</span>
+                </span>
+                <span class="go ghost"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+              </span>
+              <span class="mosaic">
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=300&q=70&fit=crop"><span class="day">2</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=300&q=70&fit=crop"><span class="day">9</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=300&q=70&fit=crop"><span class="day">14</span></span>
+                <span class="tile t-hero"><img alt="" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=75&fit=crop"><span class="day">21</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1525134479668-1bee5c7c6845?w=400&q=70&fit=crop"><span class="day">27</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&q=70&fit=crop"><span class="day">30</span></span>
+              </span>
+            </button>
+
+          </div>
+        </section>
+
+        <!-- ================= RPM V2 ================= -->
+        <section class="view" data-view="rpm2">
+          <div class="eyebrow">Rapid Planning Method</div>
+          <h1 class="page-title">RPM</h1>
+          <div class="page-sub">Week of December 7 &middot; tap any card</div>
+
+          <!-- 1. Weekly Plan -->
+          <div class="sec">
+            <div class="sec-head"><h3>Weekly Plan</h3><span class="meta">Dec 7 &ndash; 13</span></div>
+            <div class="ftt-lbl"><span class="t">Five to Thrive</span><span class="s" id="fttcount">1 of 5</span></div>
+            <div class="ftt" id="ftt">
+                <button class="out" style="--c:#8B5CF6" data-name="Family First outcome">
+                  <span class="lbl"><span class="cdot"></span>Family First</span>
+                  <p>Show up for my family with kindness and support, no matter what.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in with Tony<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <button class="out" style="--c:#14C8B8" data-name="Peak Vitality outcome">
+                  <span class="lbl"><span class="cdot"></span>Peak Vitality</span>
+                  <p>Move my body every day and be in bed before ten.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in with Tony<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <button class="out" style="--c:#3B82F6" data-name="Million Dollar Craft outcome">
+                  <span class="lbl"><span class="cdot"></span>Million Dollar Craft</span>
+                  <p>Ship the thing I keep rewriting in my head.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in with Tony<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <button class="out" style="--c:#22C55E" data-name="Financial Freedom outcome">
+                  <span class="lbl"><span class="cdot"></span>Financial Freedom</span>
+                  <p>Know exactly where every dollar went this week.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in with Tony<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <button class="out" style="--c:#EC4899" data-name="Lifelong Lovers outcome">
+                  <span class="lbl"><span class="cdot"></span>Lifelong Lovers</span>
+                  <p>One real conversation, phone in another room.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in with Tony<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+            </div>
+            <button class="week" data-name="This week">
+              <span class="wtop">
+                <b>This week</b>
+                <span class="m">16h 30m planned <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+              </span>
+              <span class="wdays">
+                  <span class="wd today"><span class="dl">M</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="disc" cx="18" cy="18" r="17.4"/></svg><span class="num">7</span></span></span>
+                  <span class="wd"><span class="dl">T</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(59,130,246)" stroke-dasharray="68.09 31.91" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(34,197,94)" stroke-dasharray="15.15 84.85" stroke-dashoffset="-70.59"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(249,115,22)" stroke-dasharray="9.26 90.74" stroke-dashoffset="-88.24"/></svg><span class="num">8</span></span></span>
+                  <span class="wd"><span class="dl">W</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(139,92,246)" stroke-dasharray="26.07 73.93" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(59,130,246)" stroke-dasharray="26.07 73.93" stroke-dashoffset="-28.57"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(20,200,184)" stroke-dasharray="18.93 81.07" stroke-dashoffset="-57.14"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(150,158,180)" stroke-dasharray="18.93 81.07" stroke-dashoffset="-78.57"/></svg><span class="num">9</span></span></span>
+                  <span class="wd"><span class="dl">T</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(236,72,153)" stroke-dasharray="75.76 24.24" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(249,115,22)" stroke-dasharray="19.24 80.76" stroke-dashoffset="-78.26"/></svg><span class="num">10</span></span></span>
+                  <span class="wd"><span class="dl">F</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(59,130,246)" stroke-dasharray="47.50 52.50" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(34,197,94)" stroke-dasharray="27.50 72.50" stroke-dashoffset="-50.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(234,179,8)" stroke-dasharray="17.50 82.50" stroke-dashoffset="-80.00"/></svg><span class="num">11</span></span></span>
+                  <span class="wd rest"><span class="dl">S</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/></svg><span class="num">12</span></span></span>
+                  <span class="wd"><span class="dl">S</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(139,92,246)" stroke-dasharray="64.17 35.83" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(234,179,8)" stroke-dasharray="30.83 69.17" stroke-dashoffset="-66.67"/></svg><span class="num">13</span></span></span>
+              </span>
+              <span class="wlegend"><span><i style="background:rgb(59,130,246)"></i><b>Craft</b></span><span><i style="background:rgb(139,92,246)"></i><b>Family</b></span><span><i style="background:rgb(236,72,153)"></i><b>Lovers</b></span><span><i style="background:rgb(234,179,8)"></i><b>Adventure</b></span><span class="more">+3 more</span></span>
+            </button>
+            <div class="acts">
+              <button class="act" data-name="Capture action">
+                <svg viewBox="0 0 24 24"><path d="M12 3.6a2.9 2.9 0 0 1 2.9 2.9v5.1a2.9 2.9 0 0 1-5.8 0V6.5A2.9 2.9 0 0 1 12 3.6Z"/><path d="M18.6 11.6a6.6 6.6 0 0 1-13.2 0M12 18.2v2.4"/></svg>
+                <span>Capture<br>action</span>
+              </button>
+              <button class="act" data-name="Schedule actions">
+                <svg viewBox="0 0 24 24"><rect x="3.4" y="5.2" width="17.2" height="15.4" rx="2.8"/><path d="M3.4 10.2h17.2M8.4 2.9v4.2M15.6 2.9v4.2"/><path d="M8.2 14.2h3M8.2 17.2h7.6"/></svg>
+                <span>Schedule<br>actions</span>
+              </button>
+              <button class="act ai" data-name="Help me plan">
+                <svg viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>
+                <span>Help me<br>plan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Right now -->
+          <div class="sec">
+            <div class="sec-head"><h3>Right now</h3><span class="meta">5 minutes each</span></div>
+            <div class="duo">
+              <button class="mod a" data-name="Get out of overwhelm">
+                <span class="ic"><svg viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7" height="7" rx="2"/><rect x="13.6" y="3.4" width="7" height="7" rx="2"/><rect x="3.4" y="13.6" width="7" height="7" rx="2"/><path d="M14 17.1h6.4M17.2 13.9v6.4"/></svg></span>
+                <span>
+                  <h4>Get out of overwhelm</h4>
+                  <p>Chunk the chaos into one next action.</p>
+                  <span class="tag">RPM chunking</span>
+                </span>
+              </button>
+              <button class="mod b" data-name="Capture a magic moment">
+                <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.1 4.6 5 .6-3.7 3.4 1 4.9L12 14.3l-4.4 2.4 1-4.9L4.9 8.4l5-.6L12 3.2Z"/><path d="M18.5 17.8v3.2M20.1 19.4h-3.2"/></svg></span>
+                <span>
+                  <h4>Capture a magic moment</h4>
+                  <p>Gratitude, in whatever form it arrives.</p>
+                  <span class="modes">
+                    <svg viewBox="0 0 24 24"><rect x="2.6" y="6.2" width="18.8" height="11.6" rx="2.4"/><path d="M6.4 10h.01M10 10h.01M13.6 10h.01M17.2 10h.01M8 14h8"/></svg>
+                    <svg viewBox="0 0 24 24"><path d="M12 3a2.6 2.6 0 0 1 2.6 2.6v5.2a2.6 2.6 0 0 1-5.2 0V5.6A2.6 2.6 0 0 1 12 3Z"/><path d="M18 11a6 6 0 0 1-12 0M12 17v4"/></svg>
+                    <svg viewBox="0 0 24 24"><rect x="2.6" y="6.4" width="13" height="11.2" rx="2.4"/><path d="m15.6 11.4 5.8-3.3v7.8l-5.8-3.3v-1.2Z"/></svg>
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4.6" width="18" height="14.8" rx="2.6"/><circle cx="8.6" cy="9.8" r="1.6"/><path d="m4.2 17.4 5-5 4.4 4.3 2.8-2.4 4.2 3.6"/></svg>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Categories -->
+          <div class="sec">
+            <div class="sec-head"><h3>Categories</h3><span class="meta">7 areas of life</span></div>
+            <div class="catbox">
+              <div class="catgrid">
+                <button class="cat" style="--c:139,92,246" data-name="FAMILY FIRST"><img alt="" src="https://images.unsplash.com/photo-1511895426328-dc8714191300?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M8 11a2.6 2.6 0 1 0 0-5.2A2.6 2.6 0 0 0 8 11Z"/><path d="M3.2 19.5a4.8 4.8 0 0 1 9.6 0"/><path d="M16.2 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/><path d="M15 14.2a4.2 4.2 0 0 1 5.8 4"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">FAMILY FIRST</span><span class="ds">Show up with presence, patience and real attention.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:20,200,184" data-name="PEAK VITALITY"><img alt="" src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M13.4 2.6 4.8 13.4h5.6L9.8 21.4l8.8-11.2h-5.9l.7-7.6Z"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">PEAK VITALITY</span><span class="ds">Train, sleep and eat like it actually matters.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:59,130,246" data-name="MILLION DOLLAR CRAFT"><img alt="" src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M3.4 8.6h17.2v10.8H3.4z"/><path d="M8.6 8.6V6.4a1.8 1.8 0 0 1 1.8-1.8h3.2a1.8 1.8 0 0 1 1.8 1.8v2.2"/><path d="M3.4 13h17.2"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">MILLION DOLLAR CRAFT</span><span class="ds">Build the business that outlives the hustle.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:34,197,94" data-name="FINANCIAL FREEDOM"><img alt="" src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M12 2.8v18.4"/><path d="M16.6 6.6H9.9a2.9 2.9 0 0 0 0 5.8h4.2a2.9 2.9 0 0 1 0 5.8H6.8"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">FINANCIAL FREEDOM</span><span class="ds">Master wealth building, securing lifelong freedom.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:236,72,153" data-name="LIFELONG LOVERS"><img alt="" src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M12 20.4S3.6 15.2 3.6 9.4a4.5 4.5 0 0 1 8.4-2.3 4.5 4.5 0 0 1 8.4 2.3c0 5.8-8.4 11-8.4 11Z"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">LIFELONG LOVERS</span><span class="ds">Forever entwined, igniting passion and depth.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:249,115,22" data-name="FORCE FOR GOOD"><img alt="" src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.2 12h17.6M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">FORCE FOR GOOD</span><span class="ds">Be a transformative force, uplifting everyone near.</span></span><span class="bar"></span></button>
+              </div>
+              <div class="catfade"></div>
+              <button class="catmore" data-name="All 7 categories">All 7 categories <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+
+          <!-- 5. Magic Moments -->
+          <div class="sec">
+            <div class="sec-head tight"><h3>Magic Moments</h3><span class="meta">December</span></div>
+            <p class="sec-sub">Slow down and remember the wonderful things already in your life. Gratitude is the antidote to overwhelm.</p>
+            <button class="card c-magic c-magic2" data-name="Magic Moments">
+              <span class="mosaic">
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=300&q=70&fit=crop"><span class="day">2</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=300&q=70&fit=crop"><span class="day">9</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=300&q=70&fit=crop"><span class="day">14</span></span>
+                <span class="tile t-hero"><img alt="" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=75&fit=crop"><span class="day">21</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1525134479668-1bee5c7c6845?w=400&q=70&fit=crop"><span class="day">27</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&q=70&fit=crop"><span class="day">30</span></span>
+              </span>
+            </button>
+          </div>
+          <!-- 4. Master RPM -->
+          <div class="sec">
+            <div class="sec-head tight"><h3>Master RPM</h3><span class="meta">2 ways in</span></div>
+            <p class="sec-sub">Go deeper than the weekly plan. Learn the system the way Tony teaches it.</p>
+            <div class="offers">
+              <button class="offer" style="--c:139,92,246" data-name="TED coaching">
+                <img alt="" src="https://images.unsplash.com/photo-1531545514256-b1400bc00f31?w=900&q=75&fit=crop">
+                <span class="hue"></span><span class="ov"></span>
+                <span class="body">
+                  <span class="oic"><svg viewBox="0 0 24 24"><path d="M12 3.4 21 8l-9 4.6L3 8l9-4.6Z"/><path d="M6.6 10.3v4.9c0 1.9 2.4 3.4 5.4 3.4s5.4-1.5 5.4-3.4v-4.9"/><path d="M21 8v5.4"/></svg></span>
+                  <span class="otx"><h4>TED coaching</h4><p>Dig into RPM with a guided course that will lift you to the next level.</p></span>
+                  <span class="ogo"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </span>
+              </button>
+              <button class="offer" style="--c:236,72,153" data-name="RPM event">
+                <img alt="" src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900&q=75&fit=crop">
+                <span class="hue"></span><span class="ov"></span>
+                <span class="body">
+                  <span class="oic"><svg viewBox="0 0 24 24"><rect x="3.2" y="5" width="17.6" height="15.6" rx="2.8"/><path d="M3.2 10h17.6M8.3 2.7v4.3M15.7 2.7v4.3"/><path d="M11 13.6h4.6M11 16.8h3"/></svg></span>
+                  <span class="otx"><h4>RPM event</h4><p>Two days of immersion, available virtually from anywhere.</p></span>
+                  <span class="ogo"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+        </section>
+
+<section class="view" data-view="rpm3">
+          <h1 class="page-title">Week of Dec 7 &ndash; 13</h1>
+
+          <!-- 1. Weekly Plan -->
+          <div class="sec">
+            <div class="sec-head"><h3>Weekly Plan</h3></div>
+            <div class="ftt-lbl"><span class="t">Five to Thrive</span></div>
+            <div class="ftt" id="ftt3">
+                <button class="out" style="--c:#8B5CF6" data-name="Family First outcome">
+                  <span class="lbl"><span class="cdot"></span>Family First</span>
+                  <p>Show up for my family with kindness and support, no matter what.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <button class="out" style="--c:#14C8B8" data-name="Peak Vitality outcome">
+                  <span class="lbl"><span class="cdot"></span>Peak Vitality</span>
+                  <p>Move my body every day and be in bed before ten.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <button class="out" style="--c:#3B82F6" data-name="Million Dollar Craft outcome">
+                  <span class="lbl"><span class="cdot"></span>Million Dollar Craft</span>
+                  <p>Ship the thing I keep rewriting in my head.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <button class="out" style="--c:#22C55E" data-name="Financial Freedom outcome">
+                  <span class="lbl"><span class="cdot"></span>Financial Freedom</span>
+                  <p>Know exactly where every dollar went this week.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+                <button class="out" style="--c:#EC4899" data-name="Lifelong Lovers outcome">
+                  <span class="lbl"><span class="cdot"></span>Lifelong Lovers</span>
+                  <p>One real conversation, phone in another room.</p>
+                  <span class="tcta"><svg class="sp" viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>Check in<svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </button>
+            </div>
+            <button class="week" data-name="This week">
+              <span class="wtop">
+                <span class="wtog"><span class="wtg on" data-wv="week" role="button" tabindex="0">Week</span><span class="wtg" data-wv="day" role="button" tabindex="0">Day</span></span>
+                <span class="m"><span class="wkt">16h 30m planned</span><span class="dyt">2h 45m planned</span> <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+              </span>
+              <span class="wdays">
+                  <span class="wd today"><span class="dl">M</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="disc" cx="18" cy="18" r="17.4"/></svg><span class="num">7</span></span></span>
+                  <span class="wd"><span class="dl">T</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(59,130,246)" stroke-dasharray="68.09 31.91" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(34,197,94)" stroke-dasharray="15.15 84.85" stroke-dashoffset="-70.59"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(249,115,22)" stroke-dasharray="9.26 90.74" stroke-dashoffset="-88.24"/></svg><span class="num">8</span></span></span>
+                  <span class="wd"><span class="dl">W</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(139,92,246)" stroke-dasharray="26.07 73.93" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(59,130,246)" stroke-dasharray="26.07 73.93" stroke-dashoffset="-28.57"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(20,200,184)" stroke-dasharray="18.93 81.07" stroke-dashoffset="-57.14"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(150,158,180)" stroke-dasharray="18.93 81.07" stroke-dashoffset="-78.57"/></svg><span class="num">9</span></span></span>
+                  <span class="wd"><span class="dl">T</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(236,72,153)" stroke-dasharray="75.76 24.24" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(249,115,22)" stroke-dasharray="19.24 80.76" stroke-dashoffset="-78.26"/></svg><span class="num">10</span></span></span>
+                  <span class="wd"><span class="dl">F</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(59,130,246)" stroke-dasharray="47.50 52.50" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(34,197,94)" stroke-dasharray="27.50 72.50" stroke-dashoffset="-50.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(234,179,8)" stroke-dasharray="17.50 82.50" stroke-dashoffset="-80.00"/></svg><span class="num">11</span></span></span>
+                  <span class="wd rest"><span class="dl">S</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/></svg><span class="num">12</span></span></span>
+                  <span class="wd"><span class="dl">S</span><span class="ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(139,92,246)" stroke-dasharray="64.17 35.83" stroke-dashoffset="-0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(234,179,8)" stroke-dasharray="30.83 69.17" stroke-dashoffset="-66.67"/></svg><span class="num">13</span></span></span>
+              </span>
+              <span class="wday1"><span class="d1ring"><svg viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15.9155"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(139,92,246)" stroke-dasharray="25.27 74.73" stroke-dashoffset="0.00"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(59,130,246)" stroke-dasharray="52.55 47.45" stroke-dashoffset="-27.27"/><circle cx="18" cy="18" r="15.9155" stroke="rgb(20,200,184)" stroke-dasharray="16.18 83.82" stroke-dashoffset="-81.82"/></svg><span class="d1c"><b>2h 45m</b><i>Mon 7</i></span></span><span class="d1list"><span class="d1i"><i style="background:rgb(139,92,246)"></i><span class="d1n">Family First</span><b>45m</b></span><span class="d1i"><i style="background:rgb(59,130,246)"></i><span class="d1n">Million Dollar Craft</span><b>1h 30m</b></span><span class="d1i"><i style="background:rgb(20,200,184)"></i><span class="d1n">Peak Vitality</span><b>30m</b></span></span></span>
+              <span class="wlegend"><span><i style="background:rgb(59,130,246)"></i><b>Craft</b></span><span><i style="background:rgb(139,92,246)"></i><b>Family</b></span><span><i style="background:rgb(236,72,153)"></i><b>Lovers</b></span><span><i style="background:rgb(234,179,8)"></i><b>Adventure</b></span><span class="more">+3 more</span></span>
+            </button>
+            <div class="acts">
+              <button class="act" data-name="Capture Action">
+                <svg viewBox="0 0 24 24"><path d="M12 3.6a2.9 2.9 0 0 1 2.9 2.9v5.1a2.9 2.9 0 0 1-5.8 0V6.5A2.9 2.9 0 0 1 12 3.6Z"/><path d="M18.6 11.6a6.6 6.6 0 0 1-13.2 0M12 18.2v2.4"/></svg>
+                <span>Capture<br>Action</span>
+              </button>
+              <button class="act" data-name="Plan My Week">
+                <svg viewBox="0 0 24 24"><rect x="3.4" y="5.2" width="17.2" height="15.4" rx="2.8"/><path d="M3.4 10.2h17.2M8.4 2.9v4.2M15.6 2.9v4.2"/><path d="M8.2 14.2h3M8.2 17.2h7.6"/></svg>
+                <span>Plan My<br>Week</span>
+              </button>
+              <button class="act ai" data-name="Coach Me">
+                <svg viewBox="0 0 24 24"><path d="M9.6 2.8 11 6.6l3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8L4.4 8l3.8-1.4 1.4-3.8Z"/><path d="M17.4 12.4l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9.9-2.4Z"/></svg>
+                <span>Coach<br>Me</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Categories -->
+          <div class="sec">
+            <div class="sec-head"><h3>Categories</h3><span class="meta">7 areas of life</span></div>
+            <div class="catbox">
+              <div class="catgrid">
+                <button class="cat" style="--c:139,92,246" data-name="FAMILY FIRST"><img alt="" src="https://images.unsplash.com/photo-1511895426328-dc8714191300?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M8 11a2.6 2.6 0 1 0 0-5.2A2.6 2.6 0 0 0 8 11Z"/><path d="M3.2 19.5a4.8 4.8 0 0 1 9.6 0"/><path d="M16.2 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z"/><path d="M15 14.2a4.2 4.2 0 0 1 5.8 4"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">FAMILY FIRST</span><span class="ds">Show up with presence, patience and real attention.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:20,200,184" data-name="PEAK VITALITY"><img alt="" src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M13.4 2.6 4.8 13.4h5.6L9.8 21.4l8.8-11.2h-5.9l.7-7.6Z"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">PEAK VITALITY</span><span class="ds">Train, sleep and eat like it actually matters.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:59,130,246" data-name="MILLION DOLLAR CRAFT"><img alt="" src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M3.4 8.6h17.2v10.8H3.4z"/><path d="M8.6 8.6V6.4a1.8 1.8 0 0 1 1.8-1.8h3.2a1.8 1.8 0 0 1 1.8 1.8v2.2"/><path d="M3.4 13h17.2"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">MILLION DOLLAR CRAFT</span><span class="ds">Build the business that outlives the hustle.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:34,197,94" data-name="FINANCIAL FREEDOM"><img alt="" src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M12 2.8v18.4"/><path d="M16.6 6.6H9.9a2.9 2.9 0 0 0 0 5.8h4.2a2.9 2.9 0 0 1 0 5.8H6.8"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">FINANCIAL FREEDOM</span><span class="ds">Master wealth building, securing lifelong freedom.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:236,72,153" data-name="LIFELONG LOVERS"><img alt="" src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><path d="M12 20.4S3.6 15.2 3.6 9.4a4.5 4.5 0 0 1 8.4-2.3 4.5 4.5 0 0 1 8.4 2.3c0 5.8-8.4 11-8.4 11Z"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">LIFELONG LOVERS</span><span class="ds">Forever entwined, igniting passion and depth.</span></span><span class="bar"></span></button>
+                <button class="cat" style="--c:249,115,22" data-name="FORCE FOR GOOD"><img alt="" src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=420&q=70&fit=crop"><span class="tint"></span><span class="tint2"></span><span class="shade"></span><span class="badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.2 12h17.6M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg></span><span class="kebab">&#8942;</span><span class="txt"><span class="nm">FORCE FOR GOOD</span><span class="ds">Be a transformative force, uplifting everyone near.</span></span><span class="bar"></span></button>
+              </div>
+              <div class="catfade"></div>
+              <button class="catmore" data-name="All 7 categories">All 7 categories <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+
+          <!-- 3. Right now -->
+          <div class="sec">
+            <div class="sec-head"><h3>Right now</h3><span class="meta">5 minutes each</span></div>
+            <div class="duo">
+              <button class="mod a" data-name="Get out of overwhelm">
+                <span class="ic"><svg viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7" height="7" rx="2"/><rect x="13.6" y="3.4" width="7" height="7" rx="2"/><rect x="3.4" y="13.6" width="7" height="7" rx="2"/><path d="M14 17.1h6.4M17.2 13.9v6.4"/></svg></span>
+                <span>
+                  <h4>Get out of overwhelm</h4>
+                  <p>Chunk the chaos into one next action.</p>
+                  <span class="tag">RPM chunking</span>
+                </span>
+              </button>
+              <button class="mod b" data-name="Capture a magic moment">
+                <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.1 4.6 5 .6-3.7 3.4 1 4.9L12 14.3l-4.4 2.4 1-4.9L4.9 8.4l5-.6L12 3.2Z"/><path d="M18.5 17.8v3.2M20.1 19.4h-3.2"/></svg></span>
+                <span>
+                  <h4>Capture a magic moment</h4>
+                  <p>Gratitude, in whatever form it arrives.</p>
+                  <span class="modes">
+                    <svg viewBox="0 0 24 24"><rect x="2.6" y="6.2" width="18.8" height="11.6" rx="2.4"/><path d="M6.4 10h.01M10 10h.01M13.6 10h.01M17.2 10h.01M8 14h8"/></svg>
+                    <svg viewBox="0 0 24 24"><path d="M12 3a2.6 2.6 0 0 1 2.6 2.6v5.2a2.6 2.6 0 0 1-5.2 0V5.6A2.6 2.6 0 0 1 12 3Z"/><path d="M18 11a6 6 0 0 1-12 0M12 17v4"/></svg>
+                    <svg viewBox="0 0 24 24"><rect x="2.6" y="6.4" width="13" height="11.2" rx="2.4"/><path d="m15.6 11.4 5.8-3.3v7.8l-5.8-3.3v-1.2Z"/></svg>
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4.6" width="18" height="14.8" rx="2.6"/><circle cx="8.6" cy="9.8" r="1.6"/><path d="m4.2 17.4 5-5 4.4 4.3 2.8-2.4 4.2 3.6"/></svg>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. Magic Moments -->
+          <div class="sec">
+            <div class="sec-head tight"><h3>Magic Moments</h3><span class="meta">December</span></div>
+            <p class="sec-sub">Slow down and remember the wonderful things already in your life. Gratitude is the antidote to overwhelm.</p>
+            <button class="card c-magic c-magic2" data-name="Magic Moments">
+              <span class="mosaic">
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=300&q=70&fit=crop"><span class="day">2</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=300&q=70&fit=crop"><span class="day">9</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=300&q=70&fit=crop"><span class="day">14</span></span>
+                <span class="tile t-hero"><img alt="" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=75&fit=crop"><span class="day">21</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1525134479668-1bee5c7c6845?w=400&q=70&fit=crop"><span class="day">27</span></span>
+                <span class="tile"><img alt="" src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=400&q=70&fit=crop"><span class="day">30</span></span>
+              </span>
+            </button>
+          </div>
+          <!-- 4. Master RPM -->
+          <div class="sec">
+            <div class="sec-head tight"><h3>Master RPM</h3><span class="meta">2 ways in</span></div>
+            <p class="sec-sub">Go deeper than the weekly plan. Learn the system the way Tony teaches it.</p>
+            <div class="offers">
+              <button class="offer" style="--c:139,92,246" data-name="TED coaching">
+                <img alt="" src="https://images.unsplash.com/photo-1531545514256-b1400bc00f31?w=900&q=75&fit=crop">
+                <span class="hue"></span><span class="ov"></span>
+                <span class="body">
+                  <span class="oic"><svg viewBox="0 0 24 24"><path d="M12 3.4 21 8l-9 4.6L3 8l9-4.6Z"/><path d="M6.6 10.3v4.9c0 1.9 2.4 3.4 5.4 3.4s5.4-1.5 5.4-3.4v-4.9"/><path d="M21 8v5.4"/></svg></span>
+                  <span class="otx"><h4>TED coaching</h4><p>Dig into RPM with a guided course that will lift you to the next level.</p></span>
+                  <span class="ogo"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </span>
+              </button>
+              <button class="offer" style="--c:236,72,153" data-name="RPM event">
+                <img alt="" src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900&q=75&fit=crop">
+                <span class="hue"></span><span class="ov"></span>
+                <span class="body">
+                  <span class="oic"><svg viewBox="0 0 24 24"><rect x="3.2" y="5" width="17.6" height="15.6" rx="2.8"/><path d="M3.2 10h17.6M8.3 2.7v4.3M15.7 2.7v4.3"/><path d="M11 13.6h4.6M11 16.8h3"/></svg></span>
+                  <span class="otx"><h4>RPM event</h4><p>Two days of immersion, available virtually from anywhere.</p></span>
+                  <span class="ogo"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+        </section>
+      </div>
+
+
+      <div class="catlist" id="catlist3">
+        <span class="cattop"></span>
+        <button class="catclose" id="catlclose3"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="catlhead">
+          <div class="catltitle">Categories</div>
+          <div class="catlsub" id="catlsub3"></div>
+        </div>
+        <div class="catlgrid" id="catlgrid3"></div>
+      </div>
+      <div class="catpage" id="catpage3">
+        <span class="cattop"></span>
+        <button class="catclose" id="catclose3"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="cathero">
+          <img alt="" id="cathimg3">
+          <span class="catscrim"></span>
+          <span class="cataura"></span>
+          <div class="cathead">
+            <div class="catic" id="catic3"></div>
+            <div class="cattitle" id="cattitle3"></div>
+            <div class="catrole" id="catrole3"></div>
+          </div>
+        </div>
+        <div class="catbody" id="catbody3"></div>
+      </div>
+      <div class="wkpage" id="wkpage3">
+        <div class="wkcond" id="wkcond3">
+          <button class="wkcx" id="wkcx3"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <button class="wkcttl" id="wkcttl3">Week of Dec 7 &ndash; 13</button>
+          <span class="wkcv" id="wkcv3">
+            <span class="wkcvb on" data-v="list"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>
+            <span class="wkcvb" data-v="cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3.5 9.5h17"/></svg></span>
+            <span class="wkcvb" data-v="sched"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg></span>
+          </span>
+          <button class="wkcm" id="wkcm3"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button>
+        </div>
+        <div class="wkbar">
+          <button class="wkback" id="wkback3"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <button class="wkmust" id="wkmust3"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg>Must only</button>
+        </div>
+        <div class="wkdate">
+          <button class="wkar" id="wkprev3"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <span class="wkttl" id="wkttl3">Week of Dec 7 &ndash; 13</span>
+          <button class="wkar flip" id="wknext3"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        </div>
+        <div class="wksub"><span class="wkcount" id="wkcount3">30 actions</span></div>
+        <div class="wkrings" id="wkrings3"></div>
+        <div class="wkviews" id="wkviews3">
+          <span class="wkv on" data-v="list">List</span>
+          <span class="wkv" data-v="cal">Calendar</span>
+          <span class="wkv" data-v="sched">Schedule</span>
+        </div>
+        <div class="wkempty" id="wkempty3">
+          <div class="wkecard">
+            <div class="wkeicon" id="wkeicon3"></div>
+            <div class="wket" id="wket3">Nothing planned yet</div>
+            <div class="wked" id="wked3"></div>
+              <button class="wkeb" id="wkeb3">Plan it with Tony</button>
+              <button class="wkeb2" id="wkeb23">Back to this week</button>
+          </div>
+        </div>
+        <div class="wkcal" id="wkcal3"></div>
+        <div class="wksched" id="wksched3"></div>
+        <div class="wklist" id="wklist3">
+          <div class="wkgrp" style="--c:139,92,246"><div class="wkgh"><span class="wkdot"></span><span class="wkgn">Family First</span><span class="wkgc">5</span></div><div class="wkact" data-must="1" data-days="tue" data-min="20" data-start="1050"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Call Mom before Wednesday</span><span class="wkm">Tue &middot; 20m</span></span></div><div class="wkact" data-must="0" data-days="thu" data-min="30" data-start="1200"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Plan Saturday morning with the kids</span><span class="wkm">Thu &middot; 30m</span></span></div><div class="wkact" data-must="0" data-days="daily" data-min="0"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">No phone at the dinner table</span><span class="wkm">Daily</span></span></div><div class="wkact" data-must="0" data-days="wed" data-min="15" data-start="735"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Book the December family photos</span><span class="wkm">Wed &middot; 15m</span></span></div><div class="wkact" data-must="0" data-days="fri" data-min="10"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Write Dad's birthday card</span><span class="wkm">Fri &middot; 10m</span></span></div></div>
+          <div class="wkgrp" style="--c:59,130,246"><div class="wkgh"><span class="wkdot"></span><span class="wkgn">Million Dollar Craft</span><span class="wkgc">8</span></div><div class="wkact" data-must="1" data-days="mon" data-min="90" data-start="540"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Finish the Q1 positioning deck</span><span class="wkm">Mon &middot; 90m</span></span></div><div class="wkact" data-must="1" data-days="wed" data-min="60" data-start="600"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Ship the pricing page copy</span><span class="wkm">Wed &middot; 60m</span></span></div><div class="wkact" data-must="0" data-days="tue" data-min="30" data-start="660"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Review Jordan's proposal</span><span class="wkm">Tue &middot; 30m</span></span></div><div class="wkact" data-must="0" data-days="thu" data-min="45" data-start="840"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Record the onboarding walkthrough</span><span class="wkm">Thu &middot; 45m</span></span></div><div class="wkact" data-must="0" data-days="daily" data-min="20" data-start="510"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Clear the client inbox</span><span class="wkm">Daily &middot; 20m</span></span></div><div class="wkact" data-must="0" data-days="fri" data-min="45" data-start="570"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Outline the Q1 hiring plan</span><span class="wkm">Fri &middot; 45m</span></span></div><div class="wkact" data-must="0" data-days="tue" data-min="10"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Reply to the podcast invite</span><span class="wkm">Tue &middot; 10m</span></span></div><div class="wkact" data-must="0" data-days="sun" data-min="15" data-start="1080"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Prep Monday's standup agenda</span><span class="wkm">Sun &middot; 15m</span></span></div></div>
+          <div class="wkgrp" style="--c:20,200,184"><div class="wkgh"><span class="wkdot"></span><span class="wkgn">Peak Vitality</span><span class="wkgc">6</span></div><div class="wkact" data-must="1" data-days="mon wed fri" data-min="50" data-start="390"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Lift Monday, Wednesday, Friday</span><span class="wkm">3&times; &middot; 50m</span></span></div><div class="wkact" data-must="0" data-days="daily" data-min="30" data-start="780"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Walk 30 minutes after lunch</span><span class="wkm">Daily &middot; 30m</span></span></div><div class="wkact" data-must="0" data-days="daily" data-min="0"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Lights out by 10:30</span><span class="wkm">Daily</span></span></div><div class="wkact" data-must="0" data-days="sun" data-min="60" data-start="960"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Prep Sunday's meals</span><span class="wkm">Sun &middot; 60m</span></span></div><div class="wkact" data-must="0" data-days="wed" data-min="10"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Book the annual physical</span><span class="wkm">Wed &middot; 10m</span></span></div><div class="wkact" data-must="0" data-days="daily" data-min="0"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Two litres of water a day</span><span class="wkm">Daily</span></span></div></div>
+          <div class="wkgrp" style="--c:34,197,94"><div class="wkgh"><span class="wkdot"></span><span class="wkgn">Financial Freedom</span><span class="wkgc">3</span></div><div class="wkact" data-must="1" data-days="tue" data-min="40" data-start="900"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Review November spend against plan</span><span class="wkm">Tue &middot; 40m</span></span></div><div class="wkact" data-must="0" data-days="mon" data-min="10"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Move 10% into the index fund</span><span class="wkm">Mon &middot; 10m</span></span></div><div class="wkact" data-must="0" data-days="thu" data-min="15"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Cancel the three unused subscriptions</span><span class="wkm">Thu &middot; 15m</span></span></div></div>
+          <div class="wkgrp" style="--c:236,72,153"><div class="wkgh"><span class="wkdot"></span><span class="wkgn">Lifelong Lovers</span><span class="wkgc">2</span></div><div class="wkact" data-must="0" data-days="thu" data-min="120" data-start="1140"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Thursday date night, phones away</span><span class="wkm">Thu &middot; 2h</span></span></div><div class="wkact" data-must="0" data-days="wed" data-min="20"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Ask her about the Portugal trip</span><span class="wkm">Wed &middot; 20m</span></span></div></div>
+          <div class="wkgrp" style="--c:249,115,22"><div class="wkgh"><span class="wkdot"></span><span class="wkgn">Force For Good</span><span class="wkgc">6</span></div><div class="wkact" data-must="1" data-days="wed" data-min="45" data-start="975"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Mentor call with Elena</span><span class="wkm">Wed &middot; 45m</span></span></div><div class="wkact" data-must="0" data-days="sat" data-min="30" data-start="660"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Donate the winter coats</span><span class="wkm">Sat &middot; 30m</span></span></div><div class="wkact" data-must="0" data-days="fri" data-min="20"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Write the recommendation for Sam</span><span class="wkm">Fri &middot; 20m</span></span></div><div class="wkact" data-must="0" data-days="thu" data-min="10"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Sign up for the Saturday build</span><span class="wkm">Thu &middot; 10m</span></span></div><div class="wkact" data-must="0" data-days="tue" data-min="15"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Check in on Marcus</span><span class="wkm">Tue &middot; 15m</span></span></div><div class="wkact" data-must="0" data-days="mon" data-min="5"><button class="wkstar" aria-label="Toggle must"><svg class="st" viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg></button><span class="wktx"><span class="wkt">Share the scholarship post</span><span class="wkm">Mon &middot; 5m</span></span></div></div>
+        </div>
+      </div>
+      <div class="ai-dock" id="aidock" style="display:none">
+        <span class="plus">+</span><span class="ph">Ask Tony</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A2F45" stroke-width="1.7" stroke-linecap="round"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4"/></svg>
+        <span class="call"></span>
+      </div>
+
+      <div class="toast" id="toast"></div>
+
+      <nav class="tabbar">
+        <button class="tab" data-tab="home">
+          <svg viewBox="0 0 24 24"><path d="M3.6 10.4 12 3.6l8.4 6.8V20a1 1 0 0 1-1 1H4.6a1 1 0 0 1-1-1v-9.6Z"/><path d="M9.2 21v-5.1a2.8 2.8 0 0 1 5.6 0V21"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="tab" data-tab="ai">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12.6" r="2.1"/><path d="M12 14.7V21M12 16.6l-3.4 2M12 16.6l3.4 2"/><path d="M12 7.6V5.2M7.6 9 6 7.4M16.4 9 18 7.4M5.6 13.2H3.4M20.6 13.2h-2.2"/></svg>
+          <span>Tony AI</span>
+        </button>
+        <button class="tab" data-tab="programs">
+          <svg viewBox="0 0 24 24"><rect x="4.2" y="5.4" width="4" height="13.2" rx="1.3"/><rect x="10.1" y="3.6" width="4" height="15" rx="1.3"/><path d="M17.4 6.6c1.6.5 2.6 1.7 2.6 3.3v5.3c0 1.6-1 2.8-2.6 3.3"/></svg>
+          <span>Programs</span>
+        </button>
+        <button class="tab active" data-tab="rpm">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.9"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>
+          <span>RPM</span>
+        </button>
+      </nav>
+      <div class="home-ind"></div>
+    </div>
+  </div>
+  <p class="caption" id="caption"><b>Tony Robbins app &mdash; RPM tab, proof of concept.</b><br>
+  <span id="capdesc">V1 &mdash; original card stack.</span> Home / Tony AI / Programs are stubs.</p>
+</div>
+</div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'), fit=document.getElementById('fit');
+  function resize(){
+    stage.style.transform='none';
+    var w=stage.offsetWidth, h=stage.offsetHeight;
+    var k=Math.min(1,(window.innerWidth-32)/w,(window.innerHeight-32)/h);
+    stage.style.transform='scale('+k+')';
+    fit.style.width=Math.ceil(w*k)+'px';
+    fit.style.height=Math.ceil(h*k)+'px';
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  window.addEventListener('load',resize);
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(resize);}
+})();
+(function(){
+  var screen=document.getElementById('screen');
+  var scroll=document.getElementById('scroll');
+  var toast=document.getElementById('toast');
+  var dock=document.getElementById('aidock');
+  var tHide;
+
+  function say(msg){
+    toast.textContent=msg; toast.classList.add('show');
+    clearTimeout(tHide); tHide=setTimeout(function(){toast.classList.remove('show')},1500);
+  }
+
+  var ver='rpm';
+  var capdesc=document.getElementById('capdesc');
+  var DESC={rpm:'V1 &mdash; original card stack.',rpm2:'V2 &mdash; section titles, plan first, two-up modules.',rpm3:'V3 &mdash; working copy, iterating from V2.'};
+
+  function show(id){
+    var target = (id==='rpm') ? ver : id;
+    document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===id)});
+    document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.dataset.view===target)});
+    screen.dataset.tab=id;
+    dock.style.display = (id==='ai') ? 'flex' : 'none';
+    scroll.scrollTop=0;
+    toast.classList.remove('show');
+    screen.classList.remove('wkopen');
+  }
+
+  document.querySelectorAll('.tab').forEach(function(btn){
+    btn.addEventListener('click',function(){ show(btn.dataset.tab); });
+  });
+
+  document.querySelectorAll('#verswitch button').forEach(function(b){
+    b.addEventListener('click',function(){
+      ver=b.dataset.ver;
+      document.querySelectorAll('#verswitch button').forEach(function(x){x.classList.toggle('on',x===b)});
+      capdesc.innerHTML=DESC[ver];
+      show('rpm');
+    });
+  });
+
+  // default to the highest version available
+  var vbtns=document.querySelectorAll('#verswitch button');
+  vbtns[vbtns.length-1].click();
+
+  var h=location.hash||'';
+  if(h.indexOf('v1')>-1){ document.querySelector('#verswitch button[data-ver="rpm"]').click(); }
+  if(h.indexOf('v2')>-1){ document.querySelector('#verswitch button[data-ver="rpm2"]').click(); }
+  if(h.indexOf('v3')>-1){ document.querySelector('#verswitch button[data-ver="rpm3"]').click(); }
+  if(h.indexOf('week')>-1){ setTimeout(function(){
+      screen.classList.add('wkopen');
+      var vb=null;
+      if(h.indexOf('cal')>-1)   vb=document.querySelector('#wkviews3 .wkv[data-v="cal"]');
+      if(h.indexOf('sched')>-1) vb=document.querySelector('#wkviews3 .wkv[data-v="sched"]');
+      if(vb) vb.click();
+      if(h.indexOf('must')>-1){
+        var mb=document.getElementById('wkmust3'); if(mb) mb.click();
+      }
+      // QA + demo: step forward a week to reach an unplanned period
+      if(h.indexOf('next')>-1){ var nb=document.getElementById('wknext3'); if(nb) nb.click(); }
+      // QA: drive the REAL scroll path after show() has settled, so this proves the
+      // production behaviour rather than faking the class.
+      if(h.indexOf('scroll')>-1){ setTimeout(function(){
+        // Do NOT reference VIEW here - it is a closure variable in another scope and
+        // throws a ReferenceError that kills this whole block silently. That is why every
+        // scrolled screenshot came back identical to the unscrolled one. Read the DOM.
+        var ids=['wklist3','wkcal3','wksched3'], el=null;
+        for(var i=0;i<ids.length;i++){
+          var c=document.getElementById(ids[i]);
+          if(c && c.offsetParent!==null && c.scrollHeight>c.clientHeight){ el=c; break; }
+        }
+        if(el){ el.scrollTop=460; el.dispatchEvent(new Event('scroll')); }
+      }, 700); }
+    },140); }
+  if(h.indexOf('bottom')>-1){ setTimeout(function(){scroll.scrollTop=9999},120); }
+  if(h.indexOf('mid')>-1){ setTimeout(function(){scroll.scrollTop=430},120); }
+
+  // one carousel per version; getElementById returns only the first match,
+  // so each view needs its own id pair or the newer counter silently dies
+  [['ftt','fttcount'],['ftt3','fttcount3']].forEach(function(pair){
+    var ftt=document.getElementById(pair[0]), fcount=document.getElementById(pair[1]);
+    if(!ftt||!fcount) return;
+    var n=ftt.querySelectorAll('.out').length;
+    ftt.addEventListener('scroll',function(){
+      var w=ftt.querySelector('.out').offsetWidth+10;
+      var idx=Math.round(ftt.scrollLeft/w);
+      if(idx<0)idx=0; if(idx>n-1)idx=n-1;
+      fcount.textContent=(idx+1)+' of '+n;
+    },{passive:true});
+  });
+
+  // Week/Day segmented toggle (V3). The segments live INSIDE the .week button,
+  // so each click must be stopped before it bubbles and fires the card's toast.
+  document.querySelectorAll('[data-view="rpm3"] .wtg').forEach(function(t){
+    t.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      var card=t.closest('.week'); if(!card) return;
+      card.querySelectorAll('.wtg').forEach(function(x){x.classList.toggle('on',x===t)});
+      card.classList.toggle('dayv', t.getAttribute('data-wv')==='day');
+    });
+  });
+
+  // ---- V3 week detail page ----
+  (function(){
+    var pg=document.getElementById('wkpage3');
+    if(!pg) return;
+    var wk=document.querySelector('[data-view="rpm3"] .week');
+    var cnt=document.getElementById('wkcount3'), ttl=document.getElementById('wkttl3');
+    var list=document.getElementById('wklist3');
+    var MODE='week', OFF=0, VIEW='list';
+    var cal=document.getElementById('wkcal3'), sch=document.getElementById('wksched3');
+    var rings=document.getElementById('wkrings3');                      // OFF = weeks or days from the live period
+    var BASE=new Date(2026,11,7);                // Mon 7 Dec 2026, the only populated week
+    var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    function add(d,n){ var x=new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+
+    function hhmm(m){
+      var h=Math.floor(m/60), r=m%60;
+      return h ? (r ? h+'h '+r+'m' : h+'h') : r+'m';
+    }
+    var DAYK=['mon','tue','wed','thu','fri','sat','sun'];
+    function weekStartOff(){ return MODE==='week' ? OFF*7 : Math.floor(OFF/7)*7; }
+    function buildRings(dayKey, mustOnly, blank){
+      var ws=weekStartOff(), sel=(MODE==='day') ? OFF-ws : -1;
+      var groups=[].slice.call(pg.querySelectorAll('.wkgrp')).map(function(g){
+        return { hue:(g.getAttribute('style')||'').replace('--c:','').replace(';','').trim(),
+                 rows:[].slice.call(g.querySelectorAll('.wkact')) };
+      });
+      var per=DAYK.map(function(d){
+        var segs=[], tot=0;
+        groups.forEach(function(gr){
+          var m=0;
+          if(!blank) gr.rows.forEach(function(a){
+            if(mustOnly && a.getAttribute('data-must')!=='1') return;
+            var days=a.getAttribute('data-days')||'';
+            if(days==='daily'||days.split(' ').indexOf(d)>-1) m+=parseInt(a.getAttribute('data-min')||'0',10);
+          });
+          if(m>0){ segs.push({hue:gr.hue,min:m}); tot+=m; }
+        });
+        return {segs:segs,tot:tot};
+      });
+      var mx=Math.max.apply(null,per.map(function(p){return p.tot;}))||1, h='';
+      DAYK.forEach(function(d,i){
+        var p=per[i], dt=add(BASE, ws+i), isToday=(ws+i)===0, isRest=p.tot===0;
+        var inner='';
+        if(isToday){
+          // home convention: today is a solid disc, not a ring
+          inner='<circle class="disc" cx="18" cy="18" r="17.4"/>';
+        }else{
+          inner='<circle class="trk" cx="18" cy="18" r="15.9155"/>';
+          var arc=p.tot ? Math.max(p.tot/mx*100, 8) : 0, run=0;
+          p.segs.forEach(function(sg){
+            var len=arc*(sg.min/p.tot), draw=Math.max(len-1.6,1.2);
+            inner+='<circle cx="18" cy="18" r="15.9155" stroke="rgb('+sg.hue+')" '
+                 + 'stroke-dasharray="'+draw.toFixed(2)+' '+(100-draw).toFixed(2)+'" '
+                 + 'stroke-dashoffset="'+(-run).toFixed(2)+'"/>';
+            run+=len;
+          });
+        }
+        // class list reuses the HOME classes so both pages share one set of rules
+        var cls='wd wkrg'+(isToday?' today':'')+(isRest?' rest':'')+(i===sel?' sel':'');
+        h+='<button class="'+cls+'" data-i="'+i+'">'
+          +'<span class="dl">'+d.charAt(0).toUpperCase()+'</span>'
+          +'<span class="ring"><svg viewBox="0 0 36 36">'+inner+'</svg>'
+          +'<span class="num">'+dt.getDate()+'</span></span></button>';
+      });
+      rings.innerHTML=h;
+      rings.querySelectorAll('.wkrg').forEach(function(b){
+        b.addEventListener('click',function(){
+          var i=parseInt(b.getAttribute('data-i'),10);
+          OFF = weekStartOff()+i;
+          MODE='day';
+          if(VIEW==='list') VIEW='cal';
+          document.querySelectorAll('#wkviews3 .wkv').forEach(function(x){
+            x.classList.toggle('on', x.getAttribute('data-v')===VIEW); });
+          pg.classList.remove('v-list','v-cal','v-sched'); pg.classList.add('v-'+VIEW);
+          list.scrollTop=0; cal.scrollTop=0; sch.scrollTop=0; render();
+        });
+      });
+    }
+    function visibleRows(dayKey, mustOnly){
+      var out=[];
+      pg.querySelectorAll('.wkgrp').forEach(function(g){
+        var hue=(g.getAttribute('style')||'').replace('--c:','').replace(';','').trim();
+        g.querySelectorAll('.wkact').forEach(function(a){
+          var days=a.getAttribute('data-days')||'';
+          var inDay = !dayKey || days==='daily' || days.split(' ').indexOf(dayKey)>-1;
+          var isMust= a.getAttribute('data-must')==='1';
+          if(!inDay || (mustOnly && !isMust)) return;
+          out.push({ hue:hue, must:isMust,
+            txt:a.querySelector('.wkt').textContent,
+            min:parseInt(a.getAttribute('data-min')||'0',10),
+            start:a.hasAttribute('data-start') ? parseInt(a.getAttribute('data-start'),10) : null });
+        });
+      });
+      return out;
+    }
+    function clk(m){
+      var h=Math.floor(m/60), r=m%60, ap=h<12?'am':'pm', hh=h%12; if(hh===0) hh=12;
+      return hh+(r?':'+(r<10?'0':'')+r:'')+ap;
+    }
+    function buildCal(dayKey, mustOnly){
+      var rows=visibleRows(dayKey,mustOnly).filter(function(r){return r.start!==null;});
+      var H0=6, H1=22, PX=46;
+      var h='<div class="calgrid">';
+      for(var x=H0;x<H1;x++) h+='<div class="calhr"><span class="calhl">'+clk(x*60)+'</span></div>';
+      rows.forEach(function(r){
+        var top=(r.start-H0*60)/60*PX, ht=Math.max(r.min/60*PX-3, 22);
+        // a 20m block is ~12px of usable height; printing a second line there just clips it
+        var meta = ht>=38 ? '<i>'+clk(r.start)+' \u00b7 '+r.min+'m</i>' : '';
+        h+='<div class="calblk" style="--c:'+r.hue+';top:'+top.toFixed(1)+'px;height:'+ht.toFixed(1)+'px">'
+          +'<b>'+r.txt+'</b>'+meta+'</div>';
+      });
+      h+='</div>';
+      if(!rows.length) h='<div class="calnone">Nothing scheduled this day.</div>'+h;
+      cal.innerHTML='<div class="calswipe">\u2039 swipe to change day \u203a</div>'+h;
+    }
+    function buildSched(dayKey, mustOnly){
+      var rows=visibleRows(dayKey,mustOnly);
+      var pool=rows.filter(function(r){return r.start===null;});
+      var timed=rows.filter(function(r){return r.start!==null;})
+                    .sort(function(a,b){return a.start-b.start;});
+      var h='';
+      if(pool.length){
+        h+='<div class="schhd">No time planned \u00b7 '+pool.length+'</div><div class="schpool">';
+        pool.forEach(function(r){
+          h+='<span class="schchip" style="--c:'+r.hue+'"><s></s><span>'+r.txt+'</span></span>';
+        });
+        h+='</div>';
+      }
+      h+='<div class="schhd">Scheduled \u00b7 '+timed.length+'</div>';
+      if(!timed.length) h+='<div class="calnone">Nothing scheduled this day.</div>';
+      timed.forEach(function(r){
+        h+='<div class="schrow" data-must="'+(r.must?1:0)+'" style="--c:'+r.hue+'">'
+          +'<span class="schtime">'+clk(r.start)+'</span>'
+          +'<span class="schbody"><b>'+r.txt+'</b><i>'+r.min+'m</i></span></div>';
+      });
+      sch.innerHTML=h;
+    }
+    function fillEmpty(outOfRange, mustOnly, dayKey){
+      var ic=document.getElementById('wkeicon3'), h1=document.getElementById('wket3'),
+          bd=document.getElementById('wked3'), b1=document.getElementById('wkeb3'),
+          b2=document.getElementById('wkeb23');
+      var when = ttl.textContent;
+      if(mustOnly && !outOfRange){
+        ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.4l-5.81 3.1 1.11-6.47-4.7-4.58 6.5-.95L12 2.6Z"/></svg>';
+        h1.textContent = (MODE==='day') ? 'No musts on '+when : 'No musts this week';
+        bd.textContent = 'Nothing here is starred yet. Your musts are the few things that make the week count.';
+        b1.textContent = 'Show all actions'; b1.dataset.act='all';
+      }else{
+        ic.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3.5 9.5h17"/><rect x="3.5" y="4.5" width="17" height="16" rx="3.5"/></svg>';
+        h1.textContent = (MODE==='day') ? 'Nothing planned for '+when : 'Nothing planned for this week';
+        bd.textContent = 'This stretch is wide open. Decide what it is for before something else does.';
+        b1.textContent = 'Plan it with Tony'; b1.dataset.act='plan';
+      }
+      b2.style.display = outOfRange ? '' : 'none';
+      b2.textContent = (MODE==='day') ? 'Back to today' : 'Back to this week';
+    }
+    function render(){
+      var mustOnly=pg.classList.contains('mustonly'), empty=false, dayKey=null;
+      if(MODE==='week'){
+        var st=add(BASE,OFF*7), en=add(st,6);
+        ttl.textContent='Week of '+MON[st.getMonth()]+' '+st.getDate()+
+          ' \u2013 '+(st.getMonth()===en.getMonth()? en.getDate() : MON[en.getMonth()]+' '+en.getDate());
+        empty = OFF!==0;
+      }else{
+        var d=add(BASE,OFF);
+        ttl.textContent=DAY[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate();
+        dayKey=DAY[d.getDay()].toLowerCase();
+        empty = (OFF<0 || OFF>6);   // only the Dec 7-13 week carries data
+      }
+      // NOTE: never wipe the rings here. They are the only way back out of an empty day,
+      // and dropping the navigation was the bug Alex caught at 10:31.
+      var outOfRange = empty;
+      var total=0, musts=0, mins=0;
+      pg.querySelectorAll('.wkgrp').forEach(function(g){
+        var shown=0, m=0, gmin=0;
+        g.querySelectorAll('.wkact').forEach(function(a){
+          var days=a.getAttribute('data-days')||'';
+          var inDay = !dayKey || days==='daily' || days.split(' ').indexOf(dayKey)>-1;
+          var isMust = a.getAttribute('data-must')==='1';
+          var vis = inDay && (!mustOnly || isMust);
+          a.style.display = vis ? '' : 'none';
+          if(outOfRange){ a.style.display='none'; vis=false; }
+          if(inDay && !outOfRange){ shown++; if(isMust) m++; }
+          // occurrences: a day view counts one, a week view counts how often it recurs
+          if(vis){
+            var per=parseInt(a.getAttribute('data-min')||'0',10);
+            var occ = dayKey ? 1 : (days==='daily' ? 7 : days.split(' ').length);
+            gmin += per*occ;
+          }
+        });
+        var visible = mustOnly ? m : shown;
+        total+=shown; musts+=m; mins+=gmin;
+        g.style.display = visible===0 ? 'none' : '';
+        g.querySelector('.wkgc').textContent = gmin ? hhmm(gmin) : '\u2014';
+      });
+      var nothing = outOfRange || (mustOnly ? musts===0 : total===0);
+      pg.classList.toggle('isempty', nothing);
+      buildRings(dayKey, mustOnly, outOfRange);
+      cttl.textContent = ttl.textContent;
+      document.querySelectorAll('#wkcv3 .wkcvb').forEach(function(b){
+        b.classList.toggle('on', b.getAttribute('data-v')===VIEW); });
+      cnt.textContent = nothing
+        ? (mustOnly ? 'No musts planned' : 'Nothing planned')
+        : ((mustOnly ? musts+' must' : total+' action'+(total===1?'':'s'))
+           + (mins ? ' \u00b7 '+hhmm(mins) : ''));
+      if(nothing){ fillEmpty(outOfRange, mustOnly, dayKey); return; }
+      if(VIEW==='cal') buildCal(dayKey, mustOnly);
+      if(VIEW==='sched') buildSched(dayKey, mustOnly);
+    }
+
+    if(wk){
+      wk.addEventListener('click',function(e){
+        if(e.target.closest('.wtg')) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        VIEW = wk.classList.contains('dayv') ? 'cal' : 'list';  // inherit the card's own state
+        MODE = (VIEW==='list') ? 'week' : 'day'; OFF=0;
+        document.querySelectorAll('#wkviews3 .wkv').forEach(function(x){
+          x.classList.toggle('on', x.getAttribute('data-v')===VIEW); });
+        pg.classList.remove('v-list','v-cal','v-sched'); pg.classList.add('v-'+VIEW);
+        screen.classList.add('wkopen'); list.scrollTop=0; render();
+      });
+    }
+    document.getElementById('wkback3').addEventListener('click',function(){
+      screen.classList.remove('wkopen'); });
+    // Alex 10:32: the arrows always move a WEEK. OFF counts weeks in week mode and days in
+    // day mode, so a week is 1 or 7 depending on scale. Division of labour: arrows change the
+    // WEEK, the rings pick the DAY inside it, swipe nudges a single day in Calendar.
+    function stepWeek(dir){
+      OFF += dir * (MODE==='week' ? 1 : 7);
+      list.scrollTop=0; cal.scrollTop=0; sch.scrollTop=0; render();
+    }
+    document.getElementById('wkprev3').addEventListener('click',function(){ stepWeek(-1); });
+    document.getElementById('wknext3').addEventListener('click',function(){ stepWeek(1); });
+
+    // the VIEW owns time granularity: List is week-scoped, Calendar and Schedule are day-scoped
+    document.querySelectorAll('#wkviews3 .wkv').forEach(function(b){
+      b.addEventListener('click',function(){
+        document.querySelectorAll('#wkviews3 .wkv').forEach(function(x){x.classList.toggle('on',x===b)});
+        VIEW=b.getAttribute('data-v');
+        var want = (VIEW==='list') ? 'week' : 'day';
+        if(want!==MODE){ MODE=want; OFF=0; }
+        pg.classList.remove('v-list','v-cal','v-sched');
+        pg.classList.add('v-'+VIEW);
+        list.scrollTop=0; cal.scrollTop=0; sch.scrollTop=0; render();
+      });
+    });
+    // swipe the calendar to step days
+    var sx=null;
+    cal.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; },{passive:true});
+    cal.addEventListener('touchend',function(e){
+      if(sx===null) return;
+      var dx=e.changedTouches[0].clientX-sx; sx=null;
+      if(Math.abs(dx)<45) return;
+      OFF += (dx<0 ? 1 : -1); cal.scrollTop=0; render();
+    },{passive:true});
+    var mustBtn=document.getElementById('wkmust3');
+    mustBtn.addEventListener('click',function(){
+      var on=!pg.classList.contains('mustonly');
+      pg.classList.toggle('mustonly', on);
+      mustBtn.classList.toggle('on', on);
+      list.scrollTop=0; render();
+    });
+    pg.querySelectorAll('.wkstar').forEach(function(b){
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        var row=b.closest('.wkact');
+        row.setAttribute('data-must', row.getAttribute('data-must')==='1'?'0':'1');
+        render();
+      });
+    });
+    document.getElementById('wkeb3').addEventListener('click',function(){
+      if(this.dataset.act==='all'){ document.getElementById('wkmust3').click(); }
+      else { toast('Plan it with Tony'); }
+    });
+    document.getElementById('wkeb23').addEventListener('click',function(){
+      OFF=0; list.scrollTop=0; cal.scrollTop=0; sch.scrollTop=0; render();
+    });
+    // --- condensed nav on scroll -------------------------------------------------
+    var cond=document.getElementById('wkcond3'), cttl=document.getElementById('wkcttl3');
+    function activeScroller(){ return VIEW==='cal' ? cal : (VIEW==='sched' ? sch : list); }
+    function onScroll(){
+      var t=activeScroller().scrollTop;
+      if(t>130) pg.classList.add('cond');
+      else if(t<60) pg.classList.remove('cond');   // hysteresis: no flicker on a nudge
+    }
+    [list,cal,sch].forEach(function(el){ el.addEventListener('scroll',onScroll,{passive:true}); });
+    document.getElementById('wkcx3').addEventListener('click',function(){ screen.classList.remove('wkopen'); });
+    cttl.addEventListener('click',function(){
+      activeScroller().scrollTo({top:0,behavior:'smooth'});
+      pg.classList.remove('cond');
+    });
+    document.getElementById('wkcm3').addEventListener('click',function(){
+      document.getElementById('wkmust3').click();
+    });
+    document.querySelectorAll('#wkcv3 .wkcvb').forEach(function(b){
+      b.addEventListener('click',function(){
+        var v=b.getAttribute('data-v');
+        document.querySelector('#wkviews3 .wkv[data-v="'+v+'"]').click();
+      });
+    });
+    // ---- CATEGORY SPOTLIGHT (Alex 14:53) -------------------------------------------
+    // One category is authored end to end. The other five deliberately open the SAME
+    // structure with an honest empty state rather than fake vision copy, so the shape is
+    // real and the gaps are visible. All content invented for this prototype.
+    var CATDATA = {
+      'PEAK VITALITY': {
+        icon: '<svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>',
+        role: 'The Athlete',
+        ultimateVision: 'I live in a body that can say yes. At sixty I am still taking the ridge trail at dawn, still lifting my grandchildren over my head, still present at nine at night instead of collapsed in front of a screen.',
+        ultimatePurpose: 'Because energy is the currency every other category spends.',
+        purposeSub: 'If this one fails, nothing else on my list gets the version of me it deserves.',
+        secondaryPurposes: [
+          'My children learn what strong looks like by watching me, not by being told.',
+          'I refuse to build something I am too tired to enjoy.',
+          'A clear body makes clearer decisions, and I make decisions for a living.'
+        ],
+        oneYearGoal: 'Run the half under two hours and hold 12% body fat.',
+        yearFrom: '2026-03-01', yearTo: '2027-03-01',
+        ninetyDayGoal: 'Four sessions a week for twelve straight weeks. No zero weeks.',
+        ninetyFrom: '2026-11-03', ninetyTo: '2027-02-01',
+        streak: 12
+      }
+    };
+
+    // fixed 'today' so the prototype's numbers stay consistent with its Dec 7 week
+    var CATNOW = new Date(2026,11,11);
+    function catProgress(from,to){
+      var a=new Date(from), b=new Date(to);
+      var pct=Math.max(0,Math.min(100,Math.round((CATNOW-a)/(b-a)*100)));
+      var left=Math.max(0,Math.ceil((b-CATNOW)/86400000));
+      return {pct:pct,left:left};
+    }
+    function catPanel(cls,img,kick,big,sub,prog){
+      var h='<div class="catimg '+cls+'"><img alt="" src="'+img+'">'
+        + '<span class="gr"></span><span class="gr2"></span><div class="in">'
+        + '<div class="kick">'+kick+'</div><div class="big">'+big+'</div>';
+      if(sub) h+='<div class="sm">'+sub+'</div>';
+      if(prog) h+='<div class="gbar"><i style="width:'+prog.pct+'%"></i></div>'
+                + '<div class="gmeta">'+prog.pct+'% through &middot; '+prog.left+' days left</div>';
+      return h+'</div></div>';
+    }
+
+    function catWeekStats(c){
+      var acts=0, mins=0;
+      document.querySelectorAll('.wkgrp').forEach(function(g){
+        if((g.getAttribute('style')||'').indexOf(c)===-1) return;
+        g.querySelectorAll('.wkact').forEach(function(a){
+          acts++; mins += parseInt(a.getAttribute('data-min')||'0',10);
+        });
+      });
+      return {acts:acts, mins:mins};
+    }
+
+    function openCat(btn){
+      var name=(btn.getAttribute('data-name')||'').trim();
+      var c=(btn.getAttribute('style')||'').replace('--c:','').replace(/;/g,'').trim();
+      var im=btn.querySelector('img');
+      var src=im ? (im.currentSrc || im.src) : '';
+      var page=document.getElementById('catpage3');
+      page.style.setProperty('--cc', c);
+      if(src) document.getElementById('cathimg3').src=src;
+      document.getElementById('cattitle3').textContent=name;
+      var d=CATDATA[name];
+      document.getElementById('catic3').innerHTML = d ? d.icon : '';
+      document.getElementById('catic3').style.display = d ? 'flex' : 'none';
+      document.getElementById('catrole3').textContent = d ? d.role : 'Role not set';
+
+      var st=catWeekStats(c), h='';
+      if(d){
+        h += '<div class="catlabel first">The big picture</div>'
+          +  '<div class="catcard"><span class="cattag">Ultimate vision</span>'
+          +  '<div class="catvis"><p>'+d.ultimateVision+'</p></div></div>'
+          +  '<div class="catlabel">Ultimate purpose</div>'
+          +  catPanel('tall','',"Why this one is non-negotiable",d.ultimatePurpose,d.purposeSub,null).replace('src=""','src="'+src+'"')
+          +  '<div class="catlabel">Secondary purposes</div>'
+          +  '<div class="catcard"><ul class="catsec"><li>'
+          +  d.secondaryPurposes.join('</li><li>')+'</li></ul></div>'
+          +  '<div class="catlabel">Goals</div><div class="catrow">'
+          +  catPanel('pos-t',src,'1 year',d.oneYearGoal,null,catProgress(d.yearFrom,d.yearTo))
+          +  catPanel('pos-b',src,'90 days',d.ninetyDayGoal,null,catProgress(d.ninetyFrom,d.ninetyTo))
+          +  '</div>'
+          +  '<div class="catstats"><div class="catstat"><b>'+st.acts+'</b><span>Actions</span></div>'
+          +  '<div class="catstat"><b>'+(st.mins?hhmm(st.mins):'0m')+'</b><span>This week</span></div>'
+          +  '<div class="catstat"><b>'+d.streak+'</b><span>Week streak</span></div></div>';
+      }else{
+        h += '<div class="catlabel first">The big picture</div>'
+          +  '<div class="catcard catempty"><div class="et">Not set up yet</div>'
+          +  '<div class="ed">This category has no role, vision, purpose or goals. '
+          +  'A category without those is just a coloured folder.</div>'
+          +  '<button class="eb" id="catdef3">Set it up with Tony</button></div>';
+      }
+      h += '<div class="catlabel">This week</div>'
+        +  '<button class="catcard catweek" id="catweek3"><span><b>'
+        +  (st.acts ? st.acts+' action'+(st.acts===1?'':'s') : 'Nothing planned')
+        +  '</b><i>'+(st.mins ? hhmm(st.mins)+' planned' : 'No time blocked in this category')
+        +  '</i></span><em>Weekly plan &rsaquo;</em></button>';
+      document.getElementById('catbody3').innerHTML=h;
+      document.getElementById('catpage3').scrollTop=0;
+
+      var wk=document.getElementById('catweek3');
+      if(wk) wk.addEventListener('click',function(){
+        screen.classList.remove('catopen');
+        screen.classList.add('wkopen');
+      });
+      var df=document.getElementById('catdef3');
+      if(df) df.addEventListener('click',function(){ toast('Define it with Tony'); });
+      screen.classList.add('catopen');
+    }
+
+    document.getElementById('catclose3').addEventListener('click',function(){
+      screen.classList.remove('catopen');
+    });
+
+    // ---- CATEGORIES LIST (Alex 15:26) ------------------------------------------------
+    // Cards are generated FROM the home tiles, so name/colour/image have one source of
+    // truth. Icons are invented for this prototype, keyed by name with a neutral fallback.
+    var CATICONS = {
+      'FAMILY FIRST':'<path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>',
+      'PEAK VITALITY':'<path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/>',
+      'MILLION DOLLAR CRAFT':'<rect x="3" y="7.5" width="18" height="13" rx="2.5"/><path d="M8.5 7.5V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/>',
+      'FINANCIAL FREEDOM':'<path d="M4 19.5 10 13l4 4 6-7.5"/><path d="M20 9.5h-4.5M20 9.5V14"/>',
+      'LIFELONG LOVERS':'<path d="M12 20.5S4.5 15.9 4.5 10.9A4.3 4.3 0 0 1 12 8.1a4.3 4.3 0 0 1 7.5 2.8c0 5-7.5 9.6-7.5 9.6Z"/>',
+      'FORCE FOR GOOD':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>'
+    };
+    var CATFALLBACK = '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/>';
+
+    function homeTiles(){
+      return [].slice.call(
+        document.querySelectorAll('section[data-view="rpm3"] .catgrid .cat'));
+    }
+
+    function buildCatList(){
+      var tiles=homeTiles(), g=document.getElementById('catlgrid3'), h='';
+      tiles.forEach(function(t,i){
+        var nm=(t.getAttribute('data-name')||'').trim();
+        var c=(t.getAttribute('style')||'').replace('--c:','').replace(/;/g,'').trim();
+        var im=t.querySelector('img');
+        var src=im ? (im.currentSrc||im.src) : '';
+        var d=CATDATA[nm];
+        h += '<button class="catlc" data-i="'+i+'" style="--c:'+c+'">'
+          +  '<img alt="" src="'+src+'">'
+          +  '<span class="gr"></span><span class="gr2"></span><span class="edge"></span>'
+          +  '<span class="in"><span class="ic"><svg viewBox="0 0 24 24">'
+          +  (CATICONS[nm]||CATFALLBACK)+'</svg></span><span><span class="nm">'+nm+'</span>'
+          +  '<span class="rl'+(d?'':' todo')+'">'+(d ? d.role : 'Not set up yet')+'</span>'
+          +  '</span></span></button>';
+      });
+      h += '<button class="catlnew" id="catlnew3">+ Create new category</button>';
+      g.innerHTML=h;
+      document.getElementById('catlsub3').textContent =
+        tiles.length+' categories \u00b7 '+tiles.filter(function(t){
+          return CATDATA[(t.getAttribute('data-name')||'').trim()]; }).length+' set up';
+      g.querySelectorAll('.catlc').forEach(function(b){
+        b.addEventListener('click',function(){
+          openCat(tiles[parseInt(b.getAttribute('data-i'),10)]);
+        });
+      });
+      var nb=document.getElementById('catlnew3');
+      if(nb) nb.addEventListener('click',function(){ toast('Create new category'); });
+    }
+
+    function openCatList(){
+      buildCatList();
+      document.getElementById('catlist3').scrollTop=0;
+      screen.classList.add('catlistopen');
+    }
+
+    document.getElementById('catlclose3').addEventListener('click',function(){
+      screen.classList.remove('catlistopen');
+    });
+
+    var cmore=document.querySelector('section[data-view="rpm3"] .catmore');
+    if(cmore) cmore.addEventListener('click',function(e){
+      e.stopPropagation(); openCatList();
+    }, true);
+
+
+    // The home section claimed "7 areas of life" and "All 7 categories" while the grid holds
+    // 6 tiles. Derive both from the actual tile count so the number cannot drift again.
+    (function(){
+      var n=homeTiles().length;
+      var sec=document.querySelector('section[data-view="rpm3"] .catgrid');
+      if(sec){
+        var box=sec.closest ? sec.closest('.sec') : null;
+        var head=box ? box.querySelector('.sec-head .meta') : null;
+        if(head) head.textContent = n+' areas of life';
+      }
+      var mo=document.querySelector('section[data-view="rpm3"] .catmore');
+      if(mo){
+        var lab=mo.querySelector('span') || mo;
+        lab.textContent = 'All '+n+' categories';
+      }
+    })();
+
+    if((location.hash||'').indexOf('catlist')>-1){
+      setTimeout(openCatList, 260);
+    }
+
+
+    // capture phase on the grid, so the generic card toast does not also fire
+    var cgrid=document.querySelector('section[data-view="rpm3"] .catgrid');
+    if(cgrid) cgrid.addEventListener('click',function(e){
+      var b=e.target.closest ? e.target.closest('.cat') : null;
+      if(!b) return;
+      e.stopPropagation();
+      openCat(b);
+    }, true);
+
+    // 'cats' contains 'cat': the list hash must NOT also trigger the spotlight.
+    if((location.hash||'').indexOf('cat')>-1 && (location.hash||'').indexOf('catlist')===-1){
+      setTimeout(function(){
+        var b=document.querySelector('section[data-view="rpm3"] .cat[data-name="PEAK VITALITY"]');
+        if(b) openCat(b);
+        if((location.hash||'').indexOf('scroll')>-1){
+          setTimeout(function(){
+            document.getElementById('catpage3').scrollTop=((location.hash||'').indexOf('deep')>-1)?1120:520;
+          }, 420);
+        }
+      }, 240);
+    }
+
+    pg.classList.add('v-list');
+    render();
+  })();
+
+  document.querySelectorAll('[data-name]').forEach(function(c){
+    c.addEventListener('click',function(ev){
+      ev.stopPropagation();
+      say('Opening \u201c'+c.dataset.name.replace(/&amp;/g,'&')+'\u201d \u2026');
+    });
+  });
+})();
+</script>
+</body>
+</html>

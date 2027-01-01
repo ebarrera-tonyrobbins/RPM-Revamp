@@ -1,0 +1,199 @@
+Canvas "RPM in Tony AI: what it should show" (https://cursor.com/canvas/store-cd819517-6086-4700-b8f9-818fe531ec93/394da346-e28b-48b3-910a-683394cc9188):
+
+import { Page, Section, Text, Callout, Table, TableOfContents, BulletList, NumberedList, Grid, Segmented, useState } from "grok/canvas";
+
+const LOOP: string[][] = [
+  ["Start from what you want", "§2.10, §3.1, App. A.2", "RPM is a way of thinking, not a to-do planner. The first question is “What do I want?”, never “What do I need to do?”", "Home leads with this week’s Results. No screen opens on a bare action list."],
+  ["Capture", "§5.1", "Brain dump all week. Default target is the week; date-specific items go to that day.", "One Capture (voice or text), reachable everywhere, landing in this week’s capture list."],
+  ["Chunk and resolve", "§5.2, §5.4, App. A.7", "Group related items. A chunk becomes a block once it has a Result and Purpose. Every item resolves: into a block, a new block, or deleted.", "Chunking is the next step of Capture, not a separate feature. Show an “unsorted” count."],
+  ["Result", "§4.1–4.2", "Specific, measurable, often dated. Rewrite until it moves you. “How will you know?”", "The Result is the hero of every block. Tony helps sharpen it."],
+  ["Purpose", "§4.3", "One per Result, emotional “juice”, never skipped. Brings the emotion back on re-entry (§4.10).", "Purpose sits right under the Result everywhere, in the user’s own words."],
+  ["Massive Action Plan", "§4.4, §4.6", "A menu of options, not have-tos. Prioritize, estimate duration. 20% of actions get 80% of the result.", "Actions are a checklist inside the block, ordered, with durations. Not all must be done."],
+  ["Musts and must time", "§4.6–4.7", "Star the vital few. Total Time and Total Must Time; must time is the fallback when overloaded.", "Star on actions; must time per block, day and week; a Must-only mode."],
+  ["Leverage", "§4.6, §4.8", "Who else could do it. Not delegation: you stay responsible. Optional.", "Optional “who” on an action; leveraged items stay visible for follow-up."],
+  ["Commit Block Time", "§6.4, §10.8", "Commit time to Results, not to actions. Block Time can move but never disappears.", "The calendar holds blocks (a Result with a time span). Actions live inside."],
+  ["Schedule", "§6.5", "Fixed-time items, usually with other people.", "Appointments shown distinct from Block Time."],
+  ["Complete, Measure, Celebrate", "§6.6, App. A.17–18", "Marks: done, leveraged, not needed, in progress, carried over. A Result can succeed without every action. Celebrate achievements and magic moments before planning again.", "Completion on actions and Results, a short end-of-day and end-of-week review, carry-over into the next capture list."],
+  ["Weekly planning (hour of power)", "§8.1–8.4", "Same time each week. Connect to your driving force, review categories, list last week’s wins as Results, review projects, run the 5 steps, pick the top 3 Results, schedule profound musts first, anticipate challenges.", "Plan My Week is a guided ritual, not a blank form."],
+  ["Categories, roles, outcomes", "§3.4–3.6, §9.4", "Categories are permanent “drawers”, most people 5–8, measured weekly. Roles optional. 2–5 one-year and 90-day outcomes per category, measurable.", "Categories are the filing system and the home of long-term outcomes."],
+  ["Setup vs recurring", "§3.1, §2.9, §6.1", "Vision, purpose and categories are set once and rarely change; weekly and daily plans change constantly. Beginners take 30–40 min to plan a day, Tony 10–15.", "Don’t front-load setup. The weekly loop is the product; depth comes with repetition."],
+];
+
+const SEGMENTS: string[][] = [
+  ["Who", "Never took the course. Knows Tony, not the method.", "Took TOYL or an event, knows the words, fell off.", "Uses RPM weekly or daily today (RPM software or RPM Go)."],
+  ["Main job", "Get out of overwhelm; get this week under control.", "Restart without redoing setup; re-enter fast.", "Run the day and week fast across many blocks and projects."],
+  ["See first", "A capture prompt, then 2–3 Results for this week drafted from it, each with their Purpose.", "“Welcome back”: their categories and vision (if data migrates), last open items to sort, a quick week restart.", "Today’s blocks and must time, the week at a glance, one-tap capture."],
+  ["Reveal later", "Musts and must time, then categories, then leverage, projects, vision.", "Full block fields right away; categories review in the first weekly plan.", "Everything on, plus projects, leverage follow-ups, density controls."],
+  ["Hide or avoid", "The 5 levels, Magnificent 7, empty category grids, jargon.", "Forced tutorials and re-onboarding.", "Coaching prompts they didn’t ask for; mandatory walkthroughs."],
+  ["Tony’s role", "Teacher: asks the 3 questions in order, drafts chunks, explains why in one line.", "Re-entry coach: “Here’s what you had. What still matters?”", "Assistant on call: proposes the schedule, sorts captures, flags overload."],
+  ["Success looks like", "First week planned as Results with Purpose; first celebrated win.", "Back to a weekly rhythm three weeks running.", "Week planned in about an hour (§8.1), day in 10–15 min (§6.1)."],
+];
+
+type Screen = { id: string; label: string; job: string; must: string[]; nice: string[]; not: string[] };
+const SCREENS: Screen[] = [
+  { id: "home", label: "RPM Home", job: "What matters this week, and what’s next. First fold: Results and the week. Below: categories, captures, review.",
+    must: ["First fold: this week’s top Results (Five to Thrive) as measurable Results, each with category and progress", "First fold: week strip with planned time, must time and a visible All | Must switch", "First fold: one primary action that follows state: Plan My Week before a plan exists, Capture after", "Below: 2–3 large cards for categories with Results this week, plus “All categories (N)”", "Below: unsorted captures count, and the weekly review entry when it’s due"],
+    nice: ["Today’s next block as a single line", "Magic moments strip", "Master RPM card that opens with the ethos (“Results, not to-dos”) before the offers", "“Check in with Tony” on each Result"],
+    not: ["2x2 category grid", "Upsell cards in the first fold", "Streaks and stat dashboards"] },
+  { id: "week", label: "Week", job: "The plan. Where the weekly ritual lands and where balance across categories shows.",
+    must: ["Blocks grouped as Result + Purpose line + must time + action count, not loose actions", "Time per category (V3 already does this well) and per day, so overload shows (App. A.14)", "All | Must switch; non-musts ghosted, not hidden", "Carried-over items and unsorted captures at the top until resolved"],
+    nice: ["Move a block to another day", "Top Results pinned above the blocks"],
+    not: ["A 7-column hour grid on a phone"] },
+  { id: "day", label: "Day", job: "Today’s commitments: 3–5 blocks in order of importance (§4.9, §6.3).",
+    must: ["Timeline with appointments and Block Time as spans with start and end times", "Unscheduled blocks with durations", "Musts first; Must-only switch", "Completion marks, including “not needed” and “carry over”", "End-of-day prompt: wins, one magic moment, carry-overs"],
+    nice: ["“Imagine and anticipate” prompt after scheduling (§6.5)", "After an interruption: “Which Result is next?” (§6.5)"],
+    not: ["Daily Dozen prompts and full daily-page fields"] },
+  { id: "month", label: "Month", job: "The arc. The course teaches no monthly ritual (§8.7, §19), so this is a view, not a planning step.",
+    must: ["Nothing for the January MVP, if time is short"],
+    nice: ["Blocks per day at a glance", "90-day outcome progress", "Wins and magic moments for the month"],
+    not: ["A monthly planning ritual or form"] },
+  { id: "block", label: "Block detail", job: "One Result to win, readable in seconds when you come back to it (§4.10).",
+    must: ["Result as the hero, Purpose directly under it in the user’s words, category", "Action checklist: order, must star, duration, Total Time and Must Time", "When it’s blocked on the calendar", "Completion marks; a Result can be marked achieved without every action done", "Manual edit of every field"],
+    nice: ["Leverage “who” plus a follow-up reminder", "Tony drafts: sharpen the Result, suggest missing actions, shown as suggestions to accept", "Role under the Purpose (§3.5)"],
+    not: ["Reusable templates (Pathways to Power, §7.6)", "Attachments"] },
+  { id: "cats", label: "Categories", job: "The permanent drawers (§3.4) and where long-term outcomes live (§3.6).",
+    must: ["List: every category, with role if set and this week’s Results or time; add and edit", "Detail: Ultimate Vision and Ultimate Purpose (user’s words), roles, 2–5 one-year and 90-day outcomes", "Outcome progress against a measure, not time elapsed", "This week’s blocks in the category"],
+    nice: ["Projects inside the category (the DB keeps project)", "3-to-Thrive focus areas and resources (Magnificent 7, §9.4)"],
+    not: ["Wheel of Life scoring", "Streaks"] },
+  { id: "capture", label: "Capture and chunk", job: "Get it out of your head, then turn it into Results. One flow.",
+    must: ["One capture entry, voice or text, from anywhere; lands in this week’s list or a chosen day", "Chunk step: Tony proposes groups by Result; user accepts, moves, merges", "Each group becomes a new block or joins an existing one; Purpose asked, not filled", "Every item resolves: block, new block, or delete", "A manual way to group without Tony"],
+    nice: ["Capture by category", "Split “ideas, wants, needs” vs “communications” (§5.1)", "Capture straight from the Tony chat"],
+    not: ["Auto-import from email or calendar"] },
+  { id: "review", label: "Review and celebrate", job: "Close the loop before planning again (§6.6, §8.3).",
+    must: ["End of week: which Results were achieved, top wins written as Results, carry-overs into next week’s capture", "Magic moments entry, then straight into Plan My Week", "Light daily version: mark actions, one magic moment"],
+    nice: ["Running list of achievements (“keep score”)", "“Who were you this week?” identity prompt (§6.6)"],
+    not: ["Journal export or sharing"] },
+  { id: "plan", label: "Plan My Week", job: "The hour of power as a guided flow (§8.1–8.4).",
+    must: ["Steps: last week’s wins and carry-overs, capture and chunk, blocks, pick top 3–5 Results", "Tony proposes Block Time, profound musts first; user confirms each; nothing hits the calendar without a tap", "Skip-ahead path for experienced users"],
+    nice: ["Opening step: read your vision and purpose (Stage 1)", "Category check-in: “How am I doing here?” (Stage 2)", "Anticipate challenges step (§8.4)", "Fixed weekly planning time with a reminder"],
+    not: ["Team or supervisor review"] },
+  { id: "onboard", label: "Onboarding / onramp", job: "First value in minutes: a planned week, not a finished life plan.",
+    must: ["Planning day and check-in time (week start conflicts with the fixed DB week, still open)", "Voice brain dump; Tony drafts the first 2–3 blocks; user confirms and writes the Purpose", "Categories seeded from what came up, not a blank form", "Users with existing RPM data skip to “Welcome back”"],
+    nice: ["A 60-second “Results, not to-dos” primer", "Full category setup later, inside the first weekly plan"],
+    not: ["Full Magnificent 7 at signup", "Course content inside onboarding"] },
+  { id: "empty", label: "Empty states", job: "Every empty state is a next step, with a manual path.",
+    must: ["No plan: “Plan with Tony” and “Plan it myself”", "No categories: starter set suggested from captures, user confirms", "No musts: one line on why musts matter (V3’s copy works)", "Mic or calendar permission denied: what still works, how to turn it on"],
+    nice: ["A sample block to explore"],
+    not: [] },
+];
+
+const DEPTH: string[][] = [
+  ["Home density", "2–3 Results and the next step", "+ categories, must time, captures", "Full week; compact density option"],
+  ["Block fields shown", "Result, Purpose, actions", "+ must stars, durations, must time", "+ leverage, priority numbers, roles, projects"],
+  ["Tony’s initiative", "Leads: asks the 3 questions in order, drafts every step", "Drafts chunks and schedules; user reviews", "Drafts when asked; flags overload, carry-overs, follow-ups"],
+  ["Confirming", "One item at a time, with a one-line why", "Review the draft as a list", "Quick confirm of the whole draft"],
+  ["Terminology", "Plain words next to the RPM term (“Result: what you want”), one new term at a time", "RPM terms", "Full vocabulary: MAP, must time, leverage, Block Time"],
+  ["How you get here", "Default for new users", "After the first planned and reviewed week", "Course graduates and users with RPM data can start here"],
+];
+
+type Verdict = "nails" | "partial" | "gap" | "agree";
+const GAPS: { req: string; v3: string; es: string; verdict: string; tone?: "success" | "warning"; rec: string }[] = [
+  { req: "Results lead, not to-dos (§2.10, A.2)", v3: "Week list is actions grouped by category", es: "List is straightforward", verdict: "Biggest gap", tone: "warning", rec: "Group by block: Result and Purpose header, actions inside" },
+  { req: "Weekly top Results (§8.3, §14)", v3: "Five to Thrive: 5 identity-style lines, one per category", es: "Lead the fold with it", verdict: "Right idea, wrong content", rec: "Keep as the hero; make them measurable Results the user picks" },
+  { req: "Capture, chunk, resolve (§5.1, §5.4)", v3: "Capture Action and “Get out of overwhelm” far apart, both dead", es: "Put them together", verdict: "Agree", rec: "One flow; Tony proposes chunks; every item resolves" },
+  { req: "Musts and must time (§4.6–4.7)", v3: "Star per action, Must-only, “8 must · 6h 45m”", es: "Hidden; should change the UI", verdict: "V3 nails the form", tone: "success", rec: "All | Must under the title and on Home; ghost non-musts; “3 of 8 done”" },
+  { req: "Block Time on Results (§6.4, §10.8)", v3: "Schedule places single actions", es: "Schedule unclear", verdict: "Gap", tone: "warning", rec: "Calendar holds blocks with start–end; actions inside" },
+  { req: "Schedule vs Block Time (§6.5)", v3: "Calendar and Schedule show the same day; start plus duration only", es: "Schedule unclear", verdict: "Agree", rec: "One Day view: appointments vs Block Time, end times, durations on unscheduled" },
+  { req: "Day, Week, Month (§8.7, §19)", v3: "Week and Day; no Month", es: "Define them", verdict: "Agree, refine", rec: "Day = commitments, Week = plan, Month = optional arc view" },
+  { req: "Categories are permanent (§3.4)", v3: "Small 2x2 tiles, “All 6”; label says 6 vs notes’ 7", es: "2–3 big cards plus view all", verdict: "Agree", rec: "2–3 large (this week’s) plus “All categories (N)”; never hide the set" },
+  { req: "Category depth (§3.5–3.6, §9.4)", v3: "Role, vision, purpose, 1-year and 90-day outcomes (one category)", es: "—", verdict: "V3 nails it", tone: "success", rec: "Keep; progress against a measure, not time; add editing" },
+  { req: "Purpose in the user’s words (§4.3)", v3: "First-person sample Purpose; setup dead", es: "—", verdict: "Right in form", rec: "Tony asks and reflects back, never pre-fills" },
+  { req: "Complete, Measure, Celebrate (§6.6)", v3: "No completion; magic moments a separate gallery", es: "Pair magic moments with capture", verdict: "Partly disagree", rec: "Completion marks; magic moments in the review; the capture sheet can also take them" },
+  { req: "Weekly ritual (§8.1–8.4)", v3: "Plan My Week button, dead", es: "—", verdict: "Gap", tone: "warning", rec: "Guided ritual; profound musts scheduled first" },
+  { req: "Carry-over (§6.6, A.16)", v3: "None", es: "—", verdict: "Gap", tone: "warning", rec: "Unfinished items go to the next capture list" },
+  { req: "Projects (§3.7, §7)", v3: "None", es: "—", verdict: "Gap, later", rec: "DB keeps project; show inside categories after MVP" },
+  { req: "Leverage (§4.8)", v3: "None", es: "—", verdict: "Gap, later", rec: "Optional “who” on actions" },
+  { req: "Ethos over mechanics (§2.9–2.10)", v3: "Master RPM: two offer cards", es: "Lean into the ethos", verdict: "Agree", rec: "One-line ethos plus teaching in context; offers below" },
+  { req: "Tony proposes, user confirms [DECIDED 12-14]", v3: "Every Tony button dead; empty states Tony-only", es: "How much agency?", verdict: "Gap", tone: "warning", rec: "Draft, review, confirm states; manual path everywhere" },
+  { req: "One set of numbers", v3: "16h 30m vs 21h 10m; “Adventure” in legend", es: "—", verdict: "Bug", tone: "warning", rec: "One source of truth; label planned vs scheduled" },
+  { req: "Fits the real Tony AI app", v3: "4th tab, tab bar on drill-downs, no top bar", es: "First fold too busy", verdict: "Gap; placement open", rec: "3-tab shell, modal drill-downs, top bar" },
+];
+
+const DECISIONS: string[] = [
+  "Placement: RPM as a 4th bottom tab (V3), or under Programs plus the top-left menu (Dec 14 meeting)?",
+  "Home lead: this week’s Results plus the week strip (my lean), or the week calendar plus categories?",
+  "Five to Thrive: a fixed five, one per category (V3), or 3–5 measurable Results the user picks (course §8.3)? Keep the name, or use the course’s “3-to-Thrive”?",
+  "Unit of the week list: blocks (Result, Purpose, actions), or actions grouped by category? Depends on what the existing DB’s event/block can carry.",
+  "Tony’s default: drafts proactively at every step, or only when asked? Should it take more initiative for experienced users?",
+  "Month view: in the January MVP, or after?",
+  "Magic moments: in the review (my lean), with capture (Esteban), or capture them anywhere and show them in the review?",
+  "Existing RPM users: start them at full depth with their data, or run everyone through the same onboarding?",
+  "Wording: “categories” or “areas of life”? “Areas” collides with the course’s Areas of Management (§3.3).",
+  "Week start: user-chosen at onboarding, or the DB’s fixed start day?",
+];
+
+export default function App() {
+  const [screen, setScreen] = useState<string>("home");
+  const s = SCREENS.find((x: Screen) => x.id === screen) ?? SCREENS[0];
+  return (
+    <Page
+      title="RPM in Tony AI: what it should show"
+      summary="A method-first view of what RPM in Tony AI should include for new, lapsed and experienced RPM users, checked against Alex’s V3 prototype and Esteban’s feedback."
+      width="wide"
+      sources={["TOYL course master file (rpm-master-context.md), cited as §", "Working product notes (outcome-product-context.md), drafts", "V3 review and Esteban’s feedback (pm-prototype-review)", "Tony AI screen map (Dec 15 captures)"]}
+    >
+      <Callout tone="info" lead="Working draft.">This is a recommendation, not an approved brief or decided scope. Product direction is still open. Only items marked [DECIDED 12-14] come from the Dec 14 meeting; the rest is my proposal.</Callout>
+      <TableOfContents items={[
+        { label: "Bottom line", id: "bottom" },
+        { label: "What the method requires", id: "method" },
+        { label: "Who it’s for", id: "segments" },
+        { label: "Screen by screen", id: "screens" },
+        { label: "How it adapts", id: "adapts" },
+        { label: "Gap matrix vs V3", id: "gaps" },
+        { label: "Open decisions", id: "decisions" },
+      ]} />
+
+      <Section heading="Bottom line" id="bottom">
+        <Text>RPM in Tony AI should be built around Results, not actions: every screen leads with what the user wants and why, and actions live inside those Results. V3’s skeleton (week Results, week view, categories, musts, category depth) is sound, but today it reads as a categorized to-do list and is missing the loop that makes RPM work: capture that resolves into blocks, Block Time on Results, and Complete, Measure, Celebrate. One product can serve new and experienced users if it starts everyone on the weekly loop with a simple block and reveals depth as they use it. Tony drafts each step into the app; the user confirms it, and always writes the Purpose.</Text>
+      </Section>
+
+      <Section heading="What the method requires" id="method" caption="The core loop, in order. § = section in the course master file.">
+        <Table columns={["Step", "Cite", "What the course says", "What it means for the app"]} rows={LOOP} emphasis={0} />
+      </Section>
+
+      <Section heading="Who it’s for" id="segments">
+        <Table columns={["", "New to RPM", "Lapsed graduates", "Daily practitioners"]} rows={SEGMENTS} emphasis={0} />
+        <Text>If the existing RPM database is kept, practitioners see their data on day one [DECIDED 12-14, conditional on the DB].</Text>
+      </Section>
+
+      <Section heading="Screen by screen" id="screens" caption="Pick a screen.">
+        <Segmented options={SCREENS.map((x: Screen) => ({ value: x.id, label: x.label }))} value={screen} onChange={(v: string) => setScreen(v)} />
+        <Text>{s.job}</Text>
+        <Grid columns={3}>
+          <Section heading="Must-have">
+            <BulletList items={s.must} />
+          </Section>
+          <Section heading="Nice-to-have">
+            <BulletList items={s.nice} />
+          </Section>
+          {s.not.length > 0 ? (
+            <Section heading="Not in MVP">
+              <BulletList items={s.not} />
+            </Section>
+          ) : null}
+        </Grid>
+      </Section>
+
+      <Section heading="How it adapts" id="adapts" caption="One product, same screens, more depth over time.">
+        <Table columns={["", "Starting out", "Building the habit", "Fluent"]} rows={DEPTH} emphasis={0} />
+        <BulletList items={[
+          "Depth grows from behavior (first plan, first review), and a “Show all fields” switch is always there.",
+          "Never hide data a user already has; adapting changes defaults and density, not what exists.",
+          "Purpose stays the user’s at every level; nothing reaches the calendar without a tap [DECIDED 12-14: Tony proposes, user confirms].",
+        ]} />
+      </Section>
+
+      <Section heading="Gap matrix vs V3" id="gaps">
+        <Table
+          columns={["Method requirement", "What V3 has", "Esteban", "Verdict", "Recommendation"]}
+          rows={GAPS.map((g) => [g.req, g.v3, g.es, g.tone ? { text: g.verdict, tone: g.tone } : g.verdict, g.rec])}
+          emphasis={0}
+        />
+      </Section>
+
+      <Section heading="Open decisions for Esteban and Alex" id="decisions">
+        <NumberedList items={DECISIONS} />
+      </Section>
+    </Page>
+  );
+}

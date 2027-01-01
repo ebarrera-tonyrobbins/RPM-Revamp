@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>RPM Revamp · Weekly Session User Flow (v1.0, TOYL)</title>
+<style>
+:root{--ink:#16181d;--mute:#6b7280;--line:#e5e7eb;--bg:#fafaf9;--card:#fff;
+--p1:#7c3aed;--p2:#0891b2;--p3:#ea580c;--p4:#16a34a;--day:#b45309}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+.wrap{width:1480px;margin:0 auto;padding:36px 36px 40px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:#4b5563;margin:0 0 20px;max-width:1300px}
+.src{font-size:10.5px;color:#9ca3af;margin-top:6px;letter-spacing:.01em}
+.pre{display:flex;align-items:center;gap:14px;border:1.5px dashed #c7cad1;border-radius:12px;padding:10px 16px;margin-bottom:14px;background:#fff}
+.pre .lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);white-space:nowrap}
+.pre .body{flex:1}
+.pre .arr{color:#9ca3af;font-size:18px}
+.phases{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr;gap:16px;align-items:stretch}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;border-top:4px solid var(--c)}
+.phase>header{display:flex;align-items:flex-start;gap:8px;margin-bottom:2px}
+.dot{margin-top:5px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.phase h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:0}
+.phase .time{margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
+.alt{font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.step{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff}
+.step h3{font-size:14px;margin:0 0 4px}
+.step h3 .n{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:var(--c);color:#fff;font-size:11px;text-align:center;line-height:20px;margin-right:6px}
+.step .q{font-style:italic;color:#374151;margin:0 0 6px}
+.step ul{margin:0;padding-left:16px;color:#374151}
+.step li{margin:2px 0}
+.step .rule{margin-top:6px;font-size:12px;color:var(--mute);border-top:1px dashed var(--line);padding-top:6px}
+.step .rule b{color:#4b5563}
+.arrow{position:absolute;right:-15px;top:18px;font-size:16px;color:#9ca3af;z-index:2}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .step{margin-top:10px}
+.lane .block{margin:6px 0 10px;max-width:420px}
+.block{display:grid;grid-template-columns:26px 26px 26px 1fr 1fr 1fr;border:1px solid #111;border-radius:6px;overflow:hidden;font-size:11px;margin-top:6px}
+.block div{padding:3px 4px;border-right:1px solid #ddd}
+.block .hd{background:#111;color:#fff;font-weight:600}
+.commit{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:6px}
+.commit th,.commit td{border:1px solid #e5e7eb;padding:3px 4px;text-align:center}
+.commit th{background:#f9fafb;font-weight:600}
+.commit td.b{text-align:left;white-space:nowrap}
+.commit tr.tot td{font-weight:700;background:#fff7ed}
+.commit tr.tot td.over{background:#fee2e2;color:#b91c1c}
+.daily{margin-top:18px;border:2px dashed #d6a55a;border-radius:14px;padding:14px 16px;background:#fffbeb}
+.daily h2{font-size:14px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em;color:var(--day)}
+.daily h2 span{font-weight:400;text-transform:none;letter-spacing:0;color:#78716c;font-size:12.5px;margin-left:8px}
+.dsteps{display:grid;grid-template-columns:1fr 20px 1fr 20px 1fr 20px 1fr;gap:6px;align-items:stretch}
+.dstep{background:#fff;border:1px solid #f1dfb8;border-radius:10px;padding:8px 10px}
+.dstep h3{font-size:13px;margin:0 0 3px}
+.dstep p{margin:0;color:#44403c;font-size:12.5px}
+.darr{align-self:center;text-align:center;color:#d6a55a;font-size:16px}
+.loop{margin-top:12px;border:2px dashed #d1d5db;border-radius:14px;padding:10px 16px;color:#4b5563;text-align:center}
+.lanes{display:grid;grid-template-columns:1fr 1.2fr 1.3fr;gap:16px;margin-top:20px}
+.lane{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.lane h2{font-size:15px;margin:0 0 8px}
+.lane ul{margin:0;padding-left:18px}
+.lane li{margin:4px 0}
+.tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#f3f4f6;color:#4b5563;margin-left:3px;white-space:nowrap}
+.tag.audio{background:#ede9fe;color:#5b21b6}
+.tag.future{background:#fef3c7;color:#92400e}
+.tag.flag{background:#fee2e2;color:#991b1b}
+.foot{margin-top:14px;font-size:11px;color:#9ca3af}
+</style></head><body><div class="wrap">
+<h1>Weekly Session: User Flow v1.0 <span style="font-weight:400;color:#6b7280;font-size:18px">· built on the Time of Your Life (TOYL) main course</span></h1>
+<p class="sub">Tony's <b>"hour of power"</b>: about an hour, typically Sunday afternoon, to plan the week's 168 hours <span class="src" style="display:inline">[TOYL D8 T05, T09]</span>. It follows the four TOYL stages in order. Daily planning is <b>not</b> part of this session. Each day is planned on the day itself, shown in the separate daily loop below. TOYL is the primary reference; the 2025 guide and Fast Track are used only for current wording.</p>
+
+<div class="pre"><span class="lbl">Before the session · all week</span>
+<div class="body"><b>Capture throughout the week, into the <i>week's</i> capture.</b> Captured items default to the week, not today. Only an item tied to a specific day goes to that day's capture. <span class="src" style="display:inline">[TOYL D8 T05]</span></div>
+<span class="arr">→ feeds Stage 3</span></div>
+
+<div class="phases">
+
+<section class="phase" style="--c:var(--p1)"><header><span class="dot"></span><h2>1 · Connect to your<br>driving force</h2><span class="time">5–10 min</span></header>
+<p class="alt">Workbook: "Connect to what matters"</p>
+<div class="step"><h3>Ritual entry</h3>
+<ul><li>A fixed weekly appointment, same time every week ("Make it a 'must'!")</li><li>Optional music to set the state</li><li>Opens on the Driving Force, never an inbox</li></ul>
+<div class="src">TOYL WB p.113 (pro tips)</div></div>
+<div class="step"><h3>Read your vision and purpose</h3>
+<p class="q">"Who do you want to be? How do you want to live? What do you want to stand for? … And what's your ultimate purpose?"</p>
+<ul><li>Ultimate Vision and Ultimate Purpose, in the user's own words, large and calm</li><li>Read-back first, edit second</li></ul>
+<div class="rule">"we don't need a perfect answer … the answer that's at a gut level." Reviewed at least weekly.</div>
+<div class="src">TOYL D8 T05–T06 · WB p.113</div></div>
+<span class="arrow">→</span></section>
+
+<section class="phase" style="--c:var(--p2)"><header><span class="dot"></span><h2>2 · Review each<br>category</h2><span class="time">~10 min</span></header>
+<p class="alt">Audio: "Own your categories, your roles and your goals" · Workbook: "Focus on each vital area of your life and work"</p>
+<div class="step"><h3>Walk the Categories</h3>
+<p class="q">"How am I doing here? What are my absolute visions here? What's my purpose here? And what are my one year and quarterly goals…"</p>
+<ul><li>Personal Categories first, then Professional</li><li>One card per Category: vision, purpose, 1-year and quarterly goals, active Projects</li><li>Workbook: "What needs to happen now in each of these areas?"</li></ul>
+<div class="rule">Categories are user-defined ("a dozen drawers"). Roles are tags, not the top structure.</div>
+<div class="src">TOYL D8 T07 · D3 T10 · WB p.113</div></div>
+<span class="arrow">→</span></section>
+
+<section class="phase" style="--c:var(--p3)"><header><span class="dot"></span><h2>3 · Build the master plan</h2></header>
+<p class="alt">Audio: "Create your RPM master plan" · Workbook: "Use RPM to create an outstanding week!"</p>
+<div class="grid2">
+<div class="step"><h3><span class="n">1</span>Learn from the past</h3>
+<ul><li>List "5, 6, 7, 8, 9, 10, 12 of your top accomplishments from the previous week": <b>results, not action items</b>. Add magic moments.</li><li>Major outcomes that didn't happen, <b>"and the why"</b>, to find patterns</li><li>Unfinished items move to next week's Capture; a whole block not worked on can be <b>copied</b> forward with its Result, Purpose and MAP</li></ul>
+<div class="src">TOYL D8 T08 · D6 T09 · WB p.118, p.130</div></div>
+<div class="step"><h3><span class="n">2</span>Review projects</h3>
+<ul><li>Which Project Key Results must move this week?</li><li>Add a <b>shorthand pointer</b> to the week capture ("C recruiter outcome number four project salespeople"), so you don't rewrite the Project</li></ul>
+<div class="src">TOYL D8 T08 · D7</div></div>
+</div>
+
+<div class="step"><h3><span class="n">3</span>Create the week's RPM plan (5 Master Steps)</h3>
+<ul><li><b>Capture</b>, category by category, from a one-page list of your Categories → <b>Chunk</b> related items into Results</li>
+<li><b>Build each Block, in order:</b> Result ("What is one of the most important outcomes I need to accomplish next week?") → <b>Purpose</b> → MAP. Blocks are numbered and can get a keyword (#1 physical body).</li></ul>
+<div class="block"><div class="hd">L</div><div class="hd">D</div><div class="hd">P</div><div class="hd">MAP</div><div class="hd">Result</div><div class="hd">Purpose</div></div>
+<div class="src" style="margin-top:3px">Block layout: Result in the middle, Purpose right, MAP left [TOYL D5 T07; WB p.62]</div>
+<div class="rule"><b>Every captured item</b> "fit[s] into an RPM plan or we create a new one or we get rid of them". A Result can also be added with no capture source.</div>
+<ul style="margin-top:8px"><li><b>Commit:</b> lay each numbered Block's hours across the days on the commit grid. Time is committed to <b>Results</b>, not actions ("You don't commit to action items."). Rebalance overloaded days.</li></ul>
+<table class="commit"><tr><th style="text-align:left">Day</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+<tr class="tot"><td class="b">Hours booked / day</td><td class="over">22 ⚠</td><td>3</td><td>4</td><td>3</td><td>2</td><td>4</td><td>3</td></tr></table>
+<div class="rule">Illustrative totals. Blocks are numbered on the grid (#1, #4, #7…), and the per-day totals make overload visible: "on one day, you have 22 hours booked, then another one you have three hours".</div>
+<div class="src">TOYL D8 T08 · D6 T03, T05, T08, T11 · Weekly Dozen WB pp.119–120</div></div>
+
+<div class="step"><h3><span class="n">4</span>Top three for the week</h3>
+<p class="q">"what are the top three outcomes for the whole week? Or maybe if you're aggressive, the top five… top three, maybe for my professional life, and maybe my top two for my personal life."</p>
+<div class="rule">Workbook calls these your "3-to-Thrive" (top 3–5). These become the "profound musts" scheduled in Stage 4.</div>
+<div class="src">TOYL D8 T08 · WB p.113</div></div>
+<span class="arrow">→</span></section>
+
+<section class="phase" style="--c:var(--p4)"><header><span class="dot"></span><h2>4 · Set yourself<br>up to win</h2></header>
+<p class="alt">Same name in audio and workbook</p>
+<div class="step"><h3>Schedule the profound musts</h3>
+<ul><li>Put the top 2–3 Results into the calendar now: "no, no, I have an appointment there because it's a profound must"</li>
+<li>Block Time can show as <b>busy</b> on an electronic calendar (a calendar hold)</li>
+<li>Block Time can move, "but it does NOT go away. It gets another place on your schedule."</li></ul>
+<div class="rule">The order of appointments vs Block Time isn't hard-coded. TOYL sources disagree on it.</div>
+<div class="src">TOYL D8 T09 · WB p.67, p.96</div></div>
+<div class="step"><h3>Anticipate and back up</h3>
+<p class="q">"anticipate the likely challenges and the barriers … and resolve a strategy to be successful"</p>
+<ul><li>For each profound must: likely challenge → strategy</li><li><b>Backup plan:</b> "One plan is not good enough … you better have a backup plan."</li></ul>
+<div class="src">TOYL D8 T09 · WB p.113, p.128</div></div>
+<div class="step"><h3>Close the session</h3>
+<ul><li>Each day's assigned Block numbers are copied into that day's capture</li><li>"you don't plan your days when you're planning your weeks."</li></ul>
+<div class="src">TOYL D8 T08</div></div>
+</section>
+</div>
+
+<div class="daily"><h2>Daily loop · on the day itself <span>10–40 min: Tony 10–15, beginners 30–40 · separate from the weekly session [TOYL D6 T10–T11]</span></h2>
+<div class="dsteps">
+<div class="dstep"><h3>Today's inputs</h3><p>Block numbers copied from the weekly commit, date-specific captures, recurring results</p></div><div class="darr">→</div>
+<div class="dstep"><h3>Plan the day (5 Master Steps)</h3><p>"What's the most important result of this day?" → Capture &amp; chunk → Result → Purpose → MAP. Interrupted? Go to the asterisked musts.</p></div><div class="darr">→</div>
+<div class="dstep"><h3>Schedule the day</h3><p>Fixed appointments and Block Time as brackets labelled R1, R2 around them. "When you schedule it, it's real."</p></div><div class="darr">→</div>
+<div class="dstep"><h3>Live it, then complete, measure, celebrate</h3><p>Mark items, carry over, journal achievements and magic moments. Next morning starts again.</p></div>
+</div>
+<div class="src" style="margin-top:8px">TOYL D6 T02–T11 · Daily Dozen WB p.78 · D8 T08 · TOYL D10 T08</div></div>
+
+<div class="loop">↻ <b>Live the week:</b> seven daily loops. Mid-week captures default to the <b>week's</b> capture. At the next weekly session, Stage 3 "Learn from the past" reviews this week, and Stage 1 starts the session again with the Driving Force.</div>
+
+<div class="lanes">
+<div class="lane"><h2>Inputs that feed the session</h2><ul>
+<li>Mid-week quick captures, which default to the <b>week's</b> capture <span class="tag audio">audio</span></li>
+<li>Date-specific captures, which go to that day's capture <span class="tag audio">audio</span></li>
+<li>Carry-overs, plus whole Blocks copied forward <span class="tag audio">audio</span></li>
+<li>Project Key Results, as shorthand pointers <span class="tag audio">audio</span></li>
+<li>Category prompts ("What's another area of your life that's important that's not getting into your focus?")</li>
+<li>Recurring results (for example a daily physical-body Block) <span class="tag audio">audio</span></li>
+<li>Fixed appointments from the calendar</li></ul></div>
+
+<div class="lane"><h2>Design rules for every screen</h2><ul>
+<li><b>Outcome-first:</b> Category → Project/Block → Result/Purpose → Actions</li>
+<li><b>Purpose is first-class.</b> A Block can be a draft without a Purpose, but needs one to be committed. <span class="tag">v0.2 rule, kept</span></li>
+<li>The weekly session is web/tablet-first. Mobile owns mid-week Capture and Today, plus a simpler step-by-step weekly session. <span class="tag">v0.2 rule, kept</span></li>
+<li>Daily planning stays out of the weekly session. The week assigns Results and hours to days; exact times are set on the day. <span class="tag audio">audio</span></li>
+<li>Every captured item lands in a Block or is deleted. Show a "nothing left unchunked" state. <span class="tag audio">audio</span></li>
+<li>The weekly commit grid shows <b>hours booked per day</b>, with an overload warning. <span class="tag audio">audio</span></li>
+<li>Block Time is for Results. <b>Must-time totals</b> are computed automatically. <span class="tag audio">audio</span></li>
+<li><b>Leverage ≠ delegation:</b> you stay responsible and check in ("before it's due, not after it's late").</li>
+<li>No red overdue state. "Didn't need to be done" is a win. Unused actions aren't failures.</li>
+<li>Don't use the current RPM product as a design reference.</li>
+<li><b>Future / adjacent:</b> team planning = one shared Result with individual Purposes. <span class="tag future">future</span> <span class="tag audio">audio</span></li></ul></div>
+
+<div class="lane"><h2>Open questions for Esteban</h2><ul>
+<li><b>Top results wording:</b> Tony's audio says top 3 (or 3 professional + 2 personal), and the workbook says 3-to-Thrive, top 3–5. v0.2 had a hard cap of 5. Which count and cap should the product use?</li>
+<li><b>Simple vs Full Block</b> <span class="tag flag">possible conflict</span>: TOYL builds every Block with PRI, the must asterisk, DUR, Total and Must Time, and LEV. Keeping Simple Block as the default hides columns TOYL treats as part of the Block.</li>
+<li><b>Appointments vs Block Time order:</b> the sources disagree, so the flow leaves the order flexible. Should users get a setting, or should we pick a default?</li>
+<li><b>Skipping stages:</b> can power users skip Stages 1–2? Tony says to revisit the vision "at least weekly".</li>
+<li><b>Personal and Professional:</b> the audio partly answers this. Tony uses one weekly plan, captured category by category, then splits the top results. Is that enough to settle it?</li>
+<li><b>Week start day:</b> the session is typically Sunday. Should the week grid start on Sunday or Monday?</li>
+<li><b>AI help:</b> FT 2025 announces AI but never shows it, so the amount of AI help is still open.</li>
+<li><b>First weekly session for new users:</b> TOYL is now primary. Should new users still start with the 2025 Fast-Track (one Result)?</li></ul></div>
+</div>
+
+<p class="foot">Sources: /workspace/rpm-knowledge/rpm-rituals-and-steps.md §G–I (primary spec), rpm-method-reference.md §14–15, §26, rpm-product-implications.md §2. Citation key: TOYL D# T## = Time of Your Life audio day/track · WB = TOYL Action Workbook. Previous version: weekly-loop-flow-v0.2.html / .png</p>
+</div></body></html>
