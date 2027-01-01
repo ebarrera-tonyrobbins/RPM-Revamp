@@ -13,3 +13,4 @@ This is the separate RPM-in-Tony-AI integration. Since December 16, 2026, it has
 - [handoffs/](handoffs/): design and implementation handoff prompts.
 - [prototypes/](prototypes/): two versions of Alex's RPM tab proof of concept.
 - [figma/](figma/): layout and file metadata describing the RPM screens placed in Figma.
+- [tony-ai-screens/](tony-ai-screens/screen-map.md): 39 screenshots of the Tony AI app (Dec 15, 2026) and a screen map.

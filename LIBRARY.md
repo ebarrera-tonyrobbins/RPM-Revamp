@@ -12,7 +12,7 @@ Follow this procedure for every RPM question:
 2. **Confirm in the verbatim course material.** Open the transcripts and reading documents named in the topic index. Quote or paraphrase from those files. Cite the file path, plus the track (for audio) or page (for workbooks, cards, and the guide).
 3. **Apply the source hierarchy.**
    - **Course material wins** over notes, quizzes, and product drafts.
-   - Within course material, the **Time of Your Life (TOYL) main course is primary**. Its audio transcripts come first; the TOYL workbook and summary cards come next. The TOYL Mini-Course, RPM Fast Track audio, and the 2025 guide are secondary.
+   - Within course material, the **Time of Your Life (TOYL) main course is primary**. Its audio transcripts come first; the TOYL workbook and summary cards come next. The TOYL Mini-Course, RPM Fast Track audio, the 2025 guide, and the 2026 RPM workbook text are secondary.
    - **Notes win over product drafts.** Distilled notes and session notes are working summaries. If a note conflicts with a course file, the course file wins.
    - **Product drafts, quizzes, mockups, and OUTCOME™ / Tony AI files are not method sources.** Use them only for questions about product proposals, quiz items, or the separate Tony AI integration. They do not decide how RPM works.
 4. **Cite what you used.** Name the file path and the track or page, for example: `course/transcripts/01-time-of-your-life/session-05/07-how-to-use-rpm-blocks.md` (TOYL Day 5, track 7) and `course/reading/time-of-your-life/workbook/day-05-how-to-get-what-you-really-want-the-power-of-chunking.md` (workbook p. 62).
@@ -30,6 +30,7 @@ Follow this procedure for every RPM question:
 | Mini WB p.x | Mini-Course workbook, PDF page | `course/reading/time-of-your-life-mini-course/workbook/` |
 | FT S# | RPM Fast Track audio, session 1–7 | `course/transcripts/03-rpm-fast-track/session-0#/` |
 | Guide / FT Guide p.x | 2025 RPM guide, PDF page | `course/reading/rpm-fast-track/guide/` |
+| RPM26 p.x | 2026 RPM workbook, PDF page | `course/reading/rpm-2026-manual/rpm26-manual-interactive.md` |
 
 Workbook pages in the reading files are marked `*— p. N —*`. Mini-workbook and 2025-guide citations in the notes use PDF pages (printed folio is usually PDF − 1). [course/INDEX.md](course/INDEX.md) lists every transcript and reading document.
 
@@ -44,6 +45,21 @@ The following were never provided as course content:
 Raw audio (about 1.3 GB) is not stored in this repository; the transcripts are included instead.
 
 Further gaps recorded in the master context (not in the README list, but still absent from the sources): no decade-planning procedure; no monthly ritual or form; no page-by-page walkthrough of the paper Life Planner; no recurrence mechanics; no rule for how many projects to run at once. See [rpm-master-context.md §1.5 and §19](rpm-master-context.md).
+
+The following were not collected, or were collected only in part, with the January 1, 2027 additions. [MISSING.md](MISSING.md) has the full list and reasons.
+
+- **2026 RPM workbook PDF:** the 188-page text is in [course/reading/rpm-2026-manual/](course/reading/rpm-2026-manual/rpm26-manual-interactive.md); the original PDF, layout, and images were not collected. "RPM Digital Workbook 2026" is the same file and is stored once.
+- **Oct 2026 master calendar PDF:** the text is in [research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md); the original PDF was not collected. The text is a table, so columns may be interleaved.
+- **RPM25 Manual_Digital.pdf:** not collected. It is over the Slack 10 MB file limit, so it could not be compared with the 2025 guide already in this repository.
+- **Earlier RPM Figma files:** RPM-2025, High-Fidelity, RPM - 2024 Changes, and the Global Search flowchart could not be opened. Links are in [design/figma-references.md](design/figma-references.md).
+- **Granola transcripts** for the Dec 4, 9, 14, and 16 meetings: AI summaries are in [meetings/](meetings/); transcripts need a paid Granola plan. The Dec 14 shared-screen screenshots were not exported.
+- **Help Center videos:** page text and Vimeo links are in [research/old-app/help-center/](research/old-app/help-center/README.md); the videos were not transcribed.
+- **rpmplanner.com Wayback snapshot:** fetched, but the snapshot is an empty JavaScript app shell. See [research/old-app/wayback/rpmplanner-com-2026-08-17.md](research/old-app/wayback/rpmplanner-com-2026-08-17.md).
+- **Slack attachments** in the channel histories: listed by name, not downloaded, except the inspiration images and Jay's image. One video is over 50 MB.
+- **Inspiration images:** saved as downscaled previews (up to 1024 px), smaller than the originals.
+- **Jay's PSD files and the AIR imagery:** still missing. Esteban needs to ask Jay Lane and Ginny Kim.
+
+The Slack exports include internal discussion and, in #rpmsupport, customer names, emails, and account links as posted. Passwords and one login-link token were redacted.
 
 ---
 
@@ -137,11 +153,49 @@ Each row names the concept, then the files that actually cover it. Confirm in th
 
 Master context §16 indexes more stories and metaphors.
 
+### 2026 RPM workbook
+
+| Concept | Where to read |
+|---|---|
+| **2026 RPM workbook ("Master Your Time & Design Your Life")** | Full text: [course/reading/rpm-2026-manual/rpm26-manual-interactive.md](course/reading/rpm-2026-manual/rpm26-manual-interactive.md). Sections: 1. Introduction (p. 7), 2. The Seven Principles of Power (p. 17), 3. The Three Skills of Achievement (p. 107), 4. RPM Power Strategies (p. 171). Page numbers are PDF pages. This is extracted text, not a substitute for the TOYL audio. Confirm method questions in the TOYL course files. |
+
+### Old RPM app: history, support issues, help docs
+
+The old app is food for thought only, not a method source and not the design reference.
+
+| Concept | Where to read |
+|---|---|
+| **Support issues with the old app** | [research/old-app/support/rpmsupport-history.md](research/old-app/support/rpmsupport-history.md) (for example the Aug 12, 2024 client review of Google Calendar sync, cover photos, character limits and recurrence). |
+| **Development history** | [research/old-app/dev-core/rpm-app-dev-core-history.md](research/old-app/dev-core/rpm-app-dev-core-history.md). |
+| **How the old app worked** | [research/old-app/help-center/](research/old-app/help-center/README.md). |
+| **2025 redesign discussions** | [design/rpm-app-design-history/rpm-app-design-history.md](design/rpm-app-design-history/rpm-app-design-history.md); Figma links in [design/figma-references.md](design/figma-references.md). |
+
+### Revamp direction, feedback and decisions
+
+These are drafts and meeting notes, not an approved brief.
+
+| Concept | Where to read |
+|---|---|
+| **Revamp decisions and direction** | [product/revamp-decisions-and-direction-log.md](product/revamp-decisions-and-direction-log.md), [meetings/](meetings/), [research/slack/2026-12-16-esteban-feedback-alex-prototype.md](research/slack/2026-12-16-esteban-feedback-alex-prototype.md). |
+
+### Visual direction, imagery and inspiration
+
+| Concept | Where to read |
+|---|---|
+| **Visual direction, imagery, inspiration, and prototype reviews** | [research/slack/2026-12-14-jay-visual-direction-imagery.md](research/slack/2026-12-14-jay-visual-direction-imagery.md), [research/inspiration/esteban-self-dm-rpm-inspiration.md](research/inspiration/esteban-self-dm-rpm-inspiration.md), [reviews/](reviews/README.md). |
+
+### Naming and AI training
+
+| Concept | Where to read |
+|---|---|
+| **Spell out "Rapid Planning Method" externally** | [research/slack/2025-06-05-katie-hackett-spell-out-rapid-planning-method.md](research/slack/2025-06-05-katie-hackett-spell-out-rapid-planning-method.md). |
+| **RPM AI vs Tony AI training** | [research/slack/2026-12-22-vanessa-duarte-rpm-ai-vs-tony-ai-training.md](research/slack/2026-12-22-vanessa-duarte-rpm-ai-vs-tony-ai-training.md). |
+
 ---
 
 ## File catalog
 
-Labels: **verbatim course** · **distilled notes** · **product draft** · **quiz** · **OUTCOME-Tony AI** · **repo guide**.
+Labels: **verbatim course** · **distilled notes** · **product draft** · **quiz** · **OUTCOME-Tony AI** · **repo guide** · **old-app research** · **meeting notes** · **review**.
 
 ### Root
 
@@ -156,6 +210,7 @@ Labels: **verbatim course** · **distilled notes** · **product draft** · **qui
 | [docs/design-system/theming.md](docs/design-system/theming.md) | repo guide | Tokens-first theme plan. Brand values are placeholders pending approval. |
 | [docs/design-system/component-map.md](docs/design-system/component-map.md) | product draft | Draft map of RPM areas to affectUI components. Picks left for Esteban. |
 | [rpm-master-context.md](rpm-master-context.md) | distilled notes | Cited summary of all three courses. First stop for method questions; confirm in course files. |
+| [MISSING.md](MISSING.md) | repo guide | Sources that could not be collected with the January 1, 2027 additions, and why. |
 
 ### `course/` — verbatim course
 
@@ -183,6 +238,8 @@ Labels: **verbatim course** · **distilled notes** · **product draft** · **qui
 | [course/reading/time-of-your-life/summary-cards/](course/reading/time-of-your-life/summary-cards/) | verbatim course | TOYL summary cards, 42 pages, one file per day. Short printed recaps. |
 | [course/reading/time-of-your-life-mini-course/workbook/](course/reading/time-of-your-life-mini-course/workbook/) | verbatim course | Mini workbook, 12 pages. Part 2 pages cover chunking because the video is missing. |
 | [course/reading/rpm-fast-track/guide/](course/reading/rpm-fast-track/guide/) | verbatim course | 2025 guide, 49 pages. Current language; omits weekly ritual, categories, projects, C-M-C, decisions. |
+| [course/reading/rpm-2026-manual/rpm26-manual-interactive.md](course/reading/rpm-2026-manual/rpm26-manual-interactive.md) | verbatim course | 2026 RPM workbook, "Master Your Time & Design Your Life", 188 PDF pages. Same content as "RPM Digital Workbook 2026". Text only; layout and images not included. Confirm method questions in the TOYL files. |
+| [course/source/slack-extractions/](course/source/slack-extractions/rpm26-manual-interactive.slack-extract.txt) | verbatim course | Unformatted Slack text extractions of the 2026 manual and the Oct 2026 master calendar. |
 | [course/reading/figures/](course/reading/figures/) | verbatim course | Page images for form, table, and diagram pages (`toyl-workbook`, `toyl-summary-cards`, `mini-workbook`, `rpm-guide`). |
 | [course/source-pdfs/](course/source-pdfs/) | verbatim course | Original PDFs: `toyl-workbook.pdf`, `toyl-summary-cards.pdf`, `mini-workbook.pdf`, `rpm-guide.pdf`. |
 | [course/source/](course/source/) | verbatim course | Catalog metadata (`programs.json`, `manifest.json`, `local-audio.json`, `reading_index.json`) and PDF text/XML extractions. |
@@ -218,6 +275,7 @@ Labels: **verbatim course** · **distilled notes** · **product draft** · **qui
 | [product/stakeholder-questions.md](product/stakeholder-questions.md) | product draft | Open questions for Alex and Justin. |
 | [product/pitch-analysis.md](product/pitch-analysis.md) | product draft | Analysis of the OUTCOME™ executive pitch. |
 | [product/weekly-loop/](product/weekly-loop/) | product draft | Weekly-loop flow diagrams. `weekly-loop-flow.html` is v1.1 (latest); v0.2 and v1.0 kept as history. PNG exports sit beside the HTML. |
+| [product/revamp-decisions-and-direction-log.md](product/revamp-decisions-and-direction-log.md) | product draft | Dated decisions and direction for the revamp, cited. Separate from [product/decisions-log.md](product/decisions-log.md) (Dec 9 D1–D7). |
 
 ### `quizzes/` — quiz
 
@@ -249,5 +307,48 @@ Labels: **verbatim course** · **distilled notes** · **product draft** · **qui
 | [outcome-tony-ai/handoffs/](outcome-tony-ai/handoffs/) | OUTCOME-Tony AI | Design and implementation handoff prompts. |
 | [outcome-tony-ai/prototypes/](outcome-tony-ai/prototypes/) | OUTCOME-Tony AI | Alex's RPM tab proof-of-concept HTML (two versions). |
 | [outcome-tony-ai/figma/](outcome-tony-ai/figma/) | OUTCOME-Tony AI | Figma layout and file metadata for RPM screens. |
+| [outcome-tony-ai/tony-ai-screens/](outcome-tony-ai/tony-ai-screens/screen-map.md) | OUTCOME-Tony AI | 39 screenshots of the Tony AI app (Dec 15, 2026) and a screen map. |
+
+### `design/` — earlier RPM design history
+
+| Path | Label | What it contains / questions it answers |
+|---|---|---|
+| [design/figma-references.md](design/figma-references.md) | old-app research | Links to earlier RPM Figma files (not readable with the current Figma access). |
+| [design/rpm-app-design-history/rpm-app-design-history.md](design/rpm-app-design-history/rpm-app-design-history.md) | old-app research | 2025 #rpm-app-design channel: category spotlight brief, empty states, dev approval. |
+
+### `research/` — old app, Slack, inspiration, events
+
+| Path | Label | What it contains / questions it answers |
+|---|---|---|
+| [research/old-app/support/rpmsupport-history.md](research/old-app/support/rpmsupport-history.md) | old-app research | #rpmsupport, 2024 customer issues with the old app. |
+| [research/old-app/dev-core/rpm-app-dev-core-history.md](research/old-app/dev-core/rpm-app-dev-core-history.md) | old-app research | #rpm-app-dev-core development history. |
+| [research/old-app/help-center/](research/old-app/help-center/README.md) | old-app research | RPM Help Center pages for the old software. |
+| [research/old-app/wayback/rpmplanner-com-2026-08-17.md](research/old-app/wayback/rpmplanner-com-2026-08-17.md) | old-app research | Wayback snapshot had no stored content. |
+| [research/old-app/2025-03-11-rpm-update-archive-bulk-delete.md](research/old-app/2025-03-11-rpm-update-archive-bulk-delete.md) | old-app research | Old-app update: archive/restore, bulk delete. |
+| [research/slack/2026-12-16-esteban-feedback-alex-prototype.md](research/slack/2026-12-16-esteban-feedback-alex-prototype.md) | product draft | Esteban's five points on Alex's prototype. |
+| [research/slack/2026-12-14-jay-visual-direction-imagery.md](research/slack/2026-12-14-jay-visual-direction-imagery.md) | product draft | Jay on gradients over photos, AIR imagery, Ginny Kim, PSDs. |
+| [research/slack/2025-06-05-katie-hackett-spell-out-rapid-planning-method.md](research/slack/2025-06-05-katie-hackett-spell-out-rapid-planning-method.md) | product draft | Naming rule from Tony: spell out "Rapid Planning Method" externally. |
+| [research/slack/2026-04-03-rpm-email-reminders-request.md](research/slack/2026-04-03-rpm-email-reminders-request.md) | old-app research | Customer request for email and reminders with the to-do list. |
+| [research/slack/2026-12-22-vanessa-duarte-rpm-ai-vs-tony-ai-training.md](research/slack/2026-12-22-vanessa-duarte-rpm-ai-vs-tony-ai-training.md) | product draft | RPM software AI vs Tony AI training content. |
+| [research/inspiration/esteban-self-dm-rpm-inspiration.md](research/inspiration/esteban-self-dm-rpm-inspiration.md) | product draft | Esteban's RPM inspiration saves, with images. |
+| [research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md) | old-app research | Oct 2026 RPM event run-of-show. |
+
+### `meetings/` — Granola notes
+
+| Path | Label | What it contains / questions it answers |
+|---|---|---|
+| [meetings/2026-12-04-billing-page-design-coaching-updates-and-dashboard-strategy.md](meetings/2026-12-04-billing-page-design-coaching-updates-and-dashboard-strategy.md) | meeting notes | Mostly portal; includes early RPM direction (greenfield, progressive disclosure). |
+| [meetings/2026-12-09-rpm-software-launch-planning-and-calendar-integration-with-alex.md](meetings/2026-12-09-rpm-software-launch-planning-and-calendar-integration-with-alex.md) | meeting notes | Jan 15 deadline, no engineering before requirements, calendar needs. |
+| [meetings/2026-12-14-rpm-in-tonyai.md](meetings/2026-12-14-rpm-in-tonyai.md) | meeting notes | RPM as a native tab in Tony AI; onboarding; database. |
+| [meetings/2026-12-16-rpm-integration-deadline-and-wealth-mastery-tool-handoff-with-alex.md](meetings/2026-12-16-rpm-integration-deadline-and-wealth-mastery-tool-handoff-with-alex.md) | meeting notes | RPM handed to Alex and Alex Hall; old and new RPM in parallel on the same DB; desktop/web TBD. |
+
+### `reviews/` — working reviews
+
+| Path | Label | What it contains / questions it answers |
+|---|---|---|
+| [reviews/README.md](reviews/README.md) | review | Index of the prototype reviews and ecosystem map. |
+| [reviews/pm-prototype-review/review.md](reviews/pm-prototype-review/review.md) | review | RPM-in-Tony-AI V3 prototype review, with screenshots. |
+| [reviews/claude-mockup-review/audit.md](reviews/claude-mockup-review/audit.md) | review | Audit of Claude's RPM-in-Tony-AI mockups, with images. |
+| [reviews/rri-superapp/ecosystem-map.md](reviews/rri-superapp/ecosystem-map.md) | review | RRI digital product ecosystem map (Aug 2026). |
 
 When a question is about how RPM works, answer from course files. When a question is about a proposed screen, roadmap, or Tony AI concept, say that you are reading a draft, and still check the course if the draft makes a claim about the method.
