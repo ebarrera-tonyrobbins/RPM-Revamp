@@ -263,3 +263,120 @@ body {
 .field > :last-child .ui-icb {
   background: var(--life-deep);
 }
+
+/*
+ * Phone. Follows affectUI Mobile's design language with our web components: round floating controls,
+ * soft grouped cards, capsule buttons, and menus and dialogs that rise from the bottom.
+ */
+.float {
+  background: var(--aui-surface);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.04),
+    0 8px 24px -6px rgb(0 0 0 / 0.18);
+}
+@media (width < 48rem) {
+  :root {
+    --aui-radius: 16px;
+    --aui-radius-lg: 24px;
+  }
+  .phone-end {
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  }
+  .ui-button.ui-button {
+    --radius: 999px;
+  }
+  .ui-button[data-size="sm"] {
+    --h: 36px;
+    --fs: 14px;
+  }
+  .ui-dlg__foot .ui-button.ui-button {
+    --h: 52px;
+    --fs: 16px;
+    flex: 1;
+  }
+  .ui-button[data-size="lg"] {
+    --h: 52px;
+    --fs: 16px;
+  }
+  .ui-icb.ui-icb {
+    border-radius: 999px;
+  }
+  .ui-seg:not([data-variant="underline"]) {
+    --ui-seg-r: 999px;
+  }
+  .ticket > * {
+    border-radius: 24px;
+  }
+  .ticket .ui-button[data-size="lg"][data-variant="primary"],
+  .ticket form .ui-button[type="submit"][data-variant="primary"] {
+    width: 100%;
+  }
+
+  /* Checks are circles you can hit with a thumb */
+  .ui-chk.ui-chk .ui-chk__control {
+    width: 24px;
+    height: 24px;
+  }
+  .ui-chk.ui-chk .ui-chk__box {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+  }
+  .ui-chk.ui-chk .ui-chk__label {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  /* Menus rise from the bottom, in reach of the thumb */
+  .ui-dm__panel.ui-dm__panel {
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: 70dvh !important;
+    padding: 10px;
+    border-radius: 28px;
+    overflow-y: auto;
+    animation: sheet 0.32s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .ui-dm__panel .ui-dm__item {
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 16px;
+  }
+  .ui-dm__panel .ui-dm__title {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .ui-dm__panel.ui-dm__panel::backdrop {
+    display: block;
+    background: rgb(0 0 0 / 0.24);
+  }
+
+  .turn-next {
+    animation: turn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --from: 48px;
+  }
+  .turn-back {
+    animation: turn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --from: -48px;
+  }
+}
+@keyframes sheet {
+  from {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+@keyframes turn {
+  from {
+    transform: translateX(var(--from));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-next,
+  .turn-back,
+  .ui-dm__panel.ui-dm__panel {
+    animation: none !important;
+  }
+}

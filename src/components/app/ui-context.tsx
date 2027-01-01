@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { Slot } from "@/lib/rpm";
 
 export const PAGES = { today: "Today", week: "This Week", projects: "Projects", life: "My Life", journal: "Journal" } as const;
@@ -15,6 +15,8 @@ export type Ui = {
   openCloseDay: () => void;
   /** Fills the screen when a Result is reached */
   celebrate: (id: string) => void;
+  /** The profile button with its menu. On a phone it sits beside each page title. */
+  profile: ReactNode;
 };
 
 export const UiContext = createContext<Ui | null>(null);

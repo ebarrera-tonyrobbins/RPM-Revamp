@@ -36,6 +36,15 @@ function ActionRow({ action, onChange, onMark, onRemove }: {
 }) {
   const tag = tagOf(action);
   const off = settled(action);
+  const time = (
+    <Choice
+      label={`${duration(action.minutes)} for ${action.text}`}
+      title="How long will it take?"
+      items={LENGTHS.map((minutes) => ({ label: duration(minutes), checked: minutes === action.minutes, onSelect: () => onChange({ minutes }) }))}
+    >
+      {duration(action.minutes)}
+    </Choice>
+  );
   return (
     <li className="group flex items-start gap-1 border-b border-line py-1 last:border-0">
       <div className="pt-2 pr-1">
@@ -48,16 +57,13 @@ function ActionRow({ action, onChange, onMark, onRemove }: {
           onChange={(text) => onChange({ text })}
           className={`text-label ${off ? "text-muted line-through" : action.must ? "font-semibold" : ""}`}
         />
-        {tag && <div className="pb-1 text-caption text-muted">{tag}</div>}
+        {tag && <div className="pb-1 text-caption text-muted max-md:hidden">{tag}</div>}
+        <div className="-mt-1 -ml-3 flex items-center md:hidden">
+          {time}
+          {tag && <span className="text-caption text-muted">{tag}</span>}
+        </div>
       </div>
-      <Choice
-        label={`${duration(action.minutes)} for ${action.text}`}
-        title="How long will it take?"
-        align="end"
-        items={LENGTHS.map((minutes) => ({ label: duration(minutes), checked: minutes === action.minutes, onSelect: () => onChange({ minutes }) }))}
-      >
-        {duration(action.minutes)}
-      </Choice>
+      <div className="max-md:hidden">{time}</div>
       <IconButton size="sm" label={action.must ? "A must" : "Make it a must"} pressed={action.must} icon={<span className={action.must ? "text-must" : ""}><Star filled={action.must} /></span>} onClick={() => onChange({ must: !action.must })} />
       <DropdownMenu
         align="end"
@@ -175,9 +181,9 @@ export function ResultEditor({ id, mustsOnly = false, when, onGone }: { id: stri
 
   return (
     <article aria-label={block.result || "New Result"} className={colorOf(data, block.categoryId)}>
-      <div className="field px-4 pt-3 pb-40 sm:px-8 sm:pt-5 sm:pb-24">
+      <div className="field px-5 pt-3 pb-40 max-md:rounded-[28px] max-md:pb-32 sm:px-8 sm:pt-5 sm:pb-24">
       <Atmosphere up={closeness(block)} />
-      <div className="-ml-3 flex flex-wrap items-center gap-1">
+      <div className="-ml-3 flex flex-wrap items-center gap-1 max-md:flex-nowrap">
         <Choice
           label="Category"
           title="Which part of life is this for?"
@@ -252,7 +258,7 @@ export function ResultEditor({ id, mustsOnly = false, when, onGone }: { id: stri
       </div>
 
       <div className="ticket relative mx-auto -mt-12 max-w-4xl px-2 pb-6 sm:px-8">
-        <section className="px-3 py-4 sm:px-6">
+        <section className="px-4 py-4 sm:px-6">
           <div className="mb-1 flex items-baseline justify-between gap-2 text-caption text-muted">
             <h3 className="text-label font-semibold text-ink">How I get there</h3>
             <span>
@@ -281,7 +287,7 @@ export function ResultEditor({ id, mustsOnly = false, when, onGone }: { id: stri
           )}
         </section>
 
-      <footer className={`flex flex-wrap items-center gap-2 px-3 py-4 sm:px-6 ${torn ? "tear" : ""}`}>
+      <footer className={`flex flex-wrap items-center gap-2 px-4 py-4 sm:px-6 ${torn ? "tear" : ""}`}>
         <span className="mr-1 text-label text-muted">Block Time</span>
         {times.map((slot) => (
           <TimeChip key={slot.id} slot={slot} onChange={(change) => editSlot(slot, change)} onRemove={() => editSlot(slot, null)} />
@@ -290,7 +296,7 @@ export function ResultEditor({ id, mustsOnly = false, when, onGone }: { id: stri
           Add time
         </Choice>
         <span className="flex-1" />
-        <Button variant={block.achieved ? "secondary" : "primary"} disabled={!block.result.trim()} onClick={keep}>
+        <Button className="max-md:mt-2 max-md:h-13 max-md:w-full" variant={block.achieved ? "secondary" : "primary"} disabled={!block.result.trim()} onClick={keep}>
           {block.achieved ? "Open it again" : "I got this Result"}
         </Button>
       </footer>

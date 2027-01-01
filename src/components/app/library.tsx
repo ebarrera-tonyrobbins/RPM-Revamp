@@ -10,7 +10,7 @@ import { addDays, format, nameOf, today } from "@/lib/dates";
 import { newId, settled, type Block, type Category, type Project, type Win } from "@/lib/rpm";
 import { closeness, colorOf, daysUntil, nextColor, update, useData } from "@/lib/store";
 import { Atmosphere } from "./atmosphere";
-import { Choice, Icon, InlineText, Label, Meter } from "./bits";
+import { Choice, Icon, InlineText, Label, PhoneBar, Segments } from "./bits";
 import { makeResult } from "./today";
 import { useUi } from "./ui-context";
 
@@ -19,18 +19,24 @@ function goTo(hash: string) {
 }
 
 /** A list beside what's open. On a phone it's one or the other. */
-function Split({ name, title, action, list, detail, back }: { name: string; title: string; action?: ReactNode; list: ReactNode; detail: ReactNode; back: boolean }) {
+function Split({ name, title, action, phoneAction, list, detail, back }: { name: string; title: string; action?: ReactNode; phoneAction?: ReactNode; list: ReactNode; detail: ReactNode; back: boolean }) {
   return (
     <div className="flex min-h-0 flex-1">
-      <aside aria-label={title} className={`min-h-0 w-full flex-col overflow-auto border-r border-line bg-surface lg:flex lg:w-88 lg:shrink-0 ${back ? "hidden" : "flex"}`}>
-        <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <aside aria-label={title} className={`phone-end min-h-0 w-full flex-col overflow-auto border-r border-line bg-surface max-md:border-0 max-md:bg-transparent lg:flex lg:w-88 lg:shrink-0 ${back ? "hidden" : "flex"}`}>
+        <div className="px-4 pb-3 md:hidden">
+          <PhoneBar title={title}>{phoneAction}</PhoneBar>
+        </div>
+        <div className="hidden items-center justify-between gap-2 px-4 py-3 sm:px-6 md:flex">
           <h1 className="text-title font-semibold">{title}</h1>
           {action}
         </div>
         {list}
       </aside>
-      <main className={`min-w-0 flex-1 overflow-auto px-4 py-4 sm:px-6 lg:block lg:py-8 ${back ? "" : "hidden"}`}>
-        <div className="mb-4 lg:hidden">
+      <main className={`min-w-0 flex-1 phone-end overflow-auto px-3 pb-4 sm:px-6 md:py-4 lg:block lg:py-8 ${back ? "" : "hidden"}`}>
+        <div className="mb-3 px-1 md:hidden">
+          <PhoneBar back={{ label: title, href: `#${name}` }} />
+        </div>
+        <div className="mb-4 hidden md:block lg:hidden">
           <Button size="sm" variant="ghost" icon={<Icon name="left" />} onClick={() => goTo(name)}>
             {title}
           </Button>
@@ -47,9 +53,9 @@ function Row({ href, on, color, title, children }: { href: string; on: boolean; 
       <a
         href={`#${href}`}
         aria-current={on || undefined}
-        className={`block px-4 py-3 -outline-offset-2 outline-ink hover:bg-subtle focus-visible:outline-2 sm:px-6 ${on ? "lg:bg-life-soft" : ""}`}
+        className={`block px-4 py-3 -outline-offset-2 outline-ink hover:bg-subtle focus-visible:outline-2 max-md:mx-3 max-md:mb-3 max-md:rounded-[22px] max-md:bg-surface max-md:py-4 sm:px-6 ${on ? "lg:bg-life-soft" : ""}`}
       >
-        <span className="block text-label font-semibold wrap-anywhere text-life">{title}</span>
+        <span className="block text-label font-semibold wrap-anywhere text-life max-md:text-body">{title}</span>
         {children}
       </a>
     </li>
@@ -77,9 +83,9 @@ function Results({ blocks, onAdd, title = "Results" }: { blocks: Block[]; onAdd:
       >
         {title}
       </Label>
-      <ul className="border-t border-line">
+      <ul className={`border-t border-line max-md:mt-2 max-md:rounded-[22px] max-md:border-0 max-md:bg-surface max-md:px-4 ${blocks.length ? "" : "hidden"}`}>
         {blocks.map((block) => (
-          <li key={block.id} className={`${colorOf(data, block.categoryId)} border-b border-line`}>
+          <li key={block.id} className={`${colorOf(data, block.categoryId)} border-b border-line max-md:last:border-0`}>
             <button type="button" onClick={() => ui.openBlock(block.id)} className="flex w-full cursor-pointer items-center gap-4 py-3 text-left -outline-offset-2 outline-ink hover:bg-subtle focus-visible:outline-2">
               <span className="min-w-0 flex-1">
                 <span className={`block text-label font-semibold wrap-anywhere ${block.achieved ? "text-muted line-through" : ""}`}>{block.result || "Untitled Result"}</span>
@@ -133,6 +139,7 @@ export function Projects({ id }: { id: string }) {
           New
         </Button>
       }
+      phoneAction={<IconButton size="sm" label="New project" icon={<Icon name="plus" />} onClick={add} />}
       list={
         data.projects.length ? (
           <ul>
@@ -143,7 +150,7 @@ export function Projects({ id }: { id: string }) {
                   <span className="mt-1 mb-2 block text-caption text-muted">
                     {got} of {of} Results, {format(one.due, { month: "short", day: "numeric" })}
                   </span>
-                  <Meter label="Results so far" value={got} total={of} />
+                  <Segments label="Results so far" value={got} total={of} />
                 </Row>
               );
             })}
@@ -156,7 +163,7 @@ export function Projects({ id }: { id: string }) {
         project &&
         now && (
           <div className={`flex flex-col gap-8 ${colorOf(data, project.categoryId)}`}>
-            <div className="field rounded-card px-5 pt-6 pb-36 sm:px-8 sm:pt-8 sm:pb-14">
+            <div className="field rounded-card px-5 pt-6 max-md:rounded-[28px] pb-36 sm:px-8 sm:pt-8 sm:pb-14">
               <Atmosphere up={now.of ? now.got / now.of : 0} />
               <div className="sm:max-w-[68%]">
                 <InlineText label="Project Result" placeholder="The big Result" value={project.result} onChange={(result) => edit({ result })} className="text-result font-semibold tracking-tight" />
@@ -164,7 +171,7 @@ export function Projects({ id }: { id: string }) {
                 <InlineText label="Project Purpose" placeholder="What will this give me? Who is it for?" value={project.purpose} onChange={(purpose) => edit({ purpose })} className="mt-1 text-heading font-medium tracking-tight" />
               </div>
             </div>
-            <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-4 max-md:rounded-[22px] max-md:bg-surface max-md:p-4">
               <TextField type="date" label="By when" value={project.due} onChange={(e) => e.target.value && edit({ due: e.target.value })} />
               <p className="pb-1 text-label text-muted">{dueIn(project.due)}</p>
               <Choice
@@ -177,7 +184,7 @@ export function Projects({ id }: { id: string }) {
             </div>
             <div>
               <div className="mb-4">
-                <Meter label="Results so far" value={now.got} total={now.of} />
+                <Segments label="Results so far" value={now.got} total={now.of} />
               </div>
               <Results title="Results that get me there" blocks={now.blocks} onAdd={() => ui.openBlock(makeResult([], { projectId: project.id, categoryId: project.categoryId }))} />
             </div>
@@ -210,12 +217,13 @@ export function Life({ id }: { id: string }) {
 
   if (!category) {
     return (
-      <main className="life-dusk min-h-0 flex-1 overflow-auto">
-        <div className="field px-4 pt-8 pb-44 sm:px-6 sm:pt-12 sm:pb-48">
+      <main className="phone-end life-dusk min-h-0 flex-1 overflow-auto">
+        <div className="field px-4 pb-44 sm:px-6 sm:pb-48 md:pt-12">
           <Atmosphere up={0.7} />
+          <PhoneBar title="My Life" />
           <div className="mx-auto max-w-6xl">
-            <h1 className="text-label font-semibold">My Life</h1>
-            <div className="mt-2 max-w-3xl">
+            <h1 className="text-label font-semibold max-md:hidden">My Life</h1>
+            <div className="mt-2 max-w-3xl max-md:mt-6">
               <InlineText
                 label="My ultimate vision"
                 placeholder="The life I want to live"
@@ -233,10 +241,10 @@ export function Life({ id }: { id: string }) {
             </div>
           </div>
         </div>
-        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-3 py-8 max-md:relative max-md:-mt-7 max-md:rounded-t-[28px] max-md:bg-page max-md:py-5 sm:px-6">
           {(["Personal", "Professional"] as const).map((area) => (
             <section key={area}>
-              <div className="mb-3">
+              <div className="mb-3 max-md:px-1">
                 <Label
                   action={
                     <Button size="sm" variant="ghost" icon={<Icon name="plus" />} aria-label={`Add a ${area.toLowerCase()} category`} onClick={() => add(area)}>
@@ -254,7 +262,7 @@ export function Life({ id }: { id: string }) {
                     const mine = data.blocks.filter((block) => block.categoryId === one.id);
                     return (
                       <li key={one.id} className={colorOf(data, one.id)}>
-                        <a href={`#life-${one.id}`} className="field flex h-full min-h-56 flex-col rounded-card p-5 pb-28 outline-offset-2 outline-ink focus-visible:outline-2">
+                        <a href={`#life-${one.id}`} className="field flex h-full min-h-56 flex-col rounded-card p-5 pb-28 max-md:min-h-48 max-md:rounded-[28px] outline-offset-2 outline-ink focus-visible:outline-2">
                           <Atmosphere up={mine.length ? mine.reduce((sum, block) => sum + closeness(block), 0) / mine.length : 0.1} />
                           <span className="text-heading font-semibold tracking-tight">{one.name || "Name this category"}</span>
                           <span className="mt-2 max-w-md text-body">{one.vision || "What does it look like at its best?"}</span>
@@ -270,11 +278,12 @@ export function Life({ id }: { id: string }) {
     );
   }
   return (
-    <main className={`min-h-0 flex-1 overflow-auto bg-life-soft ${colorOf(data, id)}`}>
-      <div className="field px-4 pt-4 pb-44 sm:px-6 sm:pb-20">
+    <main className={`phone-end min-h-0 flex-1 overflow-auto bg-life-soft ${colorOf(data, id)}`}>
+      <div className="field px-4 pb-44 sm:px-6 sm:pb-20 md:pt-4">
         <Atmosphere up={0.7} />
+        <PhoneBar back={{ label: "My Life", href: "#life" }} />
         <div className="mx-auto max-w-5xl">
-          <div className="-ml-3">
+          <div className="-ml-3 max-md:hidden">
             <Button size="sm" variant="ghost" icon={<Icon name="left" />} onClick={() => goTo("life")}>
               My Life
             </Button>
@@ -288,8 +297,8 @@ export function Life({ id }: { id: string }) {
           </div>
         </div>
       </div>
-      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-8 sm:px-6">
-        <div className="grid gap-8 sm:grid-cols-3">
+      <div className="mx-auto flex max-w-5xl flex-col gap-10 px-4 py-8 max-md:relative max-md:-mt-7 max-md:gap-6 max-md:rounded-t-[28px] max-md:bg-life-soft max-md:px-3 max-md:pt-3 sm:px-6">
+        <div className="grid gap-8 max-md:gap-4 max-md:rounded-[22px] max-md:bg-surface max-md:p-4 sm:grid-cols-3">
           {text("roles", "Who I am here", "My roles")}
           {text("oneYear", "My 1-year outcome", "What I want a year from now")}
           {text("ninetyDays", "My 90-day outcome", "What I want in the next 90 days")}
@@ -314,16 +323,17 @@ export function Journal() {
     setText("");
   };
   return (
-    <main className="life-dusk min-h-0 flex-1 overflow-auto">
-      <div className="field px-4 pt-8 pb-44 sm:px-6 sm:pt-12">
+    <main className="phone-end life-dusk min-h-0 flex-1 overflow-auto">
+      <div className="field px-4 pb-44 sm:px-6 md:pt-12">
         <Atmosphere up={0.85} />
+        <PhoneBar title="Journal" />
         <div className="mx-auto max-w-5xl">
-          <h1 className="text-label font-semibold">Journal</h1>
-          <p className="mt-2 max-w-2xl text-result font-semibold tracking-tight text-balance">Look at the life you&apos;re already living.</p>
+          <h1 className="text-label font-semibold max-md:hidden">Journal</h1>
+          <p className="mt-2 max-md:mt-6 max-w-2xl text-result font-semibold tracking-tight text-balance">Look at the life you&apos;re already living.</p>
         </div>
       </div>
-      <div className="mx-auto max-w-5xl px-4 pb-10 sm:px-6">
-        <form onSubmit={add} className="relative -mt-16 mb-10 rounded-card bg-surface p-4 shadow-lg sm:p-5">
+      <div className="mx-auto max-w-5xl px-3 pb-10 sm:px-6">
+        <form onSubmit={add} className="relative -mt-16 mb-10 rounded-card max-md:mb-6 max-md:rounded-[28px] bg-surface p-4 shadow-lg sm:p-5">
           <SegmentedControl
             aria-label="Kind"
             size="sm"
@@ -370,7 +380,7 @@ export function Journal() {
                 .map((win) => (
                   <li
                     key={win.id}
-                    className={`${colorOf(data, win.categoryId)} flex min-h-44 flex-col justify-between rounded-card p-5 ${win.kind === "win" ? "field" : "bg-life-light text-ink"}`}
+                    className={`${colorOf(data, win.categoryId)} flex min-h-44 flex-col justify-between rounded-card p-5 max-md:rounded-[28px] ${win.kind === "win" ? "field" : "bg-life-light text-ink"}`}
                   >
                     {win.kind === "win" && <Atmosphere up={0.6} />}
                     <p className="text-heading font-semibold tracking-tight text-balance wrap-anywhere">{win.text}</p>

@@ -112,6 +112,20 @@ Steps of 4, using Tailwind's built-in spacing. No tokens to set up.
 | `16` | 64px | Desktop page top |
 | `24` | 96px | Space around a single question |
 
+## Phone
+
+Esteban asked for affectUI Mobile's design language on phones (January 1, 2027). affectUI Mobile is a separate product made in React Native for iPhone apps. Its code doesn't run in this web app and isn't used here. We follow the look of its public previews with our own web components, below 768px:
+
+- Large page titles with round controls floating beside them. There is no solid top bar.
+- A floating capsule for the five main pages, with Capture as a round button next to it.
+- Soft grouped cards with 22 to 28px corners, and no borders.
+- Capsule buttons. The main one is full width.
+- Round checks, 24px.
+- Menus and dialogs rise from the bottom.
+- Days as a strip of round buttons. Swipe sideways to move between the day's Results.
+
+The shared rules are at the end of `src/app/globals.css`.
+
 ## Contrast
 
 - White text on every `deep` color, and every `deep` color on its `soft` tint, reaches at least 4.5:1.

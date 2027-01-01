@@ -118,11 +118,11 @@ export function Calendar({ days, selected, onPick }: { days: string[]; selected?
   return (
     <div ref={scroller} className="relative min-h-0 flex-1 overflow-auto overscroll-contain">
       <div className={`flex ${many ? "min-w-220" : ""}`}>
-        <div className="sticky left-0 z-20 w-14 shrink-0 bg-surface">
+        <div className={`sticky left-0 w-14 ${many ? "z-20" : ""} shrink-0 bg-surface`}>
           {many && <div className="sticky top-0 z-10 h-14 border-b border-line bg-surface" />}
           <div className="relative" style={{ height: y(LAST) + 16 }}>
             {hours.map((hour) => (
-              <span key={hour} className="absolute right-2 text-caption text-muted" style={{ top: y(hour) }}>
+              <span key={hour} className={`absolute right-2 text-caption text-muted ${!many && days[0] === now && Math.abs(minute - hour - 8) < 22 ? "opacity-0" : ""}`} style={{ top: y(hour) }}>
                 {clock(hour)}
               </span>
             ))}
@@ -149,7 +149,11 @@ export function Calendar({ days, selected, onPick }: { days: string[]; selected?
               ))}
               {day === now && minute >= FIRST && minute <= LAST && (
                 <div className="pointer-events-none absolute inset-x-0 h-0.5 bg-ink" style={{ top: y(minute) }}>
-                  <span className="absolute -top-1 -left-1 size-2.5 rounded-full bg-ink" />
+                  {many ? (
+                    <span className="absolute -top-1 -left-1 size-2.5 rounded-full bg-ink" />
+                  ) : (
+                    <span className="absolute -top-2.5 -left-13 rounded-full bg-ink px-1.5 text-[11px] leading-5 font-semibold text-surface">{clock(minute).replace(/ .M/, "")}</span>
+                  )}
                 </div>
               )}
               {lanes(slots.filter((slot) => slot.day === day)).map(({ slot, lane, of }) => {

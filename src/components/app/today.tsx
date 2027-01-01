@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { addDays, clock, duration, format, nameOf, today } from "@/lib/dates";
+import { addDays, clock, duration, format, nameOf, today, weekOf } from "@/lib/dates";
 import { minutesOf, newAction, newId, settled, type Block, type Thought } from "@/lib/rpm";
 import { blocksOn, colorOf, freeTime, update, useData } from "@/lib/store";
 import { Atmosphere } from "./atmosphere";
-import { Choice, Icon, Label, Meter, Star } from "./bits";
+import { Choice, Icon, Label, Meter, PhoneBar, Star } from "./bits";
 import { Calendar, useMinute } from "./calendar";
 import { ResultEditor } from "./result-editor";
 import { useUi } from "./ui-context";
@@ -86,10 +86,37 @@ function DayThoughts({ day }: { day: string }) {
   );
 }
 
-/** Brings the open Result into view in the sideways list */
-const reveal = (el: HTMLElement | null) => {
-  if (el?.parentElement) el.parentElement.scrollLeft = el.offsetLeft - el.parentElement.offsetLeft - 16;
-};
+/** The week as seven round days. A dot shows a day that has Results. */
+function DayStrip({ day, onPick }: { day: string; onPick: (day: string) => void }) {
+  const data = useData();
+  return (
+    <div className="flex items-center md:hidden">
+      <IconButton size="sm" label="Week before" icon={<Icon name="left" />} onClick={() => onPick(addDays(day, -7))} />
+      <div role="group" aria-label="Day" className="grid flex-1 grid-cols-7">
+        {weekOf(day).map((one) => {
+          const on = one === day;
+          return (
+            <button
+              key={one}
+              type="button"
+              aria-pressed={on}
+              aria-label={format(one, { weekday: "long", month: "long", day: "numeric" })}
+              onClick={() => onPick(one)}
+              className="flex cursor-pointer flex-col items-center gap-1 rounded-control py-1 outline-ink focus-visible:outline-2"
+            >
+              <span className="text-[11px] leading-4 text-muted">{format(one, { weekday: "narrow" })}</span>
+              <span className={`flex size-9 items-center justify-center rounded-full text-body ${on ? "bg-life font-semibold text-white" : one === today() ? "font-semibold text-life" : ""}`}>
+                {format(one, { day: "numeric" })}
+              </span>
+              <span className={`size-1 rounded-full ${blocksOn(data, one).length ? "bg-life" : ""}`} />
+            </button>
+          );
+        })}
+      </div>
+      <IconButton size="sm" label="Week after" icon={<Icon name="right" />} onClick={() => onPick(addDays(day, 7))} />
+    </div>
+  );
+}
 
 /** Nothing has time on this day yet, so the next step is choosing a Result */
 function EmptyDay({ day }: { day: string }) {
@@ -98,12 +125,12 @@ function EmptyDay({ day }: { day: string }) {
   const waiting = data.blocks.filter((block) => !block.achieved);
   return (
     <div className="min-h-full">
-      <div className="field px-4 pt-10 pb-40 sm:px-8 sm:pb-44">
+      <div className="field px-5 pt-10 pb-40 max-md:mx-3 max-md:rounded-[28px] sm:px-8 sm:pb-44">
       <Atmosphere up={0.1} />
       <h2 className="max-w-lg text-result font-semibold tracking-tight text-balance">What do you want {nameOf(day).toLowerCase()} to be about?</h2>
       <p className="mt-3 text-body">{waiting.length ? "Give a Result some time and it shows up here." : "Start with one Result that matters to you."}</p>
       </div>
-      <div className="ticket relative mx-auto -mt-16 max-w-4xl px-3 pb-6 sm:px-8"><div className="px-4 py-4 sm:px-6">
+      <div className="ticket relative mx-auto -mt-16 max-w-4xl px-5 pb-6 sm:px-8"><div className="px-4 py-4 sm:px-6">
       <ul className="mb-4">
         {waiting.map((block) => (
           <li key={block.id} className="flex items-center gap-4 border-b border-line py-3">
@@ -155,14 +182,32 @@ export function Today() {
   const musts = actions.filter((action) => action.must);
   const counted = mustsOnly ? musts : actions;
   const done = counted.filter(settled).length;
+  const touch = useRef([0, 0]);
+  const [turn, setTurn] = useState("");
+  /** Swipes to the next or previous Result of the day */
+  const flip = (by: number) => {
+    const next = current && blocks[blocks.indexOf(current) + by];
+    if (!next || !by) return;
+    setTurn(by > 0 ? "turn-next" : "turn-back");
+    setPicked(next.id);
+  };
   const go = (to: string) => {
+    setTurn("");
     setDay(to);
     setPicked(null);
   };
 
   return (
     <div className={`flex min-h-0 flex-1 flex-col ${colorOf(data, current?.categoryId)}`}>
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-3 sm:px-6">
+      <div className="bg-life-soft px-4 pb-3 md:hidden">
+        <PhoneBar title={nameOf(day)} sub={format(day, { month: "long", day: "numeric" })}>
+          <IconButton size="sm" label={mustsOnly ? "Show everything" : "Only the musts"} pressed={mustsOnly} icon={<Star filled={mustsOnly} />} onClick={() => setMustsOnly(!mustsOnly)} />
+        </PhoneBar>
+        <div className="-mx-2 mt-2">
+          <DayStrip day={day} onPick={go} />
+        </div>
+      </div>
+      <header className="hidden flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-4 py-3 sm:px-6 md:flex">
         <div className="min-w-0">
           <h1 className="text-title font-semibold">{nameOf(day)}</h1>
           <p className="text-caption text-muted">{format(day, { weekday: "long", month: "long", day: "numeric" })}</p>
@@ -196,7 +241,7 @@ export function Today() {
         )}
       </header>
 
-      <div className="border-b border-line bg-surface px-4 py-2 lg:hidden">
+      <div className="bg-life-soft px-4 pb-3 md:border-b md:border-line md:bg-surface md:py-2 lg:hidden">
         <SegmentedControl
           fullWidth
           aria-label="View"
@@ -210,7 +255,7 @@ export function Today() {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <aside aria-label="Calendar" className={`min-h-0 w-full flex-col border-r border-line bg-surface lg:flex lg:w-88 lg:shrink-0 ${view === "day" ? "flex" : "hidden"}`}>
+        <aside aria-label="Calendar" className={`min-h-0 w-full flex-col border-r border-line bg-surface max-md:rounded-t-[28px] max-md:pb-24 lg:flex lg:w-88 lg:shrink-0 ${view === "day" ? "flex" : "hidden"}`}>
           <Calendar
             // Remounts when it becomes visible on a phone, so it opens near the current time
             key={`${day}-${view}`}
@@ -223,39 +268,52 @@ export function Today() {
           />
           <DayThoughts day={day} />
         </aside>
-        <main className={`min-w-0 flex-1 overflow-auto bg-life-soft lg:block ${view === "now" ? "" : "hidden"}`}>
-          {blocks.length > 1 && (
-            <div role="group" aria-label="Results" className="flex gap-2 overflow-x-auto px-4 py-3 lg:hidden">
-              {blocks.map((block) => (
-                <button
-                  key={block.id}
-                  type="button"
-                  aria-pressed={block.id === current?.id}
-                  ref={block.id === current?.id ? reveal : undefined}
-                  onClick={() => setPicked(block.id)}
-                  className={`${colorOf(data, block.categoryId)} min-h-11 w-44 shrink-0 rounded-control px-3 py-2 text-left text-caption font-semibold outline-offset-2 outline-ink focus-visible:outline-2 ${
-                    block.id === current?.id ? "bg-life text-white" : "bg-surface text-life"
-                  }`}
-                >
-                  <span className="line-clamp-2">{block.result || "Untitled Result"}</span>
-                </button>
-              ))}
-            </div>
-          )}
+        <main className={`min-w-0 flex-1 phone-end overflow-auto bg-life-soft lg:block ${view === "now" ? "" : "hidden"}`}>
           {current ? (
             <>
-              <div>
+              {blocks.length > 1 && (
+                <div role="group" aria-label="Results" className="flex justify-center pb-1 lg:hidden">
+                  {blocks.map((block, i) => (
+                    <button
+                      key={block.id}
+                      type="button"
+                      aria-pressed={block.id === current.id}
+                      aria-label={block.result || "Untitled Result"}
+                      onClick={() => flip(i - blocks.indexOf(current))}
+                      className={`${colorOf(data, block.categoryId)} flex h-6 cursor-pointer items-center px-1 outline-ink focus-visible:outline-2`}
+                    >
+                      <span className={`h-1.5 rounded-full bg-life transition-[width] ${block.id === current.id ? "w-7" : "w-1.5 opacity-50"}`} />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div
+                key={current.id}
+                className={`max-md:px-3 ${turn}`}
+                onTouchStart={(e) => (touch.current = [e.touches[0].clientX, e.touches[0].clientY])}
+                onTouchEnd={(e) => {
+                  const dx = e.changedTouches[0].clientX - touch.current[0];
+                  const dy = e.changedTouches[0].clientY - touch.current[1];
+                  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) flip(dx < 0 ? 1 : -1);
+                }}
+              >
                 <ResultEditor
-                  key={current.id}
                   id={current.id}
                   mustsOnly={mustsOnly}
                   onGone={() => setPicked(null)}
                   when={slot ? (onNow ? `Right now, until ${clock(slot.start + slot.length)}` : `At ${clock(slot.start)}, for ${duration(slot.length)}`) : "Earlier today"}
                 />
               </div>
-              <p className="mx-auto max-w-4xl px-4 pb-6 text-caption sm:px-8 text-muted">
+              <p className="mx-auto max-w-4xl px-4 pb-6 text-caption text-muted sm:px-8 max-md:text-center">
                 {nameOf(day)} holds {duration(minutesOf(musts.filter((action) => !settled(action))))} of musts still open, across {blocks.length} {blocks.length === 1 ? "Result" : "Results"}.
               </p>
+              {day === today() && (
+                <div className="px-3 pb-3 md:hidden">
+                  <Button variant="secondary" size="lg" className="w-full" onClick={ui.openCloseDay}>
+                    Close the day
+                  </Button>
+                </div>
+              )}
             </>
           ) : (
             <EmptyDay day={day} />

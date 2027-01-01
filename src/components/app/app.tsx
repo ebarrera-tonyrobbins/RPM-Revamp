@@ -41,6 +41,8 @@ export function App() {
   const [fresh, setFresh] = useState(false);
   const ready = Boolean(data) && !fresh;
 
+  const initial = data?.name.slice(0, 1) ?? "";
+  const name = data?.name;
   const ui = useMemo<Ui>(
     () => ({
       openBlock: (block) => setOpen({ kind: "block", id: block }),
@@ -48,8 +50,24 @@ export function App() {
       openCapture: () => setOpen({ kind: "capture" }),
       openCloseDay: () => setOpen({ kind: "close" }),
       celebrate: (block) => setOpen({ kind: "won", id: block }),
+      profile: (
+          <DropdownMenu
+            align="end"
+            title={name}
+            items={[
+              { label: "How RPM works", onSelect: () => setOpen({ kind: "learn" }) },
+              { label: "Start as a new user", description: "See the first-time experience", divider: true, onSelect: () => setFresh(true) },
+              { label: "Reset the sample data", onSelect: () => replaceData(sampleData()) },
+            ]}
+            trigger={({ triggerProps }) => (
+              <button type="button" {...triggerProps} aria-label="Your profile" className="flex size-11 md:size-9 cursor-pointer items-center justify-center rounded-full bg-ink text-label font-semibold text-surface outline-offset-2 outline-ink focus-visible:outline-2">
+                {initial}
+              </button>
+            )}
+          />
+      ),
     }),
-    [],
+    [name, initial],
   );
 
   // "c" captures from anywhere
@@ -92,7 +110,7 @@ export function App() {
   return (
     <UiContext value={ui}>
       <div className="flex h-dvh flex-col">
-        <header className="flex shrink-0 items-center gap-6 border-b border-line bg-surface px-4 py-2 sm:px-6">
+        <header className="hidden shrink-0 items-center gap-6 border-b border-line bg-surface px-4 py-2 sm:px-6 md:flex">
           <a href="#today" className="rounded-small text-title font-semibold tracking-tight outline-offset-2 outline-ink focus-visible:outline-2">
             RPM
           </a>
@@ -114,20 +132,7 @@ export function App() {
               Capture
             </Button>
           </div>
-          <DropdownMenu
-            align="end"
-            title={data.name}
-            items={[
-              { label: "How RPM works", onSelect: () => setOpen({ kind: "learn" }) },
-              { label: "Start as a new user", description: "See the first-time experience", divider: true, onSelect: () => setFresh(true) },
-              { label: "Reset the sample data", onSelect: () => replaceData(sampleData()) },
-            ]}
-            trigger={({ triggerProps }) => (
-              <button type="button" {...triggerProps} aria-label="Your profile" className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-ink text-label font-semibold text-surface outline-offset-2 outline-ink focus-visible:outline-2">
-                {data.name.slice(0, 1)}
-              </button>
-            )}
-          />
+          {ui.profile}
         </header>
 
         {page === "today" && <Today />}
@@ -136,9 +141,9 @@ export function App() {
         {page === "life" && <Life id={id} />}
         {page === "journal" && <Journal />}
 
-        <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-16 z-30 flex justify-center px-4 md:top-auto md:bottom-6">
+        <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[calc(0.5rem+env(safe-area-inset-top))] z-30 flex justify-center px-4 md:top-auto md:bottom-6">
           {notice && (
-            <div className="pointer-events-auto flex items-center gap-2 rounded-control border border-line-strong bg-surface py-1 pr-1 pl-4 text-label shadow-lg">
+            <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-surface py-1 md:rounded-control pr-1 pl-4 text-label shadow-lg">
               {notice}
               <Button size="sm" variant="ghost" onClick={undo}>
                 Undo
@@ -147,29 +152,29 @@ export function App() {
           )}
         </div>
 
-        <nav aria-label="Main" className="grid shrink-0 grid-cols-6 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
-          {tabs.map(([key, label]) => (
-            <a
-              key={key}
-              href={`#${key}`}
-              aria-current={key === page ? "page" : undefined}
-              className={`flex h-16 flex-col items-center justify-center gap-1 text-caption -outline-offset-2 outline-ink focus-visible:outline-2 ${key === page ? "font-semibold" : "text-muted"}`}
-            >
-              <Icon name={key} size={20} />
-              {key === "week" ? "Week" : key === "life" ? "Life" : label}
-            </a>
-          ))}
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 px-3 pt-10 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
+          <nav aria-label="Main" className="float pointer-events-auto grid h-16 min-w-0 flex-1 grid-cols-5 rounded-full p-1">
+            {tabs.map(([key, label]) => (
+              <a
+                key={key}
+                href={`#${key}`}
+                aria-current={key === page ? "page" : undefined}
+                className={`flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] leading-4 outline-ink focus-visible:outline-2 ${key === page ? "bg-subtle font-semibold text-ink" : "text-muted"}`}
+              >
+                <Icon name={key} size={20} />
+                {key === "week" ? "Week" : key === "life" ? "Life" : label}
+              </a>
+            ))}
+          </nav>
           <button
             type="button"
             onClick={ui.openCapture}
             aria-label="Capture"
-            className="flex h-16 cursor-pointer items-center justify-center -outline-offset-2 outline-ink focus-visible:outline-2"
+            className="pointer-events-auto flex size-16 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink text-surface shadow-lg outline-offset-2 outline-ink focus-visible:outline-2"
           >
-            <span className="flex size-11 items-center justify-center rounded-full bg-ink text-surface">
-              <Icon name="plus" size={20} />
-            </span>
+            <Icon name="plus" size={24} />
           </button>
-        </nav>
+        </div>
       </div>
 
       {open?.kind === "capture" && <CaptureDialog onClose={close} />}
