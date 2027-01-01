@@ -1,5 +1,5 @@
 /*
- * RPM theme: the one place brand tokens live. Mid-fi, so every color is a gray.
+ * RPM theme: the one place brand tokens live. Color means a part of life: see "Life colors" below.
  * Explained in docs/design-system/theming.md. affectUI token reference: https://www.affectui.com/docs/theming
  */
 
@@ -14,55 +14,45 @@
   --aui-radius-lg: 20px;
 
   /* Text, surfaces, borders, actions */
-  --aui-ink: #171717;
-  --aui-muted: #5e5e5e;
-  --aui-placeholder: #666666;
-  --aui-surface: #ffffff;
-  --aui-subtle: #eeeeee;
-  --aui-overlay: #ffffff;
-  --aui-border: #e2e2e2;
-  --aui-border-strong: #878787;
+  --aui-ink: #181816;
+  --aui-muted: #5c5c58;
+  --aui-placeholder: #686864;
+  --aui-surface: #fcfcfa;
+  --aui-subtle: #ecece6;
+  --aui-overlay: #fcfcfa;
+  --aui-border: #e1e1da;
+  --aui-border-strong: #868680;
   --aui-primary: #171717;
   --aui-on-primary: #ffffff;
   --aui-focus: #171717;
 
-  /* Status: gray for now, so words and icons must carry the meaning */
-  --aui-danger: #404040;
-  --aui-danger-soft: #ebebeb;
-  --aui-warning: #404040;
-  --aui-warning-soft: #ebebeb;
-  --aui-success: #404040;
-  --aui-success-soft: #ebebeb;
-  --aui-info: #404040;
-  --aui-info-soft: #ebebeb;
-
-  /* Palette: one gray for now */
-  --aui-blue: #6e6e6e;
-  --aui-green: #6e6e6e;
-  --aui-amber: #6e6e6e;
-  --aui-orange: #6e6e6e;
-  --aui-red: #6e6e6e;
-  --aui-pink: #6e6e6e;
-  --aui-purple: #6e6e6e;
-  --aui-teal: #6e6e6e;
-  --aui-cyan: #6e6e6e;
+  /* Status */
+  --aui-danger: #b42318;
+  --aui-danger-soft: #fdeae8;
+  --aui-warning: #8a5600;
+  --aui-warning-soft: #fbf0d2;
+  --aui-success: #0b6b60;
+  --aui-success-soft: #dcf3ec;
+  --aui-info: #1e4ecb;
+  --aui-info-soft: #e4ecfe;
 
   /* Depth */
-  --aui-shadow-card: 0 0 0 1px #E2E2E2, 0 1px 2px rgba(0, 0, 0, 0.05);
-  --aui-shadow-popover: 0 0 0 1px #E2E2E2, 0 16px 40px -12px rgba(0, 0, 0, 0.22);
+  --aui-shadow-card: 0 0 0 1px #e1e1da, 0 1px 2px rgba(0, 0, 0, 0.05);
+  --aui-shadow-popover: 0 0 0 1px #e1e1da, 0 16px 40px -12px rgba(0, 0, 0, 0.22);
 
   /* RPM only */
-  --rpm-page: #f5f5f5;
+  --rpm-page: #f1f1ec;
+  --rpm-must: #b07a00;
 
   /* Type scale: phone sizes first, desktop sizes below */
   --rpm-text-display: 40px;
   --rpm-line-display: 44px;
-  --rpm-text-result: 30px;
-  --rpm-line-result: 36px;
-  --rpm-text-heading: 24px;
-  --rpm-line-heading: 30px;
-  --rpm-text-title: 18px;
-  --rpm-line-title: 26px;
+  --rpm-text-result: 28px;
+  --rpm-line-result: 33px;
+  --rpm-text-heading: 20px;
+  --rpm-line-heading: 27px;
+  --rpm-text-title: 17px;
+  --rpm-line-title: 24px;
   --rpm-text-body: 16px;
   --rpm-line-body: 24px;
   --rpm-text-label: 14px;
@@ -73,14 +63,14 @@
 
 @media (min-width: 640px) {
   :root {
-    --rpm-text-display: 56px;
-    --rpm-line-display: 60px;
-    --rpm-text-result: 40px;
-    --rpm-line-result: 44px;
-    --rpm-text-heading: 28px;
-    --rpm-line-heading: 34px;
-    --rpm-text-title: 20px;
-    --rpm-line-title: 28px;
+    --rpm-text-display: 48px;
+    --rpm-line-display: 52px;
+    --rpm-text-result: 34px;
+    --rpm-line-result: 40px;
+    --rpm-text-heading: 22px;
+    --rpm-line-heading: 30px;
+    --rpm-text-title: 18px;
+    --rpm-line-title: 26px;
     --rpm-text-body: 16px;
     --rpm-line-body: 24px;
     --rpm-text-label: 14px;
@@ -132,4 +122,65 @@
 
   /* RPM only */
   --rpm-page: #0f0f0f;
+}
+
+/*
+ * Life colors. Every part of life has one, and it follows that part through the whole app.
+ * shade to light: the steps of the light behind it. deep also fills buttons and always carries white text. soft: quiet tints.
+ */
+.life-dusk, :root {
+  --life-shade: #141722;
+  --life-deep: #3d4763;
+  --life-glow: #b38a8c;
+  --life-light: #f4d8b8;
+  --life-soft: #e9e9ea;
+}
+.life-coral {
+  --life-shade: #45160f;
+  --life-deep: #a33f28;
+  --life-glow: #e08a63;
+  --life-light: #f8dcc0;
+  --life-soft: #f5e7df;
+}
+.life-teal {
+  --life-shade: #0d2e2c;
+  --life-deep: #22685f;
+  --life-glow: #7db5a1;
+  --life-light: #e6ead2;
+  --life-soft: #e2ede7;
+}
+.life-rose {
+  --life-shade: #3c142a;
+  --life-deep: #9a3a61;
+  --life-glow: #dd8ea0;
+  --life-light: #f9dcd0;
+  --life-soft: #f5e4e8;
+}
+.life-gold {
+  --life-shade: #3a2609;
+  --life-deep: #85590f;
+  --life-glow: #d3a550;
+  --life-light: #f8ecc6;
+  --life-soft: #f4ecd8;
+}
+.life-blue {
+  --life-shade: #15213f;
+  --life-deep: #2c5596;
+  --life-glow: #8eacd2;
+  --life-light: #e9e3d6;
+  --life-soft: #e3e9f2;
+}
+.life-violet {
+  --life-shade: #231c42;
+  --life-deep: #5d4b9e;
+  --life-glow: #a99bd3;
+  --life-light: #efe0de;
+  --life-soft: #eae6f3;
+}
+.life-sky {
+  --life-shade: #0e2c3b;
+  --life-deep: #256683;
+  --life-glow: #7fb4c6;
+  --life-light: #ebecdc;
+  --life-soft: #e1ecf0;
 }

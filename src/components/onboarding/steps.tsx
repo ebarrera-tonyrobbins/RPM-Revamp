@@ -1,23 +1,24 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
-import { Star } from "@/components/rpm-block";
+import { Atmosphere } from "@/components/app/atmosphere";
+import { Star } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader } from "@/components/ui/card";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import {
   LIFE_AREAS,
+  newAction,
   NUDGES,
   SAMPLE_THOUGHTS,
   splitThoughts,
   suggestResult,
   type Action,
   type Block,
-  type Category,
   type Chunk,
+  type Focus,
 } from "@/lib/rpm";
 
 const OTHER = "Something else";
@@ -35,21 +36,24 @@ function Heading({ children, hint, id }: { children: ReactNode; hint?: ReactNode
 
 const Column = ({ children }: { children: ReactNode }) => <div className="mx-auto w-full max-w-xl">{children}</div>;
 
-export function Welcome({ onStart, onSkip, ref }: { onStart: () => void; onSkip: () => void; ref: Ref<HTMLElement> }) {
+export function Welcome({ onStart, onSkip, onCancel, ref }: { onStart: () => void; onSkip: () => void; onCancel: () => void; ref: Ref<HTMLElement> }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="life-dusk field flex min-h-dvh flex-col">
+      <Atmosphere up={0.25} />
       <header className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-        <span className="text-label font-semibold">Rapid Planning Method</span>
+        <Button variant="ghost" onClick={onCancel}>
+          Back to the app
+        </Button>
         <Button variant="ghost" onClick={onSkip}>
-          Look around first
+          Skip
         </Button>
       </header>
       <main ref={ref} className="flex flex-1 flex-col items-center justify-center px-4 pb-24 text-center sm:px-6">
         <h1 tabIndex={-1} className="text-display font-semibold tracking-tighter text-balance outline-none">
           What do you really want?
         </h1>
-        <p className="mt-4 mb-8 max-w-md text-body text-balance text-muted">
-          Bring everything on your mind. Leave with a plan for one thing that matters.
+        <p className="mt-4 mb-8 max-w-md text-title text-balance">
+          Not what you have to do. What you want your life to feel like, and why.
         </p>
         <Button size="lg" onClick={onStart}>
           Get started
@@ -124,7 +128,7 @@ function WhyQuestion({ title, placeholder, value, onChange }: { title: string; p
   );
 }
 
-export function WantStep({ category, onChange, onNext }: { category: Category; onChange: (category: Category) => void; onNext: () => void }) {
+export function WantStep({ category, onChange, onNext }: { category: Focus; onChange: (category: Focus) => void; onNext: () => void }) {
   const area = LIFE_AREAS.find((a) => a.name === category.name);
   return (
     <Column>
@@ -286,12 +290,12 @@ export function GroupStep({ chunks, onChange, onStart }: { chunks: Chunk[]; onCh
   );
 }
 
-export function ResultStep({ draft, onChange, onNext }: { draft: Block; onChange: (draft: Block) => void; onNext: () => void }) {
+export function ResultStep({ title, draft, onChange, onNext }: { title: string; draft: Block; onChange: (draft: Block) => void; onNext: () => void }) {
   const ready = draft.result.trim() && draft.purpose.trim();
   return (
     <Column>
       <p className="mb-4 text-label text-muted">
-        <span className="font-semibold text-ink">{draft.title}</span>: {draft.actions.map((action) => action.text).join(", ")}
+        <span className="font-semibold text-ink">{title}</span>: {draft.actions.map((action) => action.text).join(", ")}
       </p>
       <Heading id="result">What do you really want from this?</Heading>
       <TextArea
@@ -303,7 +307,7 @@ export function ResultStep({ draft, onChange, onNext }: { draft: Block; onChange
       />
       {!draft.result && (
         <div className="mt-3">
-          <Button size="sm" variant="secondary" onClick={() => onChange({ ...draft, result: suggestResult(draft.title) })}>
+          <Button size="sm" variant="secondary" onClick={() => onChange({ ...draft, result: suggestResult(title) })}>
             Suggest one for me
           </Button>
         </div>
@@ -328,12 +332,10 @@ export function ResultStep({ draft, onChange, onNext }: { draft: Block; onChange
 export function MustStep({
   draft,
   onChange,
-  makeAction,
   onNext,
 }: {
   draft: Block;
   onChange: (draft: Block) => void;
-  makeAction: (text: string) => Action;
   onNext: () => void;
 }) {
   const [text, setText] = useState("");
@@ -341,7 +343,7 @@ export function MustStep({
   const add = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    onChange({ ...draft, actions: [...draft.actions, makeAction(text.trim())] });
+    onChange({ ...draft, actions: [...draft.actions, newAction(text.trim())] });
     setText("");
   };
   const toggle = (id: string) =>
@@ -361,7 +363,7 @@ export function MustStep({
               aria-pressed={action.must}
               onClick={() => toggle(action.id)}
               className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-control border px-4 py-3 text-left text-body outline-offset-2 outline-ink transition-colors focus-visible:outline-2 ${
-                action.must ? "border-ink bg-subtle font-semibold" : "border-line bg-surface hover:border-line-strong"
+                action.must ? "border-life bg-life font-semibold text-white" : "border-line bg-surface hover:border-line-strong"
               }`}
             >
               <span className="min-w-0 flex-1 wrap-anywhere">{action.text}</span>
@@ -394,21 +396,5 @@ export function MustStep({
         </Button>
       </div>
     </Column>
-  );
-}
-
-export function WaitingGroup({ chunk, onStart }: { chunk: Chunk; onStart: () => void }) {
-  return (
-    <Card as="li">
-      <CardHeader
-        title={chunk.title}
-        description={chunk.items.map((item) => item.text).join(", ")}
-        action={
-          <Button size="sm" variant="secondary" onClick={onStart} aria-label={`Plan ${chunk.title}`}>
-            Plan this
-          </Button>
-        }
-      />
-    </Card>
   );
 }

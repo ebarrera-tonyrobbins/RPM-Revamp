@@ -71,8 +71,8 @@ The Next.js app lives at the **repo root**, next to the course and product docs.
 
 Already installed, all MIT:
 
-- Button, Card, Badge, Thinking Loader, Dialog, Dropdown Menu, Text Area, Text Field, Toggle Group
-- The affectUI theme file at `src/styles/affectui-theme.css` (set to grayscale)
+- Button, Card, Badge, Thinking Loader, Checkbox, Dialog, Dropdown Menu, Icon Button, Segmented Control, Text Area, Text Field, Toggle Group
+- The affectUI theme file at `src/styles/affectui-theme.css` (set to the RPM colors)
 
 When used, Thinking Loader reads the clock, so on Next.js 16 it sits inside a `Suspense` boundary. That is a Next.js requirement, not a change to the component.
 
@@ -156,5 +156,5 @@ If MCP is unavailable, point the assistant at https://www.affectui.com/llms.txt.
 ## Related pages in this folder
 
 - [rules.md](rules.md) — how to build with affectUI
-- [theming.md](theming.md) — grayscale theme tokens
+- [theming.md](theming.md) — theme tokens and life colors
 - [component-map.md](component-map.md) — draft map of RPM areas to components

@@ -1,16 +1,18 @@
 # Theming plan (tokens first)
 
-**Status: grayscale, chosen by Esteban on January 1, 2027, because the designs are mid-fidelity. Brand color comes later.**
+**Status: color is back, asked for by Esteban on January 1, 2027. It replaces the grayscale version from earlier that day. The exact colors and the look are a proposal until he approves them.**
 
-affectUI already themes every component through 36 CSS variables named `--aui-*`. The theme file is `src/styles/affectui-theme.css`. The RPM values below are set there.
+## The idea: light, paper, and a color for every part of life
 
-## Working in grayscale
+RPM runs on emotion and purpose, so the look does too.
 
-- **No color anywhere yet.** Size, weight, spacing and words carry the meaning.
-- **The Result leads through size.** It is the largest text in a block.
-- **Musts use a filled star and heavier text.** Status messages use words, because their grays look alike.
-- **Categories are told apart by name,** not by color.
-- **Dark values are ready but off.** Every screen is light for now.
+- **Every part of life has its own color.** It follows that part everywhere: its category, Results, Block Time, projects and wins. Color always means something, so nothing is colored for decoration. Names still sit beside colors, so nobody has to tell colors apart.
+- **The light opens as you get closer.** Behind every Result there is soft light in its color (`src/components/app/atmosphere.tsx`). The more actions are settled, the more light there is.
+- **The why is always in view.** Result and Purpose sit together in the light, before the actions.
+- **Actions are paper.** Plans sit on off-white tickets joined by a narrow bridge. When you get a Result, its stub tears off and is kept in the Journal.
+- **Type stays quiet.** One family, small sizes, close spacing. Space and light carry the feeling.
+
+Two references from Esteban set the tone: blurred photographic light with paper tickets, and a dark app with clouds made of dots.
 
 ## How theming works
 
@@ -47,62 +49,36 @@ RPM token names below are working labels to match in Figma later. The code uses 
 | `--aui-radius-sm` | Chips, tags, keys, menu rows | `--rpm-radius-sm` | `8px` |
 | `--aui-radius-lg` | Cards, panels, menus, dialogs | `--rpm-radius-lg` | `20px` |
 
-### Color — text, surfaces, borders, actions
+### Life colors
 
-| affectUI token | Used for | RPM brand token | Light | Dark |
-|---|---|---|---|---|
-| `--aui-ink` | Text, labels, titles | `--rpm-ink` | `#171717` | `#F2F2F2` |
-| `--aui-muted` | Hints, icons, second lines | `--rpm-muted` | `#5E5E5E` | `#A8A8A8` |
-| `--aui-placeholder` | Placeholders, faintest text | `--rpm-placeholder` | `#666666` | `#959595` |
-| `--aui-surface` | Fields and cards | `--rpm-surface` | `#FFFFFF` | `#1B1B1B` |
-| `--aui-subtle` | Gray layers, hover washes, chips | `--rpm-subtle` | `#EEEEEE` | `#282828` |
-| `--aui-overlay` | Menus, popovers, dialogs | `--rpm-overlay` | `#FFFFFF` | `#222222` |
-| `--aui-border` | Hairline edges at rest | `--rpm-border` | `#E2E2E2` | `#343434` |
-| `--aui-border-strong` | Hover, focus, unchecked boxes | `--rpm-border-strong` | `#878787` | `#7A7A7A` |
-| `--aui-primary` | Primary buttons, checked controls | `--rpm-primary` | `#171717` | `#F2F2F2` |
-| `--aui-on-primary` | Text and icons on primary | `--rpm-on-primary` | `#FFFFFF` | `#121212` |
-| `--aui-focus` | Keyboard focus ring (keep 3:1 contrast) | `--rpm-focus` | `#171717` | `#F2F2F2` |
+Put the class on any element, and everything inside takes that color. `deep` fills buttons and carries white text. `shade`, `deep`, `glow` and `light` are the steps of the light. `soft` is for quiet tints. First-time users get the color matching the part of life they pick. Later categories get the color used least so far.
 
-### Color — status
+| Class | Starts out as | shade | deep | glow | light | soft |
+|---|---|---|---|---|---|---|
+| `life-dusk` | No category, and the whole-life pages | `#141722` | `#3d4763` | `#b38a8c` | `#f4d8b8` | `#e9e9ea` |
+| `life-coral` | Family | `#45160f` | `#a33f28` | `#e08a63` | `#f8dcc0` | `#f5e7df` |
+| `life-teal` | Health | `#0d2e2c` | `#22685f` | `#7db5a1` | `#e6ead2` | `#e2ede7` |
+| `life-rose` | Relationship, emotions | `#3c142a` | `#9a3a61` | `#dd8ea0` | `#f9dcd0` | `#f5e4e8` |
+| `life-gold` | Friends, finances | `#3a2609` | `#85590f` | `#d3a550` | `#f8ecc6` | `#f4ecd8` |
+| `life-blue` | Career | `#15213f` | `#2c5596` | `#8eacd2` | `#e9e3d6` | `#e3e9f2` |
+| `life-violet` | Learning, spirituality | `#231c42` | `#5d4b9e` | `#a99bd3` | `#efe0de` | `#eae6f3` |
+| `life-sky` | Business | `#0e2c3b` | `#256683` | `#7fb4c6` | `#ebecdc` | `#e1ecf0` |
 
-| affectUI token | Used for | RPM brand token | Light | Dark |
-|---|---|---|---|---|
-| `--aui-danger` | Errors, destructive actions | `--rpm-danger` | `#404040` | `#CFCFCF` |
-| `--aui-danger-soft` | Error badge backgrounds | `--rpm-danger-soft` | `#EBEBEB` | `#2C2C2C` |
-| `--aui-warning` | Needs attention | `--rpm-warning` | `#404040` | `#CFCFCF` |
-| `--aui-warning-soft` | Warning badge backgrounds | `--rpm-warning-soft` | `#EBEBEB` | `#2C2C2C` |
-| `--aui-success` | Done, connected | `--rpm-success` | `#404040` | `#CFCFCF` |
-| `--aui-success-soft` | Success badge backgrounds | `--rpm-success-soft` | `#EBEBEB` | `#2C2C2C` |
-| `--aui-info` | Running, informational | `--rpm-info` | `#404040` | `#CFCFCF` |
-| `--aui-info-soft` | Info badge backgrounds | `--rpm-info-soft` | `#EBEBEB` | `#2C2C2C` |
+### Paper and text
 
-### Color — palette (including category colors)
+| Token | Used for | Value |
+|---|---|---|
+| `--rpm-page` | Background behind everything | `#f1f1ec` |
+| `--aui-surface` | Paper: tickets, cards, fields | `#fcfcfa` |
+| `--aui-subtle` | Hover, quiet fills | `#ecece6` |
+| `--aui-border` | Hairlines | `#e1e1da` |
+| `--aui-border-strong` | Stronger edges | `#868680` |
+| `--aui-ink` | Text | `#181816` |
+| `--aui-muted` | Second lines | `#5c5c58` |
+| `--aui-placeholder` | Placeholders | `#686864` |
+| `--rpm-must` | The star on a must | `#b07a00` |
 
-| affectUI token | Used for | RPM brand token | Light | Dark |
-|---|---|---|---|---|
-| `--aui-blue` | Info, running, chart links | `--rpm-blue` | `#6E6E6E` | `#9A9A9A` |
-| `--aui-green` | Success, done | `--rpm-green` | `#6E6E6E` | `#9A9A9A` |
-| `--aui-amber` | Waiting, queued | `--rpm-amber` | `#6E6E6E` | `#9A9A9A` |
-| `--aui-orange` | Warning, needs you | `--rpm-orange` | `#6E6E6E` | `#9A9A9A` |
-| `--aui-red` | Danger, failed | `--rpm-red` | `#6E6E6E` | `#9A9A9A` |
-| `--aui-pink` | Category color | `--rpm-pink` | `#6E6E6E` | `#9A9A9A` |
-| `--aui-purple` | Category color | `--rpm-purple` | `#6E6E6E` | `#9A9A9A` |
-| `--aui-teal` | Category color | `--rpm-teal` | `#6E6E6E` | `#9A9A9A` |
-| `--aui-cyan` | Category color | `--rpm-cyan` | `#6E6E6E` | `#9A9A9A` |
-
-### Depth and motion
-
-| affectUI token | Used for | RPM brand token | Light | Dark |
-|---|---|---|---|---|
-| `--aui-shadow-card` | Cards and fields | `--rpm-shadow-card` | `0 0 0 1px #E2E2E2, 0 1px 2px rgba(0, 0, 0, 0.05)` | `0 0 0 1px #343434, 0 1px 2px rgba(0, 0, 0, 0.4)` |
-| `--aui-shadow-popover` | Menus, popovers, dialogs | `--rpm-shadow-popover` | `0 0 0 1px #E2E2E2, 0 16px 40px -12px rgba(0, 0, 0, 0.22)` | `0 0 0 1px #343434, 0 16px 40px -12px rgba(0, 0, 0, 0.6)` |
-| `--aui-ease` | Enter, glide, morph easing | `--rpm-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` (affectUI default) | same as light |
-
-### RPM additions
-
-| RPM token | Used for | Light | Dark |
-|---|---|---|---|
-| `--rpm-page` | Background behind cards | `#F5F5F5` | `#0F0F0F` |
+Status colors and shadows are in the theme file. The `.dark` values are still gray and nothing turns them on.
 
 ### Type scale
 
@@ -110,10 +86,10 @@ One family, Geist, which the app already loads. It is free to use.
 
 | RPM token | Used for | Desktop size / line | Phone size / line | Weight |
 |---|---|---|---|---|
-| `--rpm-text-display` (`text-display`) | Welcome and celebration | 56 / 60 | 40 / 44 | 600 |
-| `--rpm-text-result` (`text-result`) | The Result in focus | 40 / 44 | 30 / 36 | 600 |
-| `--rpm-text-heading` (`text-heading`) | Page headings, Results in a list | 28 / 34 | 24 / 30 | 600 |
-| `--rpm-text-title` (`text-title`) | Card and section titles | 20 / 28 | 18 / 26 | 600 |
+| `--rpm-text-display` (`text-display`) | Welcome and celebration | 48 / 52 | 40 / 44 | 600 |
+| `--rpm-text-result` (`text-result`) | The Result in focus | 34 / 40 | 28 / 33 | 600 |
+| `--rpm-text-heading` (`text-heading`) | Page headings, Results in a list | 22 / 30 | 20 / 27 | 600 |
+| `--rpm-text-title` (`text-title`) | Card and section titles | 18 / 26 | 17 / 24 | 600 |
 | `--rpm-text-body` (`text-body`) | Reading text, Purpose, text fields | 16 / 24 | 16 / 24 | 400 |
 | `--rpm-text-label` (`text-label`) | Buttons, actions, navigation | 14 / 20 | 14 / 20 | 500 |
 | `--rpm-text-caption` (`text-caption`) | Times and short hints | 12 / 16 | 12 / 16 | 500 |
@@ -138,20 +114,13 @@ Steps of 4, using Tailwind's built-in spacing. No tokens to set up.
 
 ## Contrast
 
-Calculated with the WCAG contrast formula for both light and dark:
-
-- Text reaches at least 4.5:1 on the page, card, subtle and overlay backgrounds.
-- Strong borders and the focus ring reach at least 3:1 on the page and on cards.
+- White text on every `deep` color, and every `deep` color on its `soft` tint, reaches at least 4.5:1.
+- The light never falls behind white text. It was measured on the real screens at desktop and phone sizes: the lowest was 5.2:1.
 
 `--aui-border` is a decorative hairline and is not held to a contrast target.
 
-## When color comes back
-
-The installed Button draws its main style with fixed near-black values and ignores `--aui-primary`. That suits grayscale. affectUI's Clean style (`button-clean`, MIT) does follow the token, but its buttons are smaller: 24 to 32px high, against 32 to 48px. Choose between them when a brand color is added.
-
 ## Checklist
 
-- [x] Grayscale chosen for mid-fidelity
-- [x] Values set in `src/styles/affectui-theme.css`
-- [ ] Brand colors chosen for light and dark
-- [ ] Button style that follows `--aui-primary` confirmed
+- [x] Life colors, paper and light set up
+- [ ] Look approved by Esteban
+- [ ] Dark values for the life colors, if the app gets a dark mode

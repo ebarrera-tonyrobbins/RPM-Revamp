@@ -1,31 +1,83 @@
 /* The shape of RPM data, sample content, and a simple stand-in for AI grouping. No backend yet. */
 
-export type Category = { name: string; want: string; why: string };
-export type Action = { id: string; text: string; must: boolean };
+/** The course's end-of-day marks. An action can also simply still be open. */
+export type Status = "open" | "done" | "progress" | "leveraged" | "notNeeded" | "carried";
+export type Action = { id: string; text: string; must: boolean; minutes: number; status: Status; who: string };
+/** The part of life picked during onboarding */
+export type Focus = { name: string; want: string; why: string };
 /** Captured thoughts that belong together. It becomes a block once it has a Result and a Purpose. */
 export type Chunk = { id: string; title: string; items: Action[] };
+/** One RPM block: a Result, its Purpose and a Massive Action Plan */
 export type Block = {
   id: string;
-  title: string;
+  categoryId: string;
+  projectId: string | null;
   result: string;
   purpose: string;
+  role: string;
   actions: Action[];
-  blockTime: string | null;
+  achieved: boolean;
 };
+export const LIFE_COLORS = ["coral", "teal", "rose", "gold", "blue", "violet", "sky"] as const;
+export type LifeColor = (typeof LIFE_COLORS)[number];
+/** A permanent part of life. 1-year and 90-day outcomes belong here. */
+export type Category = {
+  id: string;
+  name: string;
+  area: "Personal" | "Professional";
+  color: LifeColor;
+  vision: string;
+  purpose: string;
+  roles: string;
+  oneYear: string;
+  ninetyDays: string;
+};
+export type Project = { id: string; categoryId: string; result: string; purpose: string; due: string };
+/** Time on the calendar. Block Time belongs to a Result. An appointment has a title instead. */
+export type Slot = { id: string; blockId: string | null; title: string; day: string; start: number; length: number };
+/** A captured thought. It waits for the week, or for one day. */
+export type Thought = { id: string; text: string; day: string | null };
+export type Win = { id: string; day: string; kind: "win" | "moment"; text: string; categoryId?: string };
 
-export type LifeArea = { name: string; ask: string; ideas: string[] };
+export const newId = () => Math.random().toString(36).slice(2, 10);
+export const newAction = (text: string, extra: Partial<Action> = {}): Action => ({
+  id: newId(),
+  text,
+  must: false,
+  minutes: 15,
+  status: "open",
+  who: "",
+  ...extra,
+});
+export const newBlock = (extra: Partial<Block> = {}): Block => ({
+  id: newId(),
+  categoryId: "",
+  projectId: null,
+  result: "",
+  purpose: "",
+  role: "",
+  actions: [],
+  achieved: false,
+  ...extra,
+});
+
+/** Finished, handed off, moved on, or no longer needed: nothing left to do here */
+export const settled = (action: Action) => action.status !== "open" && action.status !== "progress";
+export const minutesOf = (actions: Action[]) => actions.reduce((sum, action) => sum + action.minutes, 0);
+
+export type LifeArea = { name: string; color: LifeColor; ask: string; ideas: string[] };
 
 export const LIFE_AREAS: LifeArea[] = [
-  { name: "Family", ask: "for your family", ideas: ["More laughing, less rushing", "To be a parent they talk to"] },
-  { name: "Health", ask: "for your health", ideas: ["Energy that lasts all day", "To feel strong again"] },
-  { name: "Relationship", ask: "for your relationship", ideas: ["To feel like a team", "More time that's just ours"] },
-  { name: "Friends", ask: "with your friends", ideas: ["To show up for the people I love", "To laugh more often"] },
-  { name: "Career", ask: "for your career", ideas: ["Work I'm proud of", "To be known for what I do best"] },
-  { name: "Business", ask: "for your business", ideas: ["Customers who rave about us", "A team that runs without me"] },
-  { name: "Finances", ask: "for your finances", ideas: ["To stop worrying about money", "Freedom to choose my work"] },
-  { name: "Emotions", ask: "for your emotional life", ideas: ["To feel calm more often", "More joy on ordinary days"] },
-  { name: "Learning", ask: "to learn", ideas: ["To be curious again", "To master one thing"] },
-  { name: "Spirituality", ask: "for your spiritual life", ideas: ["To feel connected every day", "To live with more gratitude"] },
+  { name: "Family", color: "coral", ask: "for your family", ideas: ["More laughing, less rushing", "To be a parent they talk to"] },
+  { name: "Health", color: "teal", ask: "for your health", ideas: ["Energy that lasts all day", "To feel strong again"] },
+  { name: "Relationship", color: "rose", ask: "for your relationship", ideas: ["To feel like a team", "More time that's just ours"] },
+  { name: "Friends", color: "gold", ask: "with your friends", ideas: ["To show up for the people I love", "To laugh more often"] },
+  { name: "Career", color: "blue", ask: "for your career", ideas: ["Work I'm proud of", "To be known for what I do best"] },
+  { name: "Business", color: "sky", ask: "for your business", ideas: ["Customers who rave about us", "A team that runs without me"] },
+  { name: "Finances", color: "gold", ask: "for your finances", ideas: ["To stop worrying about money", "Freedom to choose my work"] },
+  { name: "Emotions", color: "rose", ask: "for your emotional life", ideas: ["To feel calm more often", "More joy on ordinary days"] },
+  { name: "Learning", color: "violet", ask: "to learn", ideas: ["To be curious again", "To master one thing"] },
+  { name: "Spirituality", color: "violet", ask: "for your spiritual life", ideas: ["To feel connected every day", "To live with more gratitude"] },
 ];
 
 export const NUDGES = [
@@ -112,17 +164,3 @@ export function groupThoughts(items: Action[]): Chunk[] {
 export function suggestResult(title: string): string {
   return GROUPS.find((group) => group.title === title)?.result ?? "Handle the loose ends so my mind is clear";
 }
-
-export const EXAMPLE_BLOCK: Block = {
-  id: "example",
-  title: "My kids",
-  result: "Connect with my kids and have fun with them",
-  purpose: "This is what I'm made for",
-  blockTime: null,
-  actions: [
-    { id: "e1", text: "Tell stories on the drive", must: true },
-    { id: "e2", text: "Soccer practice", must: true },
-    { id: "e3", text: "Get the kids dressed", must: false },
-    { id: "e4", text: "Drop the kids off at school", must: false },
-  ],
-};
