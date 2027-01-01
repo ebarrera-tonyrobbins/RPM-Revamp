@@ -1,118 +1,186 @@
 /*
- * affectUI theme – your brand on every affectUI component.
- *
- * Every token is commented out: an unset token keeps each component's own default, so nothing changes until you
- * uncomment a line and give it your value. The values shown are the clean style's defaults; where the classic style
- * differs, its value follows "classic:".
- *
- * Colors and shadows set on :root apply in dark mode too and replace the built-in dark colors – give each one a value
- * under your dark selector as well (below), or point it at a variable that switches on its own, like shadcn/ui's:
- *   --aui-primary: var(--primary);
- *
- * Import this file once, after your own global styles. Docs: https://www.affectui.com/docs/theming
+ * RPM theme: the one place brand tokens live. Color means a part of life: see "Life colors" below.
+ * Explained in docs/design-system/theming.md. affectUI token reference: https://www.affectui.com/docs/theming
  */
 
 :root {
   /* Type */
-  /* --aui-font:           "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; */  /* Font family of every component */
-  /* --aui-font-mono:      ui-monospace, "SF Mono", Menlo, Consolas, monospace; */  /* Code, keys, IDs and numbers set in mono */
+  --aui-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --aui-font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* Shape */
-  /* --aui-radius:         7px; */  /* Controls: fields, buttons, selects – small and large sizes follow it · classic: 10px */
-  /* --aui-radius-sm:      5px; */  /* Small parts: chips, tags, keys, menu rows · classic: 7px */
-  /* --aui-radius-lg:      10px; */  /* Cards, panels, menus and dialogs · classic: 16px */
+  /* Corners */
+  --aui-radius: 12px;
+  --aui-radius-sm: 8px;
+  --aui-radius-lg: 20px;
 
-  /* Text */
-  /* --aui-ink:            rgba(0, 0, 0, 0.88); */  /* Text, labels and titles · classic: #171717 */
-  /* --aui-muted:          rgba(0, 0, 0, 0.45); */  /* Hints, icons and second lines · classic: #8f8f8f */
-  /* --aui-placeholder:    rgba(0, 0, 0, 0.3); */  /* Placeholders and the faintest text · classic: #b5b5b5 */
-
-  /* Surfaces */
-  /* --aui-surface:        #ffffff; */  /* Fields and cards */
-  /* --aui-subtle:         rgba(0, 0, 0, 0.03); */  /* Gray layers behind cards, hover washes, chip fills · classic: #f0f0f0 */
-  /* --aui-overlay:        #ffffff; */  /* Menus, popovers and dialogs */
-
-  /* Borders */
-  /* --aui-border:         rgba(0, 0, 0, 0.08); */  /* Hairline edges at rest · classic: #e6e6e8 */
-  /* --aui-border-strong:  rgba(0, 0, 0, 0.13); */  /* Edges on hover and focus, unchecked boxes · classic: #d4d4d8 */
-
-  /* Actions */
-  /* --aui-primary:        rgba(0, 0, 0, 0.88); */  /* Primary buttons, checked boxes and switches, the send button · classic: #171717 */
-  /* --aui-on-primary:     #ffffff; */  /* Text and icons on the primary fill */
-  /* --aui-focus:          rgba(0, 96, 226, 0.7); */  /* Keyboard focus ring – keep it at 3:1 contrast or more */
+  /* Text, surfaces, borders, actions */
+  --aui-ink: #181816;
+  --aui-muted: #5c5c58;
+  --aui-placeholder: #686864;
+  --aui-surface: #fcfcfa;
+  --aui-subtle: #ecece6;
+  --aui-overlay: #fcfcfa;
+  --aui-border: #e1e1da;
+  --aui-border-strong: #868680;
+  --aui-primary: #171717;
+  --aui-on-primary: #ffffff;
+  --aui-focus: #171717;
 
   /* Status */
-  /* --aui-danger:         #c4320a; */  /* Errors, failed runs, destructive actions */
-  /* --aui-danger-soft:    rgba(240, 68, 56, 0.1); */  /* Background of error badges and notices */
-  /* --aui-warning:        #b25e00; */  /* Needs attention, waiting for you, limits close */
-  /* --aui-warning-soft:   rgba(242, 138, 46, 0.12); */  /* Background of warning badges and notices */
-  /* --aui-success:        #1e8a4f; */  /* Done, connected, copied */
-  /* --aui-success-soft:   rgba(95, 200, 138, 0.14); */  /* Background of success badges and notices */
-  /* --aui-info:           #0070d6; */  /* Running, live, informational */
-  /* --aui-info-soft:      rgba(1, 144, 254, 0.1); */  /* Background of info badges and notices */
-
-  /* Palette */
-  /* --aui-blue:           #0190fe; */  /* Info, running, links in charts */
-  /* --aui-green:          #5fc88a; */  /* Success, done */
-  /* --aui-amber:          #e8b000; */  /* Waiting, queued */
-  /* --aui-orange:         #f28a2e; */  /* Warning, needs you */
-  /* --aui-red:            #f04438; */  /* Danger, failed */
-  /* --aui-pink:           #ee3e9e; */  /* Category color */
-  /* --aui-purple:         #a651f0; */  /* Category color */
-  /* --aui-teal:           #13b3a0; */  /* Category color */
-  /* --aui-cyan:           #14b3f0; */  /* Category color */
+  --aui-danger: #b42318;
+  --aui-danger-soft: #fdeae8;
+  --aui-warning: #8a5600;
+  --aui-warning-soft: #fbf0d2;
+  --aui-success: #0b6b60;
+  --aui-success-soft: #dcf3ec;
+  --aui-info: #1e4ecb;
+  --aui-info-soft: #e4ecfe;
 
   /* Depth */
-  /* --aui-shadow-card:    0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05); */  /* Edge and lift of cards and fields · classic: 0 0 0 1px #ececec, 0 1px 2px rgba(0, 0, 0, 0.04) */
-  /* --aui-shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06); */  /* Menus, popovers and dialogs above the page · classic: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 18px 40px -12px rgba(0, 0, 0, 0.18), 0 4px 12px -4px rgba(0, 0, 0, 0.06) */
+  --aui-shadow-card: 0 0 0 1px #e1e1da, 0 1px 2px rgba(0, 0, 0, 0.05);
+  --aui-shadow-popover: 0 0 0 1px #e1e1da, 0 16px 40px -12px rgba(0, 0, 0, 0.22);
 
-  /* Motion */
-  /* --aui-ease:           cubic-bezier(0.22, 1, 0.36, 1); */  /* Easing of enter, glide and morph animations */
+  /* RPM only */
+  --rpm-page: #f1f1ec;
+  --rpm-must: #b07a00;
+
+  /* Type scale: phone sizes first, desktop sizes below */
+  --rpm-text-display: 40px;
+  --rpm-line-display: 44px;
+  --rpm-text-result: 28px;
+  --rpm-line-result: 33px;
+  --rpm-text-heading: 20px;
+  --rpm-line-heading: 27px;
+  --rpm-text-title: 17px;
+  --rpm-line-title: 24px;
+  --rpm-text-body: 16px;
+  --rpm-line-body: 24px;
+  --rpm-text-label: 14px;
+  --rpm-line-label: 20px;
+  --rpm-text-caption: 12px;
+  --rpm-line-caption: 16px;
 }
 
-/* Dark mode – use the selector your app switches with (.dark, [data-theme="dark"] …) */
+@media (min-width: 640px) {
+  :root {
+    --rpm-text-display: 48px;
+    --rpm-line-display: 52px;
+    --rpm-text-result: 34px;
+    --rpm-line-result: 40px;
+    --rpm-text-heading: 22px;
+    --rpm-line-heading: 30px;
+    --rpm-text-title: 18px;
+    --rpm-line-title: 26px;
+    --rpm-text-body: 16px;
+    --rpm-line-body: 24px;
+    --rpm-text-label: 14px;
+    --rpm-line-label: 20px;
+    --rpm-text-caption: 12px;
+    --rpm-line-caption: 16px;
+  }
+}
+
+/* Ready for dark mode. Nothing switches it on yet. */
 .dark {
-  /* Text */
-  /* --aui-ink:            rgba(255, 255, 255, 0.9); */  /* Text, labels and titles · classic: #ededed */
-  /* --aui-muted:          rgba(255, 255, 255, 0.46); */  /* Hints, icons and second lines · classic: #8b8b92 */
-  /* --aui-placeholder:    rgba(255, 255, 255, 0.3); */  /* Placeholders and the faintest text · classic: #5c5c63 */
+  /* Text, surfaces, borders, actions */
+  --aui-ink: #f2f2f2;
+  --aui-muted: #a8a8a8;
+  --aui-placeholder: #959595;
+  --aui-surface: #1b1b1b;
+  --aui-subtle: #282828;
+  --aui-overlay: #222222;
+  --aui-border: #343434;
+  --aui-border-strong: #7a7a7a;
+  --aui-primary: #f2f2f2;
+  --aui-on-primary: #121212;
+  --aui-focus: #f2f2f2;
 
-  /* Surfaces */
-  /* --aui-surface:        #1c1c1e; */  /* Fields and cards · classic: #19191b */
-  /* --aui-subtle:         rgba(255, 255, 255, 0.04); */  /* Gray layers behind cards, hover washes, chip fills · classic: #111113 */
-  /* --aui-overlay:        #1f1f22; */  /* Menus, popovers and dialogs · classic: #19191b */
+  /* Status: gray for now, so words and icons must carry the meaning */
+  --aui-danger: #cfcfcf;
+  --aui-danger-soft: #2c2c2c;
+  --aui-warning: #cfcfcf;
+  --aui-warning-soft: #2c2c2c;
+  --aui-success: #cfcfcf;
+  --aui-success-soft: #2c2c2c;
+  --aui-info: #cfcfcf;
+  --aui-info-soft: #2c2c2c;
 
-  /* Borders */
-  /* --aui-border:         rgba(255, 255, 255, 0.14); */  /* Hairline edges at rest · classic: #2a2a2e */
-  /* --aui-border-strong:  rgba(255, 255, 255, 0.2); */  /* Edges on hover and focus, unchecked boxes · classic: #3a3a40 */
-
-  /* Actions */
-  /* --aui-primary:        rgba(255, 255, 255, 0.9); */  /* Primary buttons, checked boxes and switches, the send button · classic: #ededed */
-  /* --aui-on-primary:     #161618; */  /* Text and icons on the primary fill */
-  /* --aui-focus:          rgba(77, 141, 255, 0.8); */  /* Keyboard focus ring – keep it at 3:1 contrast or more */
-
-  /* Status */
-  /* --aui-danger:         #ff8a7a; */  /* Errors, failed runs, destructive actions */
-  /* --aui-danger-soft:    rgba(255, 107, 95, 0.14); */  /* Background of error badges and notices */
-  /* --aui-warning:        #ffb35c; */  /* Needs attention, waiting for you, limits close */
-  /* --aui-warning-soft:   rgba(242, 161, 92, 0.14); */  /* Background of warning badges and notices */
-  /* --aui-success:        #7dcf9f; */  /* Done, connected, copied */
-  /* --aui-success-soft:   rgba(125, 207, 159, 0.14); */  /* Background of success badges and notices */
-  /* --aui-info:           #4fb0fe; */  /* Running, live, informational */
-  /* --aui-info-soft:      rgba(79, 176, 254, 0.14); */  /* Background of info badges and notices */
-
-  /* Palette */
-  /* --aui-blue:           #4fb0fe; */  /* Info, running, links in charts */
-  /* --aui-green:          #7dcf9f; */  /* Success, done */
-  /* --aui-amber:          #e6c24d; */  /* Waiting, queued */
-  /* --aui-orange:         #f2a15c; */  /* Warning, needs you */
-  /* --aui-red:            #ff6b5f; */  /* Danger, failed */
-  /* --aui-pink:           #f06db5; */  /* Category color */
-  /* --aui-purple:         #b98af0; */  /* Category color */
-  /* --aui-teal:           #4fc3b4; */  /* Category color */
-  /* --aui-cyan:           #5cc6ee; */  /* Category color */
+  /* Palette: one gray for now */
+  --aui-blue: #9a9a9a;
+  --aui-green: #9a9a9a;
+  --aui-amber: #9a9a9a;
+  --aui-orange: #9a9a9a;
+  --aui-red: #9a9a9a;
+  --aui-pink: #9a9a9a;
+  --aui-purple: #9a9a9a;
+  --aui-teal: #9a9a9a;
+  --aui-cyan: #9a9a9a;
 
   /* Depth */
-  /* --aui-shadow-card:    0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4); */  /* Edge and lift of cards and fields · classic: 0 0 0 1px #2a2a2e, 0 1px 2px rgba(0, 0, 0, 0.2) */
-  /* --aui-shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 32px -8px rgba(0, 0, 0, 0.6); */  /* Menus, popovers and dialogs above the page · classic: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 40px -12px rgba(0, 0, 0, 0.6) */
+  --aui-shadow-card: 0 0 0 1px #343434, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --aui-shadow-popover: 0 0 0 1px #343434, 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+
+  /* RPM only */
+  --rpm-page: #0f0f0f;
+}
+
+/*
+ * Life colors. Every part of life has one, and it follows that part through the whole app.
+ * shade to light: the steps of the light behind it. deep also fills buttons and always carries white text. soft: quiet tints.
+ */
+.life-dusk, :root {
+  --life-shade: #141722;
+  --life-deep: #3d4763;
+  --life-glow: #b38a8c;
+  --life-light: #f4d8b8;
+  --life-soft: #e9e9ea;
+}
+.life-coral {
+  --life-shade: #45160f;
+  --life-deep: #a33f28;
+  --life-glow: #e08a63;
+  --life-light: #f8dcc0;
+  --life-soft: #f5e7df;
+}
+.life-teal {
+  --life-shade: #0d2e2c;
+  --life-deep: #22685f;
+  --life-glow: #7db5a1;
+  --life-light: #e6ead2;
+  --life-soft: #e2ede7;
+}
+.life-rose {
+  --life-shade: #3c142a;
+  --life-deep: #9a3a61;
+  --life-glow: #dd8ea0;
+  --life-light: #f9dcd0;
+  --life-soft: #f5e4e8;
+}
+.life-gold {
+  --life-shade: #3a2609;
+  --life-deep: #85590f;
+  --life-glow: #d3a550;
+  --life-light: #f8ecc6;
+  --life-soft: #f4ecd8;
+}
+.life-blue {
+  --life-shade: #15213f;
+  --life-deep: #2c5596;
+  --life-glow: #8eacd2;
+  --life-light: #e9e3d6;
+  --life-soft: #e3e9f2;
+}
+.life-violet {
+  --life-shade: #231c42;
+  --life-deep: #5d4b9e;
+  --life-glow: #a99bd3;
+  --life-light: #efe0de;
+  --life-soft: #eae6f3;
+}
+.life-sky {
+  --life-shade: #0e2c3b;
+  --life-deep: #256683;
+  --life-glow: #7fb4c6;
+  --life-light: #ebecdc;
+  --life-soft: #e1ecf0;
 }
