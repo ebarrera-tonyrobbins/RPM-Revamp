@@ -149,8 +149,12 @@ Labels: **verbatim course** · **distilled notes** · **product draft** · **qui
 |---|---|---|
 | [LIBRARY.md](LIBRARY.md) | repo guide | This lookup procedure, topic index, and file catalog. Start here for any RPM question. |
 | [README.md](README.md) | repo guide | Repository overview, reading order, known gaps. |
-| [CLAUDE.md](CLAUDE.md) | repo guide | Working rules for the RPM-Revamp rebuild (stack, Figma, method-first rules). |
+| [CLAUDE.md](CLAUDE.md) | repo guide | Working rules for the RPM-Revamp rebuild (stack, Figma, method-first rules, design system). |
 | [MANIFEST.md](MANIFEST.md) | repo guide | Maps original source filenames to paths in this repository. |
+| [docs/design-system/affectui.md](docs/design-system/affectui.md) | repo guide | affectUI setup, MIT vs Pro license split, MCP, and local verify steps. |
+| [docs/design-system/rules.md](docs/design-system/rules.md) | repo guide | How to build screens from affectUI. MIT only in git. |
+| [docs/design-system/theming.md](docs/design-system/theming.md) | repo guide | Tokens-first theme plan. Brand values are placeholders pending approval. |
+| [docs/design-system/component-map.md](docs/design-system/component-map.md) | product draft | Draft map of RPM areas to affectUI components. Picks left for Esteban. |
 | [rpm-master-context.md](rpm-master-context.md) | distilled notes | Cited summary of all three courses. First stop for method questions; confirm in course files. |
 
 ### `course/` — verbatim course
