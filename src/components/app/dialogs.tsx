@@ -8,52 +8,13 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextArea } from "@/components/ui/text-area";
 import { TextField } from "@/components/ui/text-field";
 import { addDays, clock, duration, nameOf, today } from "@/lib/dates";
-import { newId, settled, splitThoughts, type Slot } from "@/lib/rpm";
+import { newId, settled, type Slot } from "@/lib/rpm";
 import { blocksOn, colorOf, freeTime, update, useData } from "@/lib/store";
 import { Atmosphere } from "./atmosphere";
 import { Choice } from "./bits";
 
 type Props = { onClose: () => void };
 const shut = (onClose: () => void) => (open: boolean) => void (open || onClose());
-
-export function CaptureDialog({ onClose }: Props) {
-  const [text, setText] = useState("");
-  const [when, setWhen] = useState<"week" | "today" | "tomorrow">("week");
-  const found = splitThoughts(text);
-  const save = () => {
-    if (!found.length) return;
-    const day = when === "week" ? null : when === "today" ? today() : addDays(today(), 1);
-    update((draft) => void draft.thoughts.unshift(...found.map((item) => ({ id: newId(), text: item, day }))), `${found.length} ${found.length === 1 ? "thing" : "things"} out of your head`);
-    onClose();
-  };
-  return (
-    <Dialog
-      open
-      onOpenChange={shut(onClose)}
-      title="What's on your mind?"
-      footer={
-        <Button disabled={!found.length} onClick={save}>
-          {found.length > 1 ? `Capture ${found.length} things` : "Capture"}
-        </Button>
-      }
-    >
-      <TextArea aria-label="What's on your mind?" minRows={5} placeholder={"Call Mom\nFinish the report"} hint="One per line. No need to sort it now." value={text} onChange={(e) => setText(e.target.value)} onSubmitShortcut={save} />
-      <div className="mt-4">
-        <SegmentedControl
-          fullWidth
-          aria-label="When"
-          value={when}
-          onChange={setWhen}
-          options={[
-            { value: "week", label: "This week" },
-            { value: "today", label: "Today" },
-            { value: "tomorrow", label: "Tomorrow" },
-          ]}
-        />
-      </div>
-    </Dialog>
-  );
-}
 
 const STARTS = Array.from({ length: 64 }, (_, i) => 360 + i * 15);
 
