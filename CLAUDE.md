@@ -1,5 +1,7 @@
 # RPM-Revamp: rebuilding the RPM software
 
+**For any RPM question, start with [LIBRARY.md](LIBRARY.md).** Look up the answer in this library; do not guess.
+
 ## What this project is
 **RPM-Revamp is a from-scratch rebuild of the RPM software**, Tony Robbins' Rapid Planning Method app. Esteban Barrera, senior product designer at RRI (Tony Robbins), is building it as the design engineer. He's a designer, not a developer: explain technical choices in plain words, and suggest a default instead of asking open-ended stack questions.
 
@@ -20,6 +22,7 @@ This is a long-running effort with no fixed end date. It's separate from the RPM
 Esteban works in Figma and Claude Code at the same time. Figma is the source of truth for how things look. Code is the source of truth for how things behave. When they disagree, or a screen has no design yet, say so and propose something instead of guessing silently.
 
 ## Where things live
+- LIBRARY.md: lookup guide for any RPM question. Start here.
 - README.md: index of this repository.
 - course/: the original course material. course/transcripts/ has the audio transcripts; course/reading/ and course/source-pdfs/ have the workbooks and guides. The **Time of Your Life (TOYL) main course is the primary reference** and wins any conflict on how RPM works. Course material wins over summaries and notes.
 - rpm-master-context.md: a detailed summary of the three RPM courses (TOYL main course, mini course, RPM Fast Track). It's very large (~42k words), so read only the sections you need.

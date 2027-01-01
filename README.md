@@ -2,6 +2,8 @@
 
 RPM course material and product context for rebuilding RPM, Tony Robbins' Rapid Planning Method software. Collected January 1, 2027.
 
+**For any RPM question, start with [LIBRARY.md](LIBRARY.md).** It tells an agent how to look up the answer in these files instead of guessing.
+
 ## How to read this repository
 
 1. Read [CLAUDE.md](CLAUDE.md) for working rules.
@@ -17,6 +19,7 @@ RPM course material and product context for rebuilding RPM, Tony Robbins' Rapid 
 
 | Path | What it contains |
 |---|---|
+| [LIBRARY.md](LIBRARY.md) | Lookup guide for any RPM question: procedure, topic index, and file catalog. |
 | [CLAUDE.md](CLAUDE.md) | Instructions for working on the RPM-Revamp rebuild. |
 | [rpm-master-context.md](rpm-master-context.md) | Consolidated, cited summary of the three courses. Distilled, not verbatim. |
 | [course/transcripts/](course/transcripts/) | **Course, verbatim transcription.** 134 machine-transcribed audio tracks: TOYL main course (10 days, 123 tracks), TOYL Mini-Course (4 tracks), and RPM Fast Track (7 tracks). Occasional transcription errors are possible. |
