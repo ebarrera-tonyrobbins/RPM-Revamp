@@ -380,3 +380,8 @@ body {
     animation: none !important;
   }
 }
+
+/* Keeps the first-time header clear of the phone's status bar */
+.field > header {
+  padding-top: calc(0.75rem + env(safe-area-inset-top));
+}
