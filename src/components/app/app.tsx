@@ -9,8 +9,7 @@ import { sampleData } from "@/lib/sample";
 import { removeBlock, replaceData, undo, update, useNotice, useStoredData } from "@/lib/store";
 import type { Slot } from "@/lib/rpm";
 import { Icon } from "./bits";
-import { Capture } from "./capture";
-import { Celebration, CloseDayDialog, LearnDialog, TimeDialog } from "./dialogs";
+import { Celebration, CaptureDialog, CloseDayDialog, LearnDialog, TimeDialog } from "./dialogs";
 import { Journal, Life, Projects } from "./library";
 import { ResultEditor } from "./result-editor";
 import { Today } from "./today";
@@ -30,10 +29,6 @@ function useRoute(): [Page, string] {
   );
   const [page, ...rest] = hash.split("-");
   return page in PAGES ? [page as Page, rest.join("-")] : ["today", ""];
-}
-
-function goTo(hash: string) {
-  location.hash = hash;
 }
 
 type Open = { kind: "capture" | "close" | "learn" } | { kind: "block" | "won"; id: string } | { kind: "time"; at: { day: string; start: number; slot?: Slot } };
@@ -141,7 +136,7 @@ export function App() {
         </header>
 
         {page === "today" && <Today />}
-        {page === "week" && <Week key={id} start={id === "captured" ? "captured" : "plan"} />}
+        {page === "week" && <Week />}
         {page === "projects" && <Projects id={id} />}
         {page === "life" && <Life id={id} />}
         {page === "journal" && <Journal />}
@@ -182,15 +177,7 @@ export function App() {
         </div>
       </div>
 
-      {open?.kind === "capture" && (
-        <Capture
-          onClose={close}
-          onGroup={() => {
-            close();
-            goTo("week-captured");
-          }}
-        />
-      )}
+      {open?.kind === "capture" && <CaptureDialog onClose={close} />}
       {open?.kind === "close" && <CloseDayDialog onClose={close} />}
       {open?.kind === "learn" && <LearnDialog onClose={close} />}
       {open?.kind === "time" && <TimeDialog at={open.at} onClose={close} />}

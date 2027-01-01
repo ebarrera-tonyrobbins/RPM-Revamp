@@ -2,15 +2,15 @@
 
 import { useEffect, useRef } from "react";
 
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const ease = (t: number) => t * t * (3 - 2 * t);
-export const step = (from: number, to: number, x: number) => ease(Math.min(Math.max((x - from) / (to - from), 0), 1));
-export const dot = (x: number, y: number) => {
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const ease = (t: number) => t * t * (3 - 2 * t);
+const step = (from: number, to: number, x: number) => ease(Math.min(Math.max((x - from) / (to - from), 0), 1));
+const dot = (x: number, y: number) => {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return n - Math.floor(n);
 };
 /** Soft, cloud-like noise from 0 to 1 */
-export function cloud(x: number, y: number) {
+function cloud(x: number, y: number) {
   let sum = 0;
   for (let i = 0, size = 0.55; i < 4; i++, size /= 2, x *= 2.1, y *= 2.1) {
     const [a, b] = [Math.floor(x), Math.floor(y)];
@@ -19,7 +19,7 @@ export function cloud(x: number, y: number) {
   }
   return sum;
 }
-export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 function paint(canvas: HTMLCanvasElement, up: number, full: boolean, colors: number[][]) {
   const { width, height } = canvas;

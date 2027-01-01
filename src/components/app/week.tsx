@@ -300,11 +300,10 @@ function Plan({ days }: { days: string[] }) {
   );
 }
 
-/** start: what a phone shows first */
-export function Week({ start = "plan" }: { start?: "captured" | "plan" }) {
+export function Week() {
   const ui = useUi();
   const [day, setDay] = useState(today);
-  const [view, setView] = useState<"captured" | "plan" | "calendar">(start);
+  const [view, setView] = useState<"captured" | "plan" | "calendar">("plan");
   const days = weekOf(day);
   const thisWeek = days.includes(today());
   const planning = view !== "calendar";

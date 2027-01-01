@@ -126,19 +126,6 @@ Esteban asked for affectUI Mobile's design language on phones (January 1, 2027).
 
 The shared rules are at the end of `src/app/globals.css`.
 
-## The quiet place
-
-A proposal from January 1, 2027, after Esteban asked for onboarding and Capture to feel like a safe space. Both share one setting, in `src/components/app/quiet.tsx`:
-
-- Misty watercolor hills, drawn in code. The light gets warmer the more someone shares, and the nearest hills take the color of the part of life they chose.
-- One question on the left and one white card on the right. On a phone, the question sits above the card.
-- What someone already said stays on the card in their own words. Pressing it goes back to change it.
-- Every personal question can be put off: "I'm not sure yet" or "I'll come back to this".
-- Capture saves each thing as it's sent. Closing never loses anything, and nothing asks to be sorted.
-- After three or more things, Capture ends on "Breathe for a moment." This is from the course: "After you've had this brain dump, breathe for a moment. Don't get overwhelmed by the list" (Time of Your Life, Day 6, track 11).
-
-"Only you can see this" is true while everything is saved in the person's own browser. It becomes a promise the real product has to keep, so it needs a decision before there are accounts or an AI that reads entries.
-
 ## Contrast
 
 - White text on every `deep` color, and every `deep` color on its `soft` tint, reaches at least 4.5:1.
