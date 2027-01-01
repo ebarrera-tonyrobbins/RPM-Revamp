@@ -22,7 +22,7 @@ This is a long-running effort with no fixed end date. It's separate from the RPM
 - **affectUI is the base** of the whole design system. Follow [docs/design-system/rules.md](docs/design-system/rules.md).
 - Use the affectUI MCP to search and pull components. Setup: [docs/design-system/affectui.md](docs/design-system/affectui.md).
 - This repo is public. Commit **MIT** items only. Never commit Pro source or keys.
-- Do theming first: [docs/design-system/theming.md](docs/design-system/theming.md). Brand values are still placeholders.
+- Do theming first: [docs/design-system/theming.md](docs/design-system/theming.md). The app is grayscale for now; brand color comes later.
 
 ## Working with Figma
 Esteban works in Figma and Claude Code at the same time. Figma is the source of truth for how things look. Code is the source of truth for how things behave. When they disagree, or a screen has no design yet, say so and propose something instead of guessing silently.

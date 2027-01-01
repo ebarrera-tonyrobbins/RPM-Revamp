@@ -2,27 +2,46 @@
 @import "tailwindcss";
 @import "../styles/affectui-theme.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-page: var(--rpm-page);
+  --color-ink: var(--aui-ink);
+  --color-muted: var(--aui-muted);
+  --color-surface: var(--aui-surface);
+  --color-subtle: var(--aui-subtle);
+  --color-line: var(--aui-border);
+  --color-line-strong: var(--aui-border-strong);
+
+  --radius-control: var(--aui-radius);
+  --radius-small: var(--aui-radius-sm);
+  --radius-card: var(--aui-radius-lg);
+
+  --text-display: var(--rpm-text-display);
+  --text-display--line-height: var(--rpm-line-display);
+  --text-result: var(--rpm-text-result);
+  --text-result--line-height: var(--rpm-line-result);
+  --text-heading: var(--rpm-text-heading);
+  --text-heading--line-height: var(--rpm-line-heading);
+  --text-title: var(--rpm-text-title);
+  --text-title--line-height: var(--rpm-line-title);
+  --text-body: var(--rpm-text-body);
+  --text-body--line-height: var(--rpm-line-body);
+  --text-label: var(--rpm-text-label);
+  --text-label--line-height: var(--rpm-line-label);
+  --text-caption: var(--rpm-text-caption);
+  --text-caption--line-height: var(--rpm-line-caption);
+
+  --font-sans: var(--aui-font);
+  --font-mono: var(--aui-font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--rpm-page);
+  color: var(--aui-ink);
+  font-family: var(--aui-font);
+  font-size: var(--rpm-text-body);
+  line-height: var(--rpm-line-body);
 }

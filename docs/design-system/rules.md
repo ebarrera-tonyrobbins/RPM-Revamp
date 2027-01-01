@@ -19,7 +19,7 @@ affectUI is the base of the whole RPM-Revamp design system.
 
 ## Order of work
 
-1. Finish theming first. Brand values are still placeholders in [theming.md](theming.md). That approval comes before screens.
+1. Theming comes first. It is set to grayscale for mid-fidelity work in [theming.md](theming.md).
 2. Then pick components in [component-map.md](component-map.md).
 3. Then build screens, one at a time, from the approved map.
 

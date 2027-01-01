@@ -1,17 +1,16 @@
 # Theming plan (tokens first)
 
-**Status: proposed on January 1, 2027, waiting for approval. Do not build screens until Esteban approves these values.**
+**Status: grayscale, chosen by Esteban on January 1, 2027, because the designs are mid-fidelity. Brand color comes later.**
 
-affectUI already themes every component through 36 CSS variables named `--aui-*`. The theme file is `src/styles/affectui-theme.css`. Tokens are commented out on purpose: until a line is uncommented, each component keeps its own default.
+affectUI already themes every component through 36 CSS variables named `--aui-*`. The theme file is `src/styles/affectui-theme.css`. The RPM values below are set there.
 
-The RPM values below are a **proposal, not a decision**. Nothing in the app uses them yet: the theme file stays commented out until they are approved.
+## Working in grayscale
 
-## The idea: calm surface, vivid moments
-
-- **Everyday screens stay quiet.** Cool, near-white surfaces, dark ink, and one strong blue for the main action.
-- **Vivid color is saved for a few moments:** the welcome, a messy list turning into Results, and celebrating. Those use the gradient below, alone or over a photo.
-- **Color teaches the method.** The Result leads through size, not color. Purpose has its own warm color because it is the fuel. Musts have a gold star.
-- **A full day is never shown in red.** Red is only for errors and deleting.
+- **No color anywhere yet.** Size, weight, spacing and words carry the meaning.
+- **The Result leads through size.** It is the largest text in a block.
+- **Musts use a filled star and heavier text.** Status messages use words, because their grays look alike.
+- **Categories are told apart by name,** not by color.
+- **Dark values are ready but off.** Every screen is light for now.
 
 ## How theming works
 
@@ -27,23 +26,11 @@ Docs: https://www.affectui.com/docs/theming
 
 All RPM brand tokens should live in `src/styles/affectui-theme.css`. Map affectUI tokens to RPM brand tokens there. Do not scatter overrides across screens.
 
-Pattern to use once the values are approved:
-
-```css
-:root {
-  --rpm-primary: #2B4BE0;
-  --aui-primary: var(--rpm-primary);
-}
-
-.dark {
-  --rpm-primary: #93A8FF;
-  --aui-primary: var(--rpm-primary);
-}
-```
+Change a value there and every screen follows. Colors need a value in both `:root` and `.dark`.
 
 ## Token map
 
-RPM token names below are working labels to match in Figma later. They are part of this proposal.
+RPM token names below are working labels to match in Figma later. The code uses the affectUI names directly.
 
 ### Type
 
@@ -64,65 +51,58 @@ RPM token names below are working labels to match in Figma later. They are part 
 
 | affectUI token | Used for | RPM brand token | Light | Dark |
 |---|---|---|---|---|
-| `--aui-ink` | Text, labels, titles | `--rpm-ink` | `#14162B` | `#F1F2FA` |
-| `--aui-muted` | Hints, icons, second lines | `--rpm-muted` | `#5B5F78` | `#A6AAC4` |
-| `--aui-placeholder` | Placeholders, faintest text | `--rpm-placeholder` | `#656A82` | `#8B90AC` |
-| `--aui-surface` | Fields and cards | `--rpm-surface` | `#FFFFFF` | `#181B2F` |
-| `--aui-subtle` | Gray layers, hover washes, chips | `--rpm-subtle` | `#EEF0F7` | `#232740` |
-| `--aui-overlay` | Menus, popovers, dialogs | `--rpm-overlay` | `#FFFFFF` | `#20243B` |
-| `--aui-border` | Hairline edges at rest | `--rpm-border` | `#E1E4EE` | `#2D3250` |
-| `--aui-border-strong` | Hover, focus, unchecked boxes | `--rpm-border-strong` | `#868BA3` | `#6D7395` |
-| `--aui-primary` | Primary buttons, checked controls | `--rpm-primary` | `#2B4BE0` | `#93A8FF` |
-| `--aui-on-primary` | Text and icons on primary | `--rpm-on-primary` | `#FFFFFF` | `#0E1020` |
-| `--aui-focus` | Keyboard focus ring (keep 3:1 contrast) | `--rpm-focus` | `#2B4BE0` | `#93A8FF` |
+| `--aui-ink` | Text, labels, titles | `--rpm-ink` | `#171717` | `#F2F2F2` |
+| `--aui-muted` | Hints, icons, second lines | `--rpm-muted` | `#5E5E5E` | `#A8A8A8` |
+| `--aui-placeholder` | Placeholders, faintest text | `--rpm-placeholder` | `#666666` | `#959595` |
+| `--aui-surface` | Fields and cards | `--rpm-surface` | `#FFFFFF` | `#1B1B1B` |
+| `--aui-subtle` | Gray layers, hover washes, chips | `--rpm-subtle` | `#EEEEEE` | `#282828` |
+| `--aui-overlay` | Menus, popovers, dialogs | `--rpm-overlay` | `#FFFFFF` | `#222222` |
+| `--aui-border` | Hairline edges at rest | `--rpm-border` | `#E2E2E2` | `#343434` |
+| `--aui-border-strong` | Hover, focus, unchecked boxes | `--rpm-border-strong` | `#878787` | `#7A7A7A` |
+| `--aui-primary` | Primary buttons, checked controls | `--rpm-primary` | `#171717` | `#F2F2F2` |
+| `--aui-on-primary` | Text and icons on primary | `--rpm-on-primary` | `#FFFFFF` | `#121212` |
+| `--aui-focus` | Keyboard focus ring (keep 3:1 contrast) | `--rpm-focus` | `#171717` | `#F2F2F2` |
 
 ### Color — status
 
 | affectUI token | Used for | RPM brand token | Light | Dark |
 |---|---|---|---|---|
-| `--aui-danger` | Errors, destructive actions | `--rpm-danger` | `#C02B2B` | `#FF8F8A` |
-| `--aui-danger-soft` | Error badge backgrounds | `--rpm-danger-soft` | `#FDECEC` | `#3A1D27` |
-| `--aui-warning` | Needs attention | `--rpm-warning` | `#9A5B00` | `#FFC163` |
-| `--aui-warning-soft` | Warning badge backgrounds | `--rpm-warning-soft` | `#FFF3DC` | `#372A1C` |
-| `--aui-success` | Done, connected | `--rpm-success` | `#16794A` | `#74D6A0` |
-| `--aui-success-soft` | Success badge backgrounds | `--rpm-success-soft` | `#E4F6EC` | `#173329` |
-| `--aui-info` | Running, informational | `--rpm-info` | `#2450C8` | `#9DB5FF` |
-| `--aui-info-soft` | Info badge backgrounds | `--rpm-info-soft` | `#E8EEFF` | `#202B52` |
+| `--aui-danger` | Errors, destructive actions | `--rpm-danger` | `#404040` | `#CFCFCF` |
+| `--aui-danger-soft` | Error badge backgrounds | `--rpm-danger-soft` | `#EBEBEB` | `#2C2C2C` |
+| `--aui-warning` | Needs attention | `--rpm-warning` | `#404040` | `#CFCFCF` |
+| `--aui-warning-soft` | Warning badge backgrounds | `--rpm-warning-soft` | `#EBEBEB` | `#2C2C2C` |
+| `--aui-success` | Done, connected | `--rpm-success` | `#404040` | `#CFCFCF` |
+| `--aui-success-soft` | Success badge backgrounds | `--rpm-success-soft` | `#EBEBEB` | `#2C2C2C` |
+| `--aui-info` | Running, informational | `--rpm-info` | `#404040` | `#CFCFCF` |
+| `--aui-info-soft` | Info badge backgrounds | `--rpm-info-soft` | `#EBEBEB` | `#2C2C2C` |
 
 ### Color — palette (including category colors)
 
 | affectUI token | Used for | RPM brand token | Light | Dark |
 |---|---|---|---|---|
-| `--aui-blue` | Info, running, chart links | `--rpm-blue` | `#2F6BFF` | `#6E97FF` |
-| `--aui-green` | Success, done | `--rpm-green` | `#1F9D5B` | `#5CCB8E` |
-| `--aui-amber` | Waiting, queued | `--rpm-amber` | `#B88200` | `#EBC04B` |
-| `--aui-orange` | Warning, needs you | `--rpm-orange` | `#E0661A` | `#FF9A5A` |
-| `--aui-red` | Danger, failed | `--rpm-red` | `#DC3D3D` | `#FF7A74` |
-| `--aui-pink` | Category color | `--rpm-pink` | `#DB3F9D` | `#F57FC4` |
-| `--aui-purple` | Category color | `--rpm-purple` | `#8A4FF0` | `#B592FF` |
-| `--aui-teal` | Category color | `--rpm-teal` | `#0E9384` | `#4CCBBB` |
-| `--aui-cyan` | Category color | `--rpm-cyan` | `#0C8FBF` | `#5CC4EC` |
+| `--aui-blue` | Info, running, chart links | `--rpm-blue` | `#6E6E6E` | `#9A9A9A` |
+| `--aui-green` | Success, done | `--rpm-green` | `#6E6E6E` | `#9A9A9A` |
+| `--aui-amber` | Waiting, queued | `--rpm-amber` | `#6E6E6E` | `#9A9A9A` |
+| `--aui-orange` | Warning, needs you | `--rpm-orange` | `#6E6E6E` | `#9A9A9A` |
+| `--aui-red` | Danger, failed | `--rpm-red` | `#6E6E6E` | `#9A9A9A` |
+| `--aui-pink` | Category color | `--rpm-pink` | `#6E6E6E` | `#9A9A9A` |
+| `--aui-purple` | Category color | `--rpm-purple` | `#6E6E6E` | `#9A9A9A` |
+| `--aui-teal` | Category color | `--rpm-teal` | `#6E6E6E` | `#9A9A9A` |
+| `--aui-cyan` | Category color | `--rpm-cyan` | `#6E6E6E` | `#9A9A9A` |
 
 ### Depth and motion
 
 | affectUI token | Used for | RPM brand token | Light | Dark |
 |---|---|---|---|---|
-| `--aui-shadow-card` | Cards and fields | `--rpm-shadow-card` | `0 0 0 1px #E1E4EE, 0 1px 2px rgba(20,22,43,.05)` | `0 0 0 1px #2D3250, 0 1px 2px rgba(0,0,0,.4)` |
-| `--aui-shadow-popover` | Menus, popovers, dialogs | `--rpm-shadow-popover` | `0 0 0 1px #E1E4EE, 0 16px 40px -12px rgba(20,22,43,.22)` | `0 0 0 1px #2D3250, 0 16px 40px -12px rgba(0,0,0,.6)` |
+| `--aui-shadow-card` | Cards and fields | `--rpm-shadow-card` | `0 0 0 1px #E2E2E2, 0 1px 2px rgba(0, 0, 0, 0.05)` | `0 0 0 1px #343434, 0 1px 2px rgba(0, 0, 0, 0.4)` |
+| `--aui-shadow-popover` | Menus, popovers, dialogs | `--rpm-shadow-popover` | `0 0 0 1px #E2E2E2, 0 16px 40px -12px rgba(0, 0, 0, 0.22)` | `0 0 0 1px #343434, 0 16px 40px -12px rgba(0, 0, 0, 0.6)` |
 | `--aui-ease` | Enter, glide, morph easing | `--rpm-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` (affectUI default) | same as light |
 
 ### RPM additions
 
-affectUI has no tokens for these, so they use `--rpm-*` names only and live in the same theme file.
-
 | RPM token | Used for | Light | Dark |
 |---|---|---|---|
-| `--rpm-page` | Background behind cards | `#F6F7FB` | `#0E1020` |
-| `--rpm-purpose` | Purpose text | `#A62E93` | `#F08FDF` |
-| `--rpm-must` | The star on a must. Always a star shape too, never color alone | `#B88200` | `#EBC04B` |
-| `--rpm-gradient` | Welcome, chunking and celebration moments only. White text on top | `linear-gradient(100deg, #2F5BFF, #8A4FF0 55%, #BF37AA)` | same as light |
-
-**Category colors:** blue, green, orange, pink, purple, teal, cyan. Amber is left out because it means a must, and red because it means an error. People can have more than seven categories, so colors may repeat and the category name is always shown beside the color.
+| `--rpm-page` | Background behind cards | `#F5F5F5` | `#0F0F0F` |
 
 ### Type scale
 
@@ -130,56 +110,48 @@ One family, Geist, which the app already loads. It is free to use.
 
 | RPM token | Used for | Desktop size / line | Phone size / line | Weight |
 |---|---|---|---|---|
-| `--rpm-text-display` | Welcome and celebration | 56 / 60 | 40 / 44 | 600 |
-| `--rpm-text-result` | The Result in focus | 40 / 44 | 30 / 36 | 600 |
-| `--rpm-text-heading` | Page headings, Results in a list | 28 / 34 | 24 / 30 | 600 |
-| `--rpm-text-title` | Card and section titles | 20 / 28 | 18 / 26 | 600 |
-| `--rpm-text-body` | Reading text, Purpose, text fields | 16 / 24 | 16 / 24 | 400 |
-| `--rpm-text-label` | Buttons, actions, navigation | 14 / 20 | 14 / 20 | 500 |
-| `--rpm-text-caption` | Times and short hints | 12 / 16 | 12 / 16 | 500 |
+| `--rpm-text-display` (`text-display`) | Welcome and celebration | 56 / 60 | 40 / 44 | 600 |
+| `--rpm-text-result` (`text-result`) | The Result in focus | 40 / 44 | 30 / 36 | 600 |
+| `--rpm-text-heading` (`text-heading`) | Page headings, Results in a list | 28 / 34 | 24 / 30 | 600 |
+| `--rpm-text-title` (`text-title`) | Card and section titles | 20 / 28 | 18 / 26 | 600 |
+| `--rpm-text-body` (`text-body`) | Reading text, Purpose, text fields | 16 / 24 | 16 / 24 | 400 |
+| `--rpm-text-label` (`text-label`) | Buttons, actions, navigation | 14 / 20 | 14 / 20 | 500 |
+| `--rpm-text-caption` (`text-caption`) | Times and short hints | 12 / 16 | 12 / 16 | 500 |
 
 Text fields stay at 16 on phones because iPhones zoom the page when a field is smaller. affectUI components set their own text sizes inside, and those stay as they are.
 
 ### Spacing
 
-Steps of 4, matching Tailwind's built-in spacing, so no extra setup is needed.
+Steps of 4, using Tailwind's built-in spacing. No tokens to set up.
 
-| RPM token | Value | Used for |
+| Step | Value | Used for |
 |---|---|---|
-| `--rpm-space-1` | 4px | Icon to text |
-| `--rpm-space-2` | 8px | Inside chips, between buttons |
-| `--rpm-space-3` | 12px | Between list rows |
-| `--rpm-space-4` | 16px | Phone page edge, inside small cards |
-| `--rpm-space-6` | 24px | Inside cards, between columns |
-| `--rpm-space-8` | 32px | Between cards |
-| `--rpm-space-12` | 48px | Between sections |
-| `--rpm-space-16` | 64px | Desktop page top |
-| `--rpm-space-24` | 96px | Space around a single question |
+| `1` | 4px | Icon to text |
+| `2` | 8px | Inside chips, between buttons |
+| `3` | 12px | Between list rows |
+| `4` | 16px | Phone page edge, inside small cards |
+| `6` | 24px | Inside cards, between columns |
+| `8` | 32px | Between cards |
+| `12` | 48px | Between sections |
+| `16` | 64px | Desktop page top |
+| `24` | 96px | Space around a single question |
 
 ## Contrast
 
 Calculated with the WCAG contrast formula for both light and dark:
 
-- Every text color reaches at least 4.5:1 on the page, card, subtle and overlay backgrounds.
-- Status text reaches at least 4.5:1 on its soft background and on cards.
-- Category colors, the must star, strong borders and the focus ring reach at least 3:1 on the page and on cards. Category colors are for dots and bars, not small text.
-- White reaches at least 4.5:1 on all three gradient colors.
+- Text reaches at least 4.5:1 on the page, card, subtle and overlay backgrounds.
+- Strong borders and the focus ring reach at least 3:1 on the page and on cards.
 
 `--aui-border` is a decorative hairline and is not held to a contrast target.
 
-## Known issue: the installed Button ignores the primary color
+## When color comes back
 
-The default Button in this repo draws its main style with fixed near-black values, so `--aui-primary` does not change it. affectUI also offers a Clean style (`button-clean`), which may follow the token. Check that before applying the theme. Do not override the Button's own styles.
+The installed Button draws its main style with fixed near-black values and ignores `--aui-primary`. That suits grayscale. affectUI's Clean style (`button-clean`, MIT) does follow the token, but its buttons are smaller: 24 to 32px high, against 32 to 48px. Choose between them when a brand color is added.
 
-## Approval checklist
+## Checklist
 
-- [ ] RPM brand colors chosen for light
-- [ ] RPM brand colors chosen for dark
-- [ ] Font family chosen
-- [ ] Radius scale chosen
-- [ ] Type scale and spacing chosen
+- [x] Grayscale chosen for mid-fidelity
+- [x] Values set in `src/styles/affectui-theme.css`
+- [ ] Brand colors chosen for light and dark
 - [ ] Button style that follows `--aui-primary` confirmed
-- [ ] Tokens uncommented in `src/styles/affectui-theme.css`
-- [ ] Placeholder home checked in light and dark, desktop and mobile
-
-Until those boxes are checked, leave the theme file commented out and keep building no product screens.
