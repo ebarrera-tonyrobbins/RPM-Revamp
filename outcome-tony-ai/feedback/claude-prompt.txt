@@ -1,0 +1,52 @@
+Here's the prompt. Paste it into the same Claude chat that built the mockups so it edits that artifact instead of starting over. Where the Page leaves a decision open, the prompt has Claude go with my recommendation and mark it with a sticky note, so it doesn't read as decided.
+
+```
+Revise the "RPM in Tony AI – app mockups" artifact in place. Keep the canvas and its frames. The goal: the RPM integration has to work the way RPM actually works. Right now it reads like a categorized to-do list with Tony bolted on. RPM is "results, not to-dos." Every screen starts from what the user wants and why, and actions live inside those Results.
+
+This is working design direction, not an approved spec. Wherever a choice below is marked [OPEN], design my suggested option and add a sticky note next to the frame: "Open decision: <question>. Shown: <option>."
+
+## 1. Core rules (apply to every frame)
+- Results lead. No screen opens on a bare action list. The unit is the RPM block: Result (specific, measurable, often dated), then Purpose (one emotional line in the user's own words), then a Massive Action Plan (a checklist of options, ordered, each with a duration, musts starred).
+- Block Time is committed to a Result, never to a single action. The calendar shows blocks as time spans (start to end) labeled with the Result. Actions sit inside the block. Appointments (fixed time, usually with people) look different from Block Time.
+- Musts: a star on actions, plus Total Time and Must Time per block, day, and week. A visible "All | Must" switch. In Must mode, non-musts are ghosted, not hidden, and progress reads like "3 of 8 musts done."
+- Categories are permanent "drawers" (most people have 5–8). They hold long-term outcomes and are never a casual tag. Call them "categories," not "areas." "Areas of Management" means something else in RPM.
+- The loop has a back half. Actions and Results get completion marks: done, leveraged, not needed, in progress, carry over. A Result can be achieved without every action done. Unfinished items carry into next week's capture list. Celebrating wins and magic moments comes before planning again.
+- One set of numbers. Planned and scheduled hours have to match across screens, and you should label which one each number is.
+
+## 2. Tony's role (proposes, user confirms)
+- Tony drafts directly into the app as a proposal, shown in a clear draft state: a "Tony's draft" label plus Accept / Edit / Discard. Nothing hits the calendar without the user tapping to confirm.
+- Purpose is always written by the user. Tony asks ("Why does this matter to you?"), and can reflect it back or help sharpen it, but never pre-fills it. Fix any frame where Tony ghost-writes the Purpose or schedules without confirmation (including the "Here's what I heard. Make it yours." block frame).
+- Every Tony step has a manual path: "Plan with Tony" and "Plan it myself," and a manual way to group captures.
+- Tony takes more initiative for new users (asks the 3 questions in order: What do I want? Why? What's the plan?) and less for experienced users (drafts when asked, flags overload and carry-overs).
+
+## 3. Screens to show (revise existing frames or add new ones)
+1. RPM Home. First fold: this week's top 3–5 Results ("Five to Thrive"), each measurable, with category and progress; a week strip with planned time, must time, and the All | Must switch; and ONE primary button that changes with state ("Plan My Week" before a plan exists, "Capture" after). Below the fold: 2–3 large cards for categories that have Results this week, plus "All categories (N)"; an unsorted-captures count; and the weekly review entry when it's due. No 2x2 category grid, no upsells above the fold, no streaks or stat dashboards. Optional: a "Master RPM" card that opens with the ethos ("Results, not to-dos") before any offers. [OPEN: Home leads with Results + week strip vs calendar + categories]
+2. Week: the plan. A list of blocks (Result, Purpose line, must time, action count), not loose actions. Time per category and per day so overload is visible. Carried-over items and unsorted captures pinned at the top until they're resolved. No 7-column hour grid on a phone.
+3. Day: today's 3–5 blocks in order of importance. A timeline with appointments and Block Time as spans with end times; unscheduled blocks with durations; musts first; completion marks; an end-of-day prompt (wins, one magic moment, carry-overs).
+4. Block detail: one Result, readable in seconds. Result as the hero, Purpose right under it, category, action checklist (order, must star, duration, totals), when it's blocked on the calendar, completion marks, every field editable manually. Tony's suggestions (sharpen the Result, missing actions) appear as suggestions to accept.
+5. Capture and chunk: ONE flow. Capture by voice or text from anywhere, landing in this week's list (or a chosen day). Next step: Tony proposes groups by Result; the user accepts, moves, or merges. Each group becomes a new block or joins an existing one, and the app asks for the Purpose. Every item resolves into a block, a new block, or deleted.
+6. Plan My Week: the weekly "hour of power" as a guided flow, not a blank form. Steps: last week's wins and carry-overs, capture and chunk, build blocks, pick the top 3–5 Results, and Tony proposes Block Time with the most important musts first while the user confirms each one. Add a skip-ahead path for experienced users.
+7. Review and celebrate: end of week. Which Results were achieved, top wins written as Results, magic moments, carry-overs moved to next week, then straight into Plan My Week. Also a light daily version.
+8. Categories: a list (every category, role if set, this week's Results or time, add and edit) and one detail screen (Ultimate Vision and Purpose in the user's words, roles, 2–5 one-year and 90-day outcomes with progress against a measure, this week's blocks).
+9. Onboarding: first value in minutes is a planned week, not a finished life plan. Pick a planning day and check-in time, do a voice brain dump, Tony drafts the first 2–3 blocks, and the user confirms them and writes the Purpose. Categories are seeded from what came up. Users with existing RPM data skip to a "Welcome back" screen showing their categories and open items. No Magnificent 7 or course content at signup.
+10. Empty states: every one is a next step with a manual path ("Plan with Tony" / "Plan it myself").
+Month view: optional. Don't build it unless there's room, and if you do, make it a view, not a planning step. [OPEN: Month in MVP]
+
+## 4. New vs experienced users (one product, depth grows with use)
+Show the RPM Home and Block detail at two depths, side by side:
+- Starting out: 2–3 Results and the next step; blocks show Result, Purpose, actions only; plain words next to RPM terms ("Result: what you want"); Tony leads.
+- Fluent (course graduates and existing RPM users): full week, must stars, durations, must time, leverage "who," denser layout; full RPM vocabulary; Tony only when asked.
+Adapting changes defaults and density. It never hides data the user already has.
+
+## 5. Fit the real Tony AI app
+- Keep the real shell: a TONY ROBBINS top bar with the hamburger and the "E" avatar, 3 bottom tabs (Home, Tony AI, Programs), and Suisse Intl. Drill-downs open as modals with an X and NO tab bar. The Tony chat is a full screen, not a sheet. Don't invent menu items. [OPEN: RPM as a 4th tab vs under Programs + top-left menu; show the under-Programs version]
+- Match the real app's density and restraint.
+
+## 6. Clean up the slop
+- No lime-highlighted words in headlines, no eyebrow label over every section, no navy cards nested inside identical navy cards, no rows of pills.
+- Real, specific content, not placeholders. Example Result: "Run the Miami half marathon under 2:00 by Mar 8." Fix typos like "Add4blocks" and "10:00amSend."
+- Use typography for hierarchy (size, weight, spacing) instead of more containers.
+
+## 7. When you're done
+List what changed per frame, any new frames, and the sticky notes you added for open decisions.
+```

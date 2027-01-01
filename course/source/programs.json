@@ -1,0 +1,1589 @@
+{
+  "programs": [
+    {
+      "category": "Productivity & Performance",
+      "contentType": "Audio",
+      "name": "Time of Your Life®",
+      "collections": [],
+      "shortDescription": "Eliminate Your \"To-Do\" List & Make Time for What Matters Most",
+      "sessions": [
+        {
+          "title": "Day 1: An Extraordinary Life: The Power of Focus",
+          "tracks": [
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/1.welcome_to_the_time_of_your_life_.mp3",
+              "number": 1,
+              "duration": 297,
+              "trackTime": "4:57",
+              "mediaType": "Audio",
+              "isSample": true,
+              "name": "Welcome to the Time of Your Life",
+              "id": "45fe4e4f-030c-4b16-9cbd-a05d7cf9ad53"
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/2.the_rpm_life_management_system.mp3",
+              "number": 2,
+              "duration": 639,
+              "trackTime": "10:39",
+              "mediaType": "Audio",
+              "isSample": true,
+              "name": "The RPM Life Management System",
+              "id": "475de5b5-5c67-458b-92b4-3ec2c40e635e"
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/3.how_to_use_this_system.mp3",
+              "number": 3,
+              "duration": 291,
+              "trackTime": "4:51",
+              "mediaType": "Audio",
+              "isSample": true,
+              "name": "How to Use This System",
+              "id": "acdf45e3-1e5e-4d5e-8320-7221643143ff"
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/4.what_is_time.mp3",
+              "number": 4,
+              "duration": 159,
+              "trackTime": "2:39",
+              "mediaType": "Audio",
+              "isSample": true,
+              "name": "What is Time?",
+              "id": "048ea4c3-edeb-4d48-a885-e7f42c7c8e4d"
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/5.the_power_of_focus.mp3",
+              "number": 5,
+              "duration": 430,
+              "trackTime": "7:10",
+              "mediaType": "Audio",
+              "isSample": true,
+              "name": "The Power of Focus",
+              "id": "88969a32-e0e6-458f-afaf-56ceadf10f08"
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/6.3reactors.pain_pleasure_others_demands.mp3",
+              "number": 6,
+              "duration": 670,
+              "trackTime": "11:10",
+              "mediaType": "Audio",
+              "isSample": true,
+              "name": "3 Reactors: Pain, Pleasure, Other People's Demands",
+              "id": "1cd3e0a2-5c01-4bb7-968a-436c49a62923"
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/7.3_keys_to_getting_what_you_want.mp3",
+              "number": 7,
+              "duration": 93,
+              "trackTime": "1:33",
+              "mediaType": "Audio",
+              "isSample": true,
+              "name": "3 Keys to Getting What You Want",
+              "id": "6240127b-444b-49ca-a790-ab770dfd3d4d"
+            },
+            {
+              "trackTime": "13:47",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/8.questions_control_your_focus.mp3",
+              "duration": 827,
+              "isSample": false,
+              "mediaType": "Audio",
+              "number": 8,
+              "id": "79864ac1-c492-4218-9726-cbf8d6fafab5",
+              "name": "Questions Control Your Focus"
+            },
+            {
+              "trackTime": "1:52",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/9.in_can_tations_in_can_t_ations.mp3",
+              "duration": 112,
+              "isSample": false,
+              "mediaType": "Audio",
+              "number": 9,
+              "id": "1d91a79a-601e-4e91-88ae-be52d1b6f56c",
+              "name": "In-Can-tations & In-Can't-ations"
+            },
+            {
+              "trackTime": "5:04",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/10.rpm_s_3_questions.mp3",
+              "duration": 304,
+              "isSample": false,
+              "mediaType": "Audio",
+              "number": 10,
+              "id": "b0aa030a-3c83-4b57-9125-ad87b40a9a0b",
+              "name": "RPM's 3 Questions"
+            },
+            {
+              "trackTime": "6:15",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/11.the_difference_between_work_play.mp3",
+              "duration": 375,
+              "isSample": false,
+              "mediaType": "Audio",
+              "number": 11,
+              "id": "4c8d934d-1285-43a6-9dc0-f91dc79f6ece",
+              "name": "The Difference Between Work & Play"
+            },
+            {
+              "trackTime": "6:24",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/12.exercise.focus_on_results.mp3",
+              "duration": 384,
+              "isSample": false,
+              "mediaType": "Audio",
+              "number": 12,
+              "id": "77125c70-22d4-459a-9ada-51c5687f4541",
+              "name": "Exercise: Focus on Results"
+            },
+            {
+              "trackTime": "6:15",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/13.exercise-ask-yourself_empowering_questions.mp3",
+              "duration": 375,
+              "isSample": false,
+              "mediaType": "Audio",
+              "number": 13,
+              "id": "94d956ee-e031-4a8d-bf59-12bf973e69be",
+              "name": "Exercise: Ask Yourself Empowering Questions"
+            },
+            {
+              "trackTime": "2:08",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/14.unreasonable_people_shape_the_world.mp3",
+              "duration": 128,
+              "isSample": false,
+              "mediaType": "Audio",
+              "number": 14,
+              "id": "af0d2b6f-bc63-4bc2-82d1-a11b92aaf769",
+              "name": "Unreasonable People Shape the World"
+            },
+            {
+              "trackTime": "7:44",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_01/15.your_assignment.focus_assessment.mp3",
+              "duration": 464,
+              "isSample": false,
+              "mediaType": "Audio",
+              "number": 15,
+              "id": "e3d91ee9-3772-45b4-8f00-885d376a8781",
+              "name": "Your Assignment: Focus Assessment"
+            }
+          ],
+          "id": "8a8825f8-5b12-49bf-be70-7aca4b01f9f7"
+        },
+        {
+          "title": "Day 2: Time Targets: The Secret to Fulfillment",
+          "tracks": [
+            {
+              "trackTime": "1:49",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/1_destroy_stress_tap_into_the_pwr_of_fulfillment.mp3",
+              "duration": 109,
+              "mediaType": "Audio",
+              "number": 1,
+              "isSample": false,
+              "id": "b47598ed-f01f-4bfe-99c0-97e1dde9ed05",
+              "name": "Destroy Your Stress & Tap into the Power of Fulfillment"
+            },
+            {
+              "trackTime": "3:29",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/2_the_power_of_the_zone.mp3",
+              "duration": 209,
+              "mediaType": "Audio",
+              "number": 2,
+              "isSample": false,
+              "id": "4e593995-ebe6-49a6-b904-315c0b38ff53",
+              "name": "The Power of the Zone"
+            },
+            {
+              "trackTime": "4:58",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/3.urgency.the_source_of_stress.mp3",
+              "duration": 298,
+              "mediaType": "Audio",
+              "number": 3,
+              "isSample": false,
+              "id": "3d35169d-ff0c-4b6b-9c88-605dcebaff57",
+              "name": "Urgency: The Source of Stress"
+            },
+            {
+              "trackTime": "1:38",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/4.the_time_target_symbol.mp3",
+              "duration": 98,
+              "mediaType": "Audio",
+              "number": 4,
+              "isSample": false,
+              "id": "354cc7dc-c551-4f1f-b42a-092a1451c2a6",
+              "name": "The Time Target Symbol"
+            },
+            {
+              "trackTime": "8:31",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/5.the_dimension_of_distraction_delusion.mp3",
+              "duration": 511,
+              "mediaType": "Audio",
+              "number": 5,
+              "isSample": false,
+              "id": "bd1a1d2f-2a26-4059-ad47-a77295d08681",
+              "name": "The Dimension of Distraction & Delusion"
+            },
+            {
+              "trackTime": "3:15",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/6.the_dimension_of_demand.mp3",
+              "duration": 195,
+              "mediaType": "Audio",
+              "number": 6,
+              "isSample": false,
+              "id": "7210486e-2857-44b6-a354-c4d304c7b27a",
+              "name": "The Dimension of Demand"
+            },
+            {
+              "trackTime": "5:48",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/7_hit_the_bulls_eye_get_in_the_zone.mp3",
+              "duration": 348,
+              "mediaType": "Audio",
+              "number": 7,
+              "isSample": false,
+              "id": "16153b12-4d9d-4321-abde-8dfa85422fd5",
+              "name": "Hit the Bulls-Eye: Get in the Zone!"
+            },
+            {
+              "trackTime": "7:04",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/8.exercise.do_a_time_accounting.mp3",
+              "duration": 424,
+              "mediaType": "Audio",
+              "number": 8,
+              "isSample": false,
+              "id": "df865156-aab1-4e77-9d86-e20eb092892c",
+              "name": "Exercise: Do a Time Accounting"
+            },
+            {
+              "trackTime": "4:06",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/9.the_trap_of_unnecessary_urgency.mp3",
+              "duration": 246,
+              "mediaType": "Audio",
+              "number": 9,
+              "isSample": false,
+              "id": "53d0378b-43ed-43cc-9b65-7013be193704",
+              "name": "The Trap of Unnecessary Urgency"
+            },
+            {
+              "trackTime": "2:26",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/10_the_power_of_leverage.mp3",
+              "duration": 146,
+              "mediaType": "Audio",
+              "number": 10,
+              "isSample": false,
+              "id": "ed3d5403-b469-44a3-9504-43ee629edb2a",
+              "name": "The Power of Leverage"
+            },
+            {
+              "trackTime": "6:52",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/11.what_was_urgent_important_in_your_week.mp3",
+              "duration": 412,
+              "mediaType": "Audio",
+              "number": 11,
+              "isSample": false,
+              "id": "a09b30ae-bc95-4c4f-871e-867c7b88c8eb",
+              "name": "What Was Urgent & Important In Your Week?"
+            },
+            {
+              "trackTime": "2:17",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/12.pathways_to_power.mp3",
+              "duration": 137,
+              "mediaType": "Audio",
+              "number": 12,
+              "isSample": false,
+              "id": "30bac666-d795-4646-bb93-9c1c58852b42",
+              "name": "Pathways to Power"
+            },
+            {
+              "trackTime": "12:05",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/13.when_are_you_in_the_zone.mp3",
+              "duration": 725,
+              "mediaType": "Audio",
+              "number": 13,
+              "isSample": false,
+              "id": "65c9c92d-9f19-4291-bce7-a3532cbc5cd9",
+              "name": "When Are You in the Zone?"
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/14_set_time_targets_spend_time_where_it_matters.mp3",
+              "id": "5f3e0e6d-b4c9-41bd-af30-ba2b43b48dfd",
+              "duration": 220,
+              "mediaType": "Audio",
+              "name": "Set Time Targets: Spend Time Where It Matters",
+              "trackTime": "3:40",
+              "number": 14
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/15.the_secret_to_fulfillment.mp3",
+              "id": "496ed4b3-c524-4f61-9d58-db88a7f307ba",
+              "duration": 380,
+              "mediaType": "Audio",
+              "name": "The Secret to Fulfillment",
+              "trackTime": "6:20",
+              "number": 15
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/16_the_control_model.mp3",
+              "id": "04915f2d-c396-487a-b6e1-790a4b6bac69",
+              "duration": 242,
+              "mediaType": "Audio",
+              "name": "The Control Model",
+              "trackTime": "4:02",
+              "number": 16
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_02/17_your_assignment_time_assessment.mp3",
+              "id": "5af14e1a-f37b-4c0b-b112-ce46300ddeb6",
+              "duration": 487,
+              "mediaType": "Audio",
+              "name": "Your Assignment: Time Assessment",
+              "trackTime": "8:07",
+              "number": 17
+            }
+          ],
+          "id": "015a5eb3-40d0-4c3a-a8a7-a5ecf3995982"
+        },
+        {
+          "title": "Day 3: Creating Your Life Plan",
+          "tracks": [
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/1_design_your_life.mp3",
+              "id": "12a83340-9bf5-4789-86f4-7cb212d7a801",
+              "duration": 134,
+              "mediaType": "Audio",
+              "name": "Design Your Life",
+              "trackTime": "2:14",
+              "number": 1
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/2_areas_of_management.mp3",
+              "id": "1ae53771-3a19-44cb-90cf-4589363a02c8",
+              "duration": 132,
+              "mediaType": "Audio",
+              "name": "Areas of Management",
+              "trackTime": "2:12",
+              "number": 2
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/3_categories_of_improvement.mp3",
+              "id": "95fce796-eaa7-4b71-9632-46e5ea462b02",
+              "duration": 131,
+              "mediaType": "Audio",
+              "name": "Categories of Improvement",
+              "trackTime": "2:11",
+              "number": 3
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/4_you_cant_manage_what_you_dontmeasure.mp3",
+              "id": "a23e5daf-cf29-421b-a175-07430f3b3392",
+              "duration": 199,
+              "mediaType": "Audio",
+              "name": "You Can't Manage What You Don't Measure",
+              "trackTime": "3:19",
+              "number": 4
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/5_the_wheel_of_life.mp3",
+              "id": "ec9b2711-861b-43c3-9c16-163bba89460d",
+              "duration": 473,
+              "mediaType": "Audio",
+              "name": "The Wheel of Life",
+              "trackTime": "7:53",
+              "number": 5
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/6_what_categories_give_you.mp3",
+              "id": "01395a1e-e57e-497f-a00a-2e24cda4044a",
+              "duration": 758,
+              "mediaType": "Audio",
+              "name": "What Categories Give You",
+              "trackTime": "12:38",
+              "number": 6
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/7_create_your_personal_categories.mp3",
+              "id": "02c15d5a-1026-4f16-8cee-0df4d8cb5f71",
+              "duration": 372,
+              "mediaType": "Audio",
+              "name": "Create Your Personal Categories",
+              "trackTime": "6:12",
+              "number": 7
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/8_design_your_professional_categories.mp3",
+              "id": "80ebb2a4-911f-4b5c-915e-8bd6c0d11c72",
+              "duration": 491,
+              "mediaType": "Audio",
+              "name": "Design Your Professional Categories",
+              "trackTime": "8:11",
+              "number": 8
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/9_make_categories_more_inspiring.mp3",
+              "id": "49631e47-12af-499d-8e19-38418f7e4c76",
+              "duration": 236,
+              "mediaType": "Audio",
+              "name": "Make Categories More Inspiring",
+              "trackTime": "3:56",
+              "number": 9
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/10_the_power_of_identity.mp3",
+              "id": "6be1aac8-ed7c-444e-9313-70b5f2c5b5ba",
+              "duration": 566,
+              "mediaType": "Audio",
+              "name": "The Power of Identity",
+              "trackTime": "9:26",
+              "number": 10
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_03/11_yr_assignment_juice_up_yr_categories_roles.mp3",
+              "id": "acae505f-dbc3-455b-a729-28942772b1ee",
+              "duration": 172,
+              "mediaType": "Audio",
+              "name": "Assignment: Juice up Your Categories & Roles",
+              "trackTime": "2:52",
+              "number": 11
+            }
+          ],
+          "id": "dd0feffa-7146-4518-8666-ce9481f53d2e"
+        },
+        {
+          "title": "Day 4: The Power of Vision",
+          "tracks": [
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/1_recap.what_we_ve_learned_so_far.mp3",
+              "id": "87f2f0d5-5393-40d9-b3ab-5dc6df279d9d",
+              "duration": 526,
+              "mediaType": "Audio",
+              "name": "Recap: What We've Learned so Far",
+              "trackTime": "8:46",
+              "number": 1
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/2_how_to_create_your_vision.mp3",
+              "id": "49968655-b82b-40f7-877f-a12b42527672",
+              "duration": 260,
+              "mediaType": "Audio",
+              "name": "How to Create Your Vision",
+              "trackTime": "4:20",
+              "number": 2
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/3_big_visions_move_people.mp3",
+              "id": "939573cc-f0a4-4da4-85b4-161bd06b38fa",
+              "duration": 161,
+              "mediaType": "Audio",
+              "name": "Big Visions Move People",
+              "trackTime": "2:41",
+              "number": 3
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/4_the_success_cycle.mp3",
+              "id": "92f871fc-f398-4a86-9841-51b8082ae5d3",
+              "duration": 416,
+              "mediaType": "Audio",
+              "name": "The Success Cycle",
+              "trackTime": "6:56",
+              "number": 4
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/5_only_vision_can_make_a_difference.mp3",
+              "id": "290b25ab-be57-4939-91af-51f501422959",
+              "duration": 374,
+              "mediaType": "Audio",
+              "name": "Only Vision Can Make a Difference",
+              "trackTime": "6:14",
+              "number": 5
+            },
+            {
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/6_raise_yr_standards_frm_good_to_outstanding.mp3",
+              "id": "5ea55d06-9984-43a1-8400-b66814df4fa8",
+              "duration": 537,
+              "mediaType": "Audio",
+              "name": "Raise Your Standards from Good to Outstanding!",
+              "trackTime": "8:57",
+              "number": 6
+            },
+            {
+              "id": "86ca4ae7-5286-4903-a0d3-a7123206b10f",
+              "name": "Your Ultimate Vision",
+              "isSample": false,
+              "trackTime": "5:25",
+              "duration": 325,
+              "mediaType": "Audio",
+              "number": 7,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/7_your_ultimate_vision.mp3"
+            },
+            {
+              "id": "d4231389-a305-497c-b953-22d453036255",
+              "name": "Your Ultimate Purpose",
+              "isSample": false,
+              "trackTime": "1:33",
+              "duration": 93,
+              "mediaType": "Audio",
+              "number": 8,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/8_your_ultimate_purpose.mp3"
+            },
+            {
+              "id": "f010d921-8c73-44e5-8b17-0381ab7bed5f",
+              "name": "Roles, Resources & 3 to Thrive",
+              "isSample": false,
+              "trackTime": "4:19",
+              "duration": 259,
+              "mediaType": "Audio",
+              "number": 9,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/9_roles_resources_3_to_thrive.mp3"
+            },
+            {
+              "id": "ba2145eb-675d-40da-9df8-0127d82dc625",
+              "name": "Make It Real by Creating Compelling Goals",
+              "isSample": false,
+              "trackTime": "4:08",
+              "duration": 248,
+              "mediaType": "Audio",
+              "number": 10,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/10_make-it-real-create-compelling-goals.mp3"
+            },
+            {
+              "id": "685e8d92-8bb7-47f1-b123-9d5cfecdc41e",
+              "name": "Capture Your Vision, Purpose & Roles",
+              "isSample": false,
+              "trackTime": "1:34",
+              "duration": 94,
+              "mediaType": "Audio",
+              "number": 11,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/11_capture_your_vision_purpose_roles.mp3"
+            },
+            {
+              "id": "856872ce-7ca9-4243-b74a-d2ec68e69461",
+              "name": "Roger Love's Magnificent 7",
+              "isSample": false,
+              "trackTime": "7:46",
+              "duration": 466,
+              "mediaType": "Audio",
+              "number": 12,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/12_roger_love_s_magnificent_7.mp3"
+            },
+            {
+              "id": "e96e0dc2-5789-4708-8a82-817533eb4d5f",
+              "name": "Have Fun in the Process by \"Scoring Your Life",
+              "isSample": false,
+              "trackTime": "1:09",
+              "duration": 69,
+              "mediaType": "Audio",
+              "number": 13,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/13_have_fun-in-the-process-by-scoring-yr-life.mp3"
+            },
+            {
+              "id": "8536b059-fcfe-44c5-81d0-c243ae6dcb55",
+              "name": "Clarity is Power: Be Specific.",
+              "isSample": false,
+              "trackTime": "4:26",
+              "duration": 266,
+              "mediaType": "Audio",
+              "number": 14,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/14_clarity_is_power.be_specific.mp3"
+            },
+            {
+              "id": "0298fc61-861a-4d6a-b495-1206863aadb1",
+              "name": "Your Assignment: Create Your Vision",
+              "isSample": false,
+              "trackTime": "3:41",
+              "duration": 221,
+              "mediaType": "Audio",
+              "number": 15,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_04/15_your_assignment.create_your_vision.mp3"
+            }
+          ],
+          "id": "2a055458-685d-4240-8e8e-b52e22107ce9"
+        },
+        {
+          "title": "Day 5: How to Get What You Really Want",
+          "tracks": [
+            {
+              "id": "50c37633-f1c3-4cd6-81f9-8d1796dee513",
+              "name": "RPM System for Producing Extraordinary Results",
+              "isSample": false,
+              "trackTime": "3:34",
+              "duration": 214,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/1.RPM.SystemfrProducingExtraordinaryResults.mp3",
+              "number": 1
+            },
+            {
+              "id": "e731a38c-708c-4ab5-8d35-8a0360544f3f",
+              "name": "The Power of a Clear Result",
+              "isSample": false,
+              "trackTime": "12:43",
+              "duration": 763,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/2.the_power_of_a_clear_result.mp3",
+              "number": 2
+            },
+            {
+              "id": "56c6eb3b-3bcb-4e36-921a-7565520ae82f",
+              "name": "Example: Nissan & Mr. K",
+              "isSample": false,
+              "trackTime": "4:57",
+              "duration": 297,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/3.example.nissan_mr_k.mp3",
+              "number": 3
+            },
+            {
+              "id": "3cd1c8c0-4005-4634-99df-6320a94fe9f3",
+              "name": "Simplify Your Life by Chunking",
+              "isSample": false,
+              "trackTime": "9:47",
+              "duration": 587,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/4.simplify_your_life_by_chunking.mp3",
+              "number": 4
+            },
+            {
+              "id": "0928ac7b-4f6a-49f0-b849-8d90d030cf27",
+              "name": "Chunking a Typical Day",
+              "isSample": false,
+              "trackTime": "8:51",
+              "duration": 531,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/5.chunking_a_typical_day.mp3",
+              "number": 5
+            },
+            {
+              "id": "ee643e1b-de5b-4387-97d0-2baa13803c06",
+              "name": "What RPM Will Give You",
+              "isSample": false,
+              "trackTime": "5:29",
+              "duration": 329,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/6.what_rpm_will_give_you.mp3",
+              "number": 6
+            },
+            {
+              "id": "feafa6dd-7362-4cf0-8f97-d29977029c05",
+              "name": "How to Use RPM Blocks",
+              "isSample": false,
+              "trackTime": "2:35",
+              "duration": 155,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/7.how_to_use_rpm_blocks.mp3",
+              "number": 7
+            },
+            {
+              "id": "ab96fccf-0349-40df-9be9-99afa7ec9522",
+              "name": "The Essence of RPM: A Clear Direction & Plenty of Choices",
+              "isSample": false,
+              "trackTime": "3:43",
+              "duration": 223,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/8.essenceofrpm.cleardirection_choices.mp3",
+              "number": 8
+            },
+            {
+              "id": "d67b4c3f-460e-4af6-8655-29ec94f49e75",
+              "name": "You Assignment: Adopt the Right Psychology",
+              "isSample": false,
+              "trackTime": "2:05",
+              "duration": 125,
+              "mediaType": "Audio",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_05/9.yr_assignment.adopt_the_right_psychology.mp3",
+              "number": 9
+            }
+          ],
+          "id": "d0445889-b3ed-4da2-be58-e0cc148b9145"
+        },
+        {
+          "title": "Day 6: The 5 Master Steps of RPM™ Planning",
+          "tracks": [
+            {
+              "id": "82b567eb-f200-4e8a-bebb-89444c0fb45a",
+              "name": "5 Steps to an Outstanding Day",
+              "isSample": false,
+              "trackTime": "4:46",
+              "duration": 286,
+              "mediaType": "Audio",
+              "number": 1,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/1.5_steps_to_an_outstanding_day.mp3"
+            },
+            {
+              "id": "71cfb194-0564-4f73-ae24-3c092cf85c29",
+              "name": "Step 1: Capture, Step 2: Create Your RPM Plan",
+              "isSample": false,
+              "trackTime": "6:08",
+              "duration": 368,
+              "mediaType": "Audio",
+              "number": 2,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/2.step_1.capture_step_2.create_an_rpm_plan.mp3"
+            },
+            {
+              "id": "74ac3c79-0c9f-4ec5-86d0-269a3ee0ef1e",
+              "name": "Step 3: Commit",
+              "isSample": false,
+              "trackTime": "1:49",
+              "duration": 109,
+              "mediaType": "Audio",
+              "number": 3,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/3.step_3.commit.mp3"
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/4.stp4.scheduleit_stp5.complt_meas_celebrate.mp3",
+              "id": "457b9b05-088a-4389-a52b-b1d12a462e6f",
+              "duration": 198,
+              "trackTime": "3:18",
+              "mediaType": "Audio",
+              "number": 4,
+              "name": "Step 4: Schedule, Step 5: Complete, Measure, Celebrate!",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/5.example.a_soccer_mom_uses_rpm.mp3",
+              "id": "3930fa7b-ac51-4efb-9e42-fd6a9191fbd4",
+              "duration": 999,
+              "trackTime": "16:39",
+              "mediaType": "Audio",
+              "number": 5,
+              "name": "Example: A Soccer Mom Uses RPM",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/6.the_soccer_mom_schedules_her_time.mp3",
+              "id": "5cc6cb37-3d06-4416-8f65-6b51733a8a77",
+              "duration": 284,
+              "trackTime": "4:44",
+              "mediaType": "Audio",
+              "number": 6,
+              "name": "The Soccer Mom Schedules Her Time",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/7.5_quick_tips_to_enhance_your_rpm_plan.mp3",
+              "id": "9f54134c-a8d7-4d45-86b0-3a2ef3ce29f1",
+              "duration": 252,
+              "trackTime": "4:12",
+              "mediaType": "Audio",
+              "number": 7,
+              "name": "5 Quick Tips to Enhance Your RPM Plan",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/8.the_soccer_mom_creates_new_results.mp3",
+              "id": "bc1a20ee-bcb0-4cf3-8d7e-9e6e4c943c86",
+              "duration": 544,
+              "trackTime": "9:04",
+              "mediaType": "Audio",
+              "number": 8,
+              "name": "The Soccer Mom Creates New Results",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/9.the_soccer_mom_utilizes_block_time.mp3",
+              "id": "8f4b2876-f7bc-4f0f-8ba5-1ff8a642f564",
+              "duration": 349,
+              "trackTime": "5:49",
+              "mediaType": "Audio",
+              "number": 9,
+              "name": "The Soccer Mom Utilizes Block Time",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/10.this_will_all_be_second_nature_soon.mp3",
+              "id": "987d4fa7-90a6-4de2-8483-46614895c2a3",
+              "duration": 81,
+              "trackTime": "1:21",
+              "mediaType": "Audio",
+              "number": 10,
+              "name": "This Will All Be Second Nature Soon",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_06/11.your_assignment.plan_your_day.mp3",
+              "id": "525108d9-6e93-41d5-8501-03ac4927b616",
+              "duration": 396,
+              "trackTime": "6:36",
+              "mediaType": "Audio",
+              "number": 11,
+              "name": "Your Assignment: Plan Your Day",
+              "isSample": false
+            }
+          ],
+          "id": "8d3daa74-8bbb-4b10-8137-5bc4b3a4eedd"
+        },
+        {
+          "title": "Day 7: Projects: Turning Dreams Into Reality",
+          "tracks": [
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_07/1.mastering_managing_projects.mp3",
+              "id": "588871b7-30e5-431e-bce6-4dc2f6877643",
+              "duration": 74,
+              "trackTime": "1:14",
+              "mediaType": "Audio",
+              "number": 1,
+              "name": "Mastering & Managing Projects",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_07/2.what_is_a_project.mp3",
+              "id": "bfeecaf3-03cf-4482-a10f-58125e8cfeb9",
+              "duration": 255,
+              "trackTime": "4:15",
+              "mediaType": "Audio",
+              "number": 2,
+              "name": "What Is a Project?",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_07/3_sample-project-sending-yr-son-to-college.mp3",
+              "id": "fefd765f-91e5-4664-a947-40089461872b",
+              "duration": 604,
+              "trackTime": "10:04",
+              "mediaType": "Audio",
+              "number": 3,
+              "name": "Sample Project: Sending Your Son to College",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_07/4.big_bad_dog_s_weight_loss_program.mp3",
+              "id": "298831c6-8d8c-4e0f-8003-e1eff86a7e18",
+              "duration": 919,
+              "trackTime": "15:19",
+              "mediaType": "Audio",
+              "number": 4,
+              "name": "Big Bad Dog's Weight Loss Program",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_07/5.ultimate_benefit.pathways_to_power.mp3",
+              "id": "e97b46af-9414-4089-ab3e-1980a4154ae9",
+              "duration": 456,
+              "trackTime": "7:36",
+              "mediaType": "Audio",
+              "number": 5,
+              "name": "Ultimate Benefit: Pathways to Power",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_07/6_project_planning_neecie_s_wedding.mp3",
+              "id": "02ae79e8-a073-4ca7-a337-75108d114bd1",
+              "duration": 684,
+              "trackTime": "11:24",
+              "mediaType": "Audio",
+              "number": 6,
+              "name": "Project Planning: Neecie's Wedding",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_07/7.the_5_levels_of_management.mp3",
+              "id": "221d796c-7131-4fcf-a6a2-67e04470cd31",
+              "duration": 344,
+              "trackTime": "5:44",
+              "mediaType": "Audio",
+              "number": 7,
+              "name": "The 5 Levels of Management",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_07/8.review_start_planning_a_project.mp3",
+              "id": "ae915ac3-40f6-4414-9e68-fe964254c1b0",
+              "duration": 231,
+              "trackTime": "3:51",
+              "mediaType": "Audio",
+              "number": 8,
+              "name": "Review & Starting a Project",
+              "isSample": false
+            }
+          ],
+          "id": "c1141e9e-bca3-401f-a85e-3f4df538994c"
+        },
+        {
+          "title": "Day 8: How to Get Started: The Weekly Planning Process",
+          "tracks": [
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/1.now_let_s_really_get_started.mp3",
+              "id": "3ff7130b-d20d-401b-b28c-5a33a7d66a7c",
+              "duration": 386,
+              "trackTime": "6:26",
+              "mediaType": "Audio",
+              "number": 1,
+              "name": "Now Let's Really Get Started",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/2.are_you_living_a_life_of_reaction.mp3",
+              "id": "ded3f3d2-b17b-4dde-87e5-36dbba2fb770",
+              "duration": 374,
+              "trackTime": "6:14",
+              "mediaType": "Audio",
+              "number": 2,
+              "name": "Are You Living a Life of Reaction?",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/3_exercise-get-certain-you-can-make-dreams-real.mp3",
+              "id": "af47259c-a060-45ce-81a8-ae3fc2466fe8",
+              "duration": 404,
+              "trackTime": "6:44",
+              "mediaType": "Audio",
+              "number": 3,
+              "name": "Exercise: Get Certain You Can Make Dreams Real",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/4.putting_it_all_together.mp3",
+              "id": "91ad1394-3d10-4264-a49b-1d7569435c01",
+              "duration": 471,
+              "trackTime": "7:51",
+              "mediaType": "Audio",
+              "number": 4,
+              "name": "Putting It All Together, Ingredients for a Life That Works",
+              "isSample": false
+            },
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/5.weekly_planning.mp3",
+              "id": "90432ba9-cee4-4fb2-b6b2-12f36ef55a05",
+              "duration": 252,
+              "trackTime": "4:12",
+              "mediaType": "Audio",
+              "number": 5,
+              "name": "The Weekly Planning Process",
+              "isSample": false
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "0:58",
+              "number": 6,
+              "duration": 58,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/6.stage_1.connect_to_your_driving_force.mp3",
+              "id": "22def9aa-9f33-48ff-8621-3037d4405fe2",
+              "name": "Stage 1: Connect to Your Driving Force",
+              "isSample": false
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "1:56",
+              "number": 7,
+              "duration": 116,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/7.stage_2.ownyourroles_goals_resources.mp3",
+              "id": "1cc160bc-975d-44f8-bdcf-cb1c274081e0",
+              "name": "Stage 2: Own Your Roles, Goals & Resources",
+              "isSample": false
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "11:14",
+              "number": 8,
+              "duration": 674,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/8.stage_3.create_your_rpm_master_plan.mp3",
+              "id": "19315852-3cc7-41da-81ae-0b721bce70a6",
+              "name": "Stage 3: Create Your RPM Master Plan",
+              "isSample": false
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "6:58",
+              "number": 9,
+              "duration": 418,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/9.stage_4.set_yourself_up_to_win.mp3",
+              "id": "0c7516b4-46c4-4990-b457-494ed7bd8c92",
+              "name": "Stage 4: Set Yourself Up to Win",
+              "isSample": false
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "7:28",
+              "number": 10,
+              "duration": 448,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_08/10.yrassignment.idyrdrivingforce_planyrwk.mp3",
+              "id": "9b46dc81-e14a-4695-ad46-b962ee3f414c",
+              "name": "Your Assignment: Identify Your Driving Force & Plan Your Week",
+              "isSample": false
+            }
+          ],
+          "id": "682a9ffb-4f3c-437c-a74c-9b2b06e286b5"
+        },
+        {
+          "title": "Day 9: The Power of Effective Decision Making",
+          "tracks": [
+            {
+              "mediaType": "Audio",
+              "trackTime": "2:33",
+              "number": 1,
+              "duration": 153,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/1.the_decision_making_model.mp3",
+              "id": "a2144c38-eda5-4e32-8b81-b439a7163e51",
+              "name": "The Decision Making Model"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "2:17",
+              "number": 2,
+              "duration": 137,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/2.the_power_of_decisions.mp3",
+              "id": "ac1cd4a9-9e8a-4736-b06a-ad0d9530e4d4",
+              "name": "The Power of Decisions"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "1:19",
+              "number": 3,
+              "duration": 79,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/3.3_decisions_you_re_constantly_making.mp3",
+              "id": "2cce1586-09f7-4423-8c5e-89b8e504c812",
+              "name": "3 Decisions You're Constantly Making"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "5:30",
+              "number": 4,
+              "duration": 330,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/4.why_people_avoid_making_decisions.mp3",
+              "id": "e3659611-1b15-43cc-89e4-e9d063430070",
+              "name": "Why People Avoid Making Decisions"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "3:49",
+              "number": 5,
+              "duration": 229,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/5.4_rules_for_decision_making.mp3",
+              "id": "2d950e04-d7fe-4305-b6f5-d91de2775275",
+              "name": "4 Rules for Decision Making"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "5:18",
+              "number": 6,
+              "duration": 318,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/6.oocemr.the6_stpdecision_mkgprocess.mp3",
+              "id": "208babf7-175f-4b76-b677-215799616ca2",
+              "name": "OOC/EMR: The 6 Step Process for Making Decisions"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "9:35",
+              "number": 7,
+              "duration": 575,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/7.HowRPMHelpedMeBein2PlacesatOnce.mp3",
+              "id": "a851b832-7794-4a9c-a95c-e9e051e5b5a6",
+              "name": "How RPM Helped Me Be in Two Places at Once"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "3:25",
+              "number": 8,
+              "duration": 205,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/8.the_decision_making_process.mp3",
+              "id": "f17f5c04-813b-4bf7-b829-dc61ab1a407e",
+              "name": "The Decision Making Process"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "2:23",
+              "number": 9,
+              "duration": 143,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/9.what_are_the_options.mp3",
+              "id": "07e3a413-44c3-484a-a373-3baa383104da",
+              "name": "What Are the Options?"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "9:33",
+              "number": 10,
+              "duration": 573,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/10.determineconseqs_evaluateeachoption.mp3",
+              "id": "d3a87719-760b-4e90-a10a-72290701c662",
+              "name": "Determine the Consequences & Evaluate Each Option"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "0:45",
+              "number": 11,
+              "duration": 45,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/11.eliminate_options_that_won_t_work.mp3",
+              "id": "b8d1c3f9-d7c3-4f22-9923-8a3a55f4b6f8",
+              "name": "Eliminate Options That Won't Work"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "3:11",
+              "number": 12,
+              "duration": 191,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/12.MitigateDownsidesofRemainingOptions.mp3",
+              "id": "21504523-2fbf-441a-a806-d9dbe591c189",
+              "name": "Mitigate the Downsides of the Remaining Options"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "8:28",
+              "number": 13,
+              "duration": 508,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/13.evaluate_your_alternative_solutions.mp3",
+              "id": "7c95e7eb-3aff-41c0-b001-b2396a9ab8e3",
+              "name": "Evaluate Your Alternative Solutions"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "2:07",
+              "number": 14,
+              "duration": 127,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/14.resolve_visualizeresult_setyrselfuptowin.mp3",
+              "id": "c72ed84a-68dd-498d-83dd-6645bbf23305",
+              "name": "Resolve What You'll Do: Visualize the Results & Set Yourself up to Win"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "14:41",
+              "number": 15,
+              "duration": 881,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/15.a_happy_ending.mp3",
+              "id": "d55d4aa1-d133-4cb8-9055-c7f97bce1d0f",
+              "name": "A Happy Ending"
+            },
+            {
+              "mediaType": "Audio",
+              "trackTime": "2:31",
+              "number": 16,
+              "duration": 151,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_09/16.YrAssignment.UseOOCEMRtoMkaDecision.mp3",
+              "id": "f870dc22-579f-4575-950a-86c6b746dfa4",
+              "name": "Your Assignment: Use OOC/EMR to Make a Decision"
+            }
+          ],
+          "id": "7004e616-42f2-43b8-99fe-5d7f5a5bed97"
+        },
+        {
+          "title": "Day 10: The Ultimate Victory: Celebrating Your Life",
+          "tracks": [
+            {
+              "id": "7c0865e1-9f77-4bd7-bb0e-7de20e8beee9",
+              "name": "Introduction to the Emotional Flood",
+              "mediaType": "Audio",
+              "duration": 590,
+              "trackTime": "9:50",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/1.introduction_to_the_emotional_flood.mp3",
+              "isSample": false,
+              "number": 1
+            },
+            {
+              "id": "a3b2506b-dc67-4673-bc21-500af2d1ec5f",
+              "name": "Step 1: \"Blow Out\" the Challenging Times",
+              "mediaType": "Audio",
+              "duration": 210,
+              "trackTime": "3:30",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/2.step_1.blow_out_the_challenging_time.mp3",
+              "isSample": false,
+              "number": 2
+            },
+            {
+              "id": "07cd704f-e750-4139-b9d0-d7de30ca3c9d",
+              "name": "Step 2: Flood Yourself with Great Memories",
+              "mediaType": "Audio",
+              "duration": 893,
+              "trackTime": "14:53",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/3.step_2.floodyourselfwithgreatmemories.mp3",
+              "isSample": false,
+              "number": 3
+            },
+            {
+              "id": "7a01a51f-807a-4d98-9b03-f01b062b8b26",
+              "name": "Step 3: Step into the Future",
+              "mediaType": "Audio",
+              "duration": 586,
+              "trackTime": "9:46",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/4.step_3.step_into_the_future.mp3",
+              "isSample": false,
+              "number": 4
+            },
+            {
+              "id": "cd5c1852-8618-4937-a94c-2e5c9c77e588",
+              "name": "More Time in the Zone: Create Magic Moments",
+              "mediaType": "Audio",
+              "duration": 162,
+              "trackTime": "2:42",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/5.MoreTimeintheZone.CreateMagicMoments.mp3",
+              "isSample": false,
+              "number": 5
+            },
+            {
+              "id": "843c1ca0-2d8b-4da3-bee5-695c162f834d",
+              "name": "How Will You Play the Game: Your Code of Conduct",
+              "mediaType": "Audio",
+              "duration": 141,
+              "trackTime": "2:21",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/6.HowWillYouPlaytheGame.YrCodeofConduct.mp3",
+              "isSample": false,
+              "number": 6
+            },
+            {
+              "id": "880a10a2-fbd4-4825-bd05-4699b5736b75",
+              "name": "A Terrible Day in Milwaukee",
+              "mediaType": "Audio",
+              "duration": 395,
+              "trackTime": "6:35",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/7.a_terrible_day_in_milwaukee.mp3",
+              "isSample": false,
+              "number": 7
+            },
+            {
+              "id": "493ea267-79ea-480f-97dd-e6601a57ff1f",
+              "name": "How Ben Franklin Turned My Life Around",
+              "mediaType": "Audio",
+              "duration": 313,
+              "trackTime": "5:13",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/8.how_ben_franklin_turned_my_life_around.mp3",
+              "isSample": false,
+              "number": 8
+            },
+            {
+              "id": "b0e1b649-6364-4c66-8064-219dd9a83cd7",
+              "name": "Signing Books at the Mall",
+              "mediaType": "Audio",
+              "duration": 646,
+              "trackTime": "10:46",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/9.signing_books_at_the_mall.mp3",
+              "isSample": false,
+              "number": 9
+            },
+            {
+              "id": "10ae6d01-0f24-4b4d-ab38-74a159f82eed",
+              "name": "You Final Assignment: Make Your Code Of Conduct",
+              "mediaType": "Audio",
+              "duration": 200,
+              "trackTime": "3:20",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/10.YrFinalAssignment.MakeYrCodeofConduct.mp3",
+              "isSample": false,
+              "number": 10
+            },
+            {
+              "id": "aa3fdd38-53c5-4a80-b012-92bc1a70aeaa",
+              "name": "One Last Story",
+              "mediaType": "Audio",
+              "duration": 148,
+              "trackTime": "2:28",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/time_of_your_life/day_10/11.one_last_story.mp3",
+              "isSample": false,
+              "number": 11
+            }
+          ],
+          "id": "16581d46-b110-46c2-b82b-510ae6b05657"
+        }
+      ],
+      "sku": "944-00-20",
+      "productId": "com.tonyrobbins.breakthrough.thetimeofyourlife",
+      "coverImage": {
+        "url": "https://d13o33kiuimtd.cloudfront.net/covers/1080/time-of-your-life.jpg"
+      },
+      "uuid": "680e71ab-c50d-4dac-a5b9-bcf96efc3ad7",
+      "longDescription": "**Access additional resources for this audio program, including a printable workbook, in your Tony Robbins Members Portal.**\n\nThe Time of Your Life® is a 10-day program to help you create more time for what matters to you. Using the scientifically-proven Rapid Planning Method® (RPM™), you will learn Tony Robbins’ proprietary strategies for managing dozens of businesses, his personal relationships and his strenuous schedule on the road.\n\nYou will:\n* Develop certainty that you are in direct control of every area of your life\n* Vanquish patterns of stress and overwhelm forever\n* Replace your \"to-do\" list with a daily plan that guarantees success\n* Create a powerful sense of purpose, drive and fulfillment\n* Achieve balance in your personal life and career\n\nFree yourself from endless \"to-do\" lists and instead focus on purposeful action that drives consistent, meaningful results.\n\nYou can’t create more time, but with this program, you can make time for what really matters today!\n\nWant even more training? Unlock access to Tony’s 8 core programs on Breakthrough plus additional live training sessions to take what you learn even deeper. For just $97 a month you can have access to over 100 hours of Tony’s best programs, monthly live trainings from his top coaches, access to a private Facebook group for accountability from your peers... AND LIVE TRAINING FROM TONY HIMSELF 3 TIMES A YEAR!\n\n[Tap here](https://tr.tonyrobbins.com/inner-circle40677748) to learn more and join Tony Robbins Inner Circle today.",
+      "color": "#00C0AE"
+    },
+    {
+      "name": "Time of Your Life Mini-Course",
+      "collections": [],
+      "longDescription": "An Introduction to the Rapid Planning Method\\xAE : 3 Simple Steps to Maximize Your Results & Fulfillment.\n\n**Access additional resources for this audio program, including a printable workbook, in your Tony Robbins Members Portal.**\n\nWant even more training? Unlock access to Tony’s 8 core programs on Breakthrough plus additional live training sessions to take what you learn even deeper. For just $97 a month you can have access to over 100 hours of Tony’s best programs, monthly live trainings from his top coaches, access to a private Facebook group for accountability from your peers... AND LIVE TRAINING FROM TONY HIMSELF 3 TIMES A YEAR!\n\n[Tap here](https://tr.tonyrobbins.com/inner-circle40677748) to learn more and join Tony Robbins Inner Circle today.",
+      "sku": "000-00-00",
+      "category": "Peak Performance",
+      "color": "#14AECF",
+      "productId": "com.tonyrobbins.breakthrough.timeofyourlifeminicourse",
+      "contentType": "Audio & Video",
+      "sessions": [
+        {
+          "title": "Time of Your Life Mini-Course - Part 1",
+          "tracks": [
+            {
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/pcc-2020/02-time-of-your-life-mini-course/pt1-audio/1.intro-to-rpm.the-fastest-way-to-results.mp3",
+              "isSample": false,
+              "trackTime": "24:57:00",
+              "name": "Introduction to RPM™: The Fastest Way to Results",
+              "number": 1,
+              "mediaType": "Audio",
+              "duration": 89820,
+              "id": "805fba2a-7911-4b4a-9e34-7349c188cb8c"
+            },
+            {
+              "name": "The Power of Focus & a Clear Vision",
+              "mediaType": "Audio",
+              "number": 2,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/pcc-2020/02-time-of-your-life-mini-course/pt1-audio/2.the-power-of-focus-a-clear-vision.mp3",
+              "duration": 1364,
+              "trackTime": "22:44",
+              "id": "dc2c69ad-1fad-42c2-8dcc-432e7ce92209"
+            },
+            {
+              "name": "Steps 1 & 2: Focus on Results & Purpose",
+              "mediaType": "Audio",
+              "number": 3,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/pcc-2020/02-time-of-your-life-mini-course/pt1-audio/3.steps-1-2.focus-on-results-purpose.mp3",
+              "duration": 734,
+              "trackTime": "12:14",
+              "id": "8baf8e08-2f21-49b3-b863-2d87c928aef3"
+            },
+            {
+              "name": "Step 3: Create a Massive Action Plan",
+              "mediaType": "Audio",
+              "number": 4,
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/pcc-2020/02-time-of-your-life-mini-course/pt1-audio/4.step-3.create-a-massive-action-plan-.mp3",
+              "duration": 982,
+              "trackTime": "16:22",
+              "id": "5976e589-b272-4ec8-acff-912728e7840b"
+            }
+          ],
+          "id": "8e63a809-c6a2-4d46-80a9-a77cf1659da2"
+        },
+        {
+          "title": "Time of Your Life Mini-Course - Part 2",
+          "tracks": [
+            {
+              "name": "3 Steps to Take Control of Your Life",
+              "number": 1,
+              "mediaType": "Video",
+              "isSample": false,
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/pcc-2020/02-time-of-your-life-mini-course/pt2-video/file/playlist.m3u8",
+              "duration": 152880,
+              "trackTime": "42:28:00",
+              "id": "fb5667c6-ac24-4885-8f26-82b02e53272d"
+            }
+          ],
+          "id": "f5bd68b5-f248-44b5-8adc-e857572810cc"
+        }
+      ],
+      "shortDescription": "An Introduction to the Rapid Planning Method® : 3 Simple Steps to Maximize Your Results & Fulfillment",
+      "uuid": "f0e23e5b-63a6-4585-ad6e-661ab8e918e4",
+      "coverImage": {
+        "url": "https://d13o33kiuimtd.cloudfront.net/covers/1080/time-of-your-life.jpg"
+      }
+    },
+    {
+      "name": "RPM FAST TRACK",
+      "collections": [],
+      "longDescription": "The Rapid Planning Method for Creating an Extraordinary Life.\n\n**Access additional resources for this audio program, including a printable workbook, in your Tony Robbins Members Portal.**\n\nWant even more training? Unlock access to Tony’s 8 core programs on Breakthrough plus additional live training sessions to take what you learn even deeper. For just $97 a month you can have access to over 100 hours of Tony’s best programs, monthly live trainings from his top coaches, access to a private Facebook group for accountability from your peers... AND LIVE TRAINING FROM TONY HIMSELF 3 TIMES A YEAR!\n\n[Tap here](https://tr.tonyrobbins.com/inner-circle40677748) to learn more and join Tony Robbins Inner Circle today.",
+      "sku": "944-00-25",
+      "category": "Overall",
+      "color": "#14AECF",
+      "productId": "com.tonyrobbins.breakthrough.rpmminicourse",
+      "contentType": "Audio & Video",
+      "sessions": [
+        {
+          "title": "The Power of RPM: Designing a Life on Your Terms",
+          "id": "f82d432f-f454-4a69-a829-2a071a8aced1",
+          "tracks": [
+            {
+              "name": "Purpose-driven focus creates lasting results.",
+              "trackTime": "27:24:00",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/01_introduction_to_rpm.mp4",
+              "id": "28ea7784-ff8f-4706-8649-9286569e849b",
+              "isSample": false,
+              "number": 1,
+              "mediaType": "Video",
+              "duration": 1644
+            },
+            {
+              "name": "Purpose-driven focus creates lasting results - Audio",
+              "trackTime": "27:24",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/mp3/01_audio_introduction_to_rpm.mp3",
+              "id": "2b0a1c5e-3f4d-4b7a-8c6e-9f5d8c1e2b3a",
+              "isSample": false,
+              "number": 2,
+              "mediaType": "Audio",
+              "duration": 1644
+            }
+          ]
+        },
+        {
+          "title": "Why Your Current Planning System Is Failing You (And What to Do Instead)",
+          "id": "87a154a6-2af7-4f35-a4eb-9b7fe77e3b3c",
+          "tracks": [
+            {
+              "name": "Time management is life management",
+              "trackTime": "32:04:00",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/02_how_do_you_currently_plan.mp4",
+              "id": "e5820e39-f8ec-444f-8320-25caae3cbbeb",
+              "isSample": false,
+              "number": 1,
+              "mediaType": "Video",
+              "duration": 1924
+            },
+            {
+              "name": "Time management is life management - Audio",
+              "trackTime": "32:04",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/mp3/02_audio_how_do_you_currently_plan.mp3",
+              "id": "a2c7b93e-4f15-48d6-b5e1-79d284c06fa7",
+              "isSample": false,
+              "number": 2,
+              "mediaType": "Audio",
+              "duration": 1924
+            }
+          ]
+        },
+        {
+          "title": "The 3 Simple Questions That Will Instantly Transform Your Results",
+          "id": "09827d86-6aa1-438d-af1e-20b6301582e2",
+          "tracks": [
+            {
+              "name": "Clear targets fuel compelling achievement",
+              "trackTime": "29:07:00",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/03_the_3_questions_of_planning_rpm.mp4",
+              "id": "7ba5bf9a-9db3-451d-9a40-cfe2b2eeb7ff",
+              "isSample": false,
+              "number": 1,
+              "mediaType": "Video",
+              "duration": 1747
+            },
+            {
+              "name": "Clear targets fuel compelling achievement - Audio",
+              "trackTime": "29:07",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/mp3/03_audio_the_3_questions_of_planning.mp3",
+              "id": "c4e1e7c8-9b51-4a0d-8741-437a69895d6c",
+              "isSample": false,
+              "number": 2,
+              "mediaType": "Audio",
+              "duration": 1747
+            }
+          ]
+        },
+        {
+          "title": "The RPM System in Action: From Idea to Execution",
+          "id": "a94d0edc-8f85-462e-bda2-b1f9a1b75c2b",
+          "tracks": [
+            {
+              "name": "Turn chaos into laser-focused clarity",
+              "trackTime": "21:56:00",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/04_creating_an_rpm_block_the_foundation_of_planning.mp4",
+              "id": "605c04a5-d885-485e-8153-23edfa2affab",
+              "isSample": false,
+              "number": 1,
+              "mediaType": "Video",
+              "duration": 1316
+            },
+            {
+              "name": "Turn chaos into laser-focused clarity - Audio",
+              "trackTime": "21:56",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/mp3/04_audio_creating_an_rpm_block_the_foundation_of_planning.mp3",
+              "id": "f8d1a3b7-6e25-48c9-a193-507fd9c13e24",
+              "isSample": false,
+              "number": 2,
+              "mediaType": "Audio",
+              "duration": 1316
+            }
+          ]
+        },
+        {
+          "title": "Leverage: The Key to Time, Freedom & Success",
+          "id": "56b117fb-579f-4384-a219-188194728cd7",
+          "tracks": [
+            {
+              "name": "Delegate strategically to multiply success",
+              "trackTime": "27:03:00",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/05_the_power_of_leverage.mp4",
+              "id": "f111ee61-363d-4d4a-9634-77d8f563f4fc",
+              "isSample": false,
+              "number": 1,
+              "mediaType": "Video",
+              "duration": 1623
+            },
+            {
+              "name": "Delegate strategically to multiply success - Audio",
+              "trackTime": "27:03",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/mp3/05_audio_the_power_of_leverage.mp3",
+              "id": "d9c2e5a4-b378-49f1-a6b0-825417d6e93c",
+              "isSample": false,
+              "number": 2,
+              "mediaType": "Audio",
+              "duration": 1623
+            }
+          ]
+        },
+        {
+          "title": "The Blueprint for an Extraordinary Life: Time, Focus & the Science of Feeling Good",
+          "id": "43b3b752-106b-4742-9114-74eea9e83160",
+          "tracks": [
+            {
+              "name": "Direct focus to where fulfillment truly lives",
+              "trackTime": "19:19:00",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/06_time_targets.mp4",
+              "id": "b57e85c6-fcf0-4b2a-8388-e1b763119ad4",
+              "isSample": false,
+              "number": 1,
+              "mediaType": "Video",
+              "duration": 1159
+            },
+            {
+              "name": "Direct focus to where fulfillment truly lives - Audio",
+              "trackTime": "19:19",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/mp3/06_audio_time_targets.mp3",
+              "id": "e7d6b9c8-a542-47f3-9e10-8d5bf2c31a45",
+              "isSample": false,
+              "number": 2,
+              "mediaType": "Audio",
+              "duration": 1159
+            }
+          ]
+        },
+        {
+          "title": "Winning the Game of Life: Mastering RPM for Long-Term Success",
+          "id": "6f991c74-d7d7-4454-85cf-3028fede0bf0",
+          "tracks": [
+            {
+              "name": "Play life by your rules",
+              "isSample": false,
+              "trackTime": "23:20:00",
+              "mediaType": "Video",
+              "number": 1,
+              "id": "323be8fb-d0a8-4325-83f5-47b32cbc83e0",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/07_winning_the_game_of_life.mp4",
+              "duration": 1400
+            },
+            {
+              "name": "Play life by your rules - Audio",
+              "isSample": false,
+              "trackTime": "23:20",
+              "mediaType": "Audio",
+              "number": 2,
+              "id": "b8a3f4d2-c7e9-4156-b201-3f9a58e72d8c",
+              "mediaUrl": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/mp3/07_audio_winning_the_game_of_life.mp3",
+              "duration": 1400
+            }
+          ]
+        }
+      ],
+      "shortDescription": "The Rapid Planning Method for Creating an Extraordinary Life",
+      "uuid": "9eb35baa-542c-4d1b-8f46-8d9f16dca7b8",
+      "coverImage": {
+        "url": "https://d13o33kiuimtd.cloudfront.net/rpm_minicourse/images/RPM+Fast+track_1080x1080.png"
+      }
+    }
+  ]
+}

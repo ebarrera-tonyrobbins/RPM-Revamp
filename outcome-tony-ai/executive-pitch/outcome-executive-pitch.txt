@@ -1,0 +1,111 @@
+Internal Executive Pitch
+“Stop managing your list. Start living your plan.”
+
+The product isn't a calendar tool, it's a life planner that asks the right questions before it touches
+your week
+
+
+Product: OUTCOME™ (Integrated RPM Execution System inside Tony AI)
+
+The Problem
+Most subscribers treat AI coaching as reactive—they open the app when they feel stuck, have a
+strong conversation, and then go right back to a calendar packed with low-leverage work.
+Meanwhile, standard productivity and AI calendar apps only make users more efficient at the
+wrong tasks. They schedule motion, not progress.
+
+The Product Solution
+OUTCOME™ brings Tony Robbins’ Rapid Planning Method (RPM) directly into Tony AI as an
+execution system that asks the hard questions before it ever touches a user's week.
+
+  ●​ 3-Minute Weekly Kickoff: Voice-first intake where the user brain-dumps priorities. Tony
+     AI extracts the Outcome (what they want), Purpose (why it matters), and Massive
+     Action Plan (the highest-leverage moves).
+  ●​ Calendar-Aware Planning: Connects to the user’s existing calendar, flags conflicts and
+     low-leverage time drains, and proposes protected time blocks for one-tap approval.
+  ●​ Rules & Excuses Detection: Uses behavioral signals—such as tasks rolled over three
+     times or a calendar with zero hours allocated to a stated #1 priority—to surface the
+     limiting stories stalling execution.
+
+Why Only Tony AI Can Build This
+Capability               AI Calendar Tools        Generic AI Chatbots        OUTCOME™ in Tony
+                         (Motion, Reclaim)                                   AI
+Core Job                 Auto-fills open calendar Answers ad-hoc             Aligns calendar to real
+                         slots                    prompts                    outcomes
+Methodology              Task-list optimization None                         Tony Robbins’ RPM
+                                                                             framework
+Accountability           Reschedules missed          Waits to be asked       Calls out patterns,
+                         tasks silently                                      rules, and excuses
+Habit Loop               Daily task triage           Sporadic / reactive     Weekly design + daily
+                                                                             execution check-in
+
+
+
+The Differentiator: Tony AI spots the rules and excuses holding you back. It's the daily
+execution layer.
+
+Strategic & Business Impact
+  ●​ Retention Engine: Anchors a recurring Sunday/Monday planning ritual tied directly to the
+     user's real calendar—making Tony AI much harder to cancel than a standalone chat tool.
+  ●​ Persistent Context: Every weekly RPM session enriches Tony AI's memory with
+     concrete goals, deadlines, and behavioral patterns, improving the quality of every
+     coaching conversation that follows.
+  ●​ Ecosystem Bridge: Creates a natural, high-intent handoff to Results Coaching and live
+     events when a user repeatedly stalls on a major outcome and needs human
+     accountability.
+
+V1 Scope & Success Metrics
+  ●​ MVP Scope: Google/Apple Calendar read-and-propose sync, 3-minute voice-to-RPM
+     weekly flow, MAP task list, and two automated intervention triggers (3x task rollover and
+     calendar-to-outcome mismatch).
+  ●​ Target Metrics: Weekly Active Planners (% of active subscribers completing a weekly
+     RPM), 30- and 90-day retention lift vs. chat-only cohorts, and weekly MAP completion
+     rate.
+
+App Store Feature Announcement
+Promotional Text (137 characters — within 170-character App Store
+limit)
+Meet OUTCOME™—built on Tony Robbins’ Rapid Planning Method. Lock in what matters, cut
+the busywork, and build a week around real results.
+
+What’s New (Release Notes)
+Introducing OUTCOME™ — Plan Your Week by Design
+Most planning tools just make you faster at the wrong things. You end the week exhausted, with
+a full calendar and nothing that actually moved the needle.
+OUTCOME™ is a new execution system built directly into Tony AI, powered by Tony Robbins’
+Rapid Planning Method. Before it ever touches your schedule, it locks in the three questions
+that matter:
+   ●​ What do you actually want?
+   ●​ Why does it matter?
+   ●​ What’s the one move that gets you there?
+How it works:
+   ●​ Plan in 3 minutes: Talk through your week—Tony AI turns messy priorities into a clear
+        Outcome, Purpose, and Massive Action Plan (MAP).
+   ●​ Protect your time: Connect your calendar to spot low-leverage busywork and approve
+        protected focus blocks with one tap.
+   ●​ Spot what’s holding you back: When a key move keeps slipping or your calendar
+     doesn't match your goals, Tony AI calls out the pattern and helps you break it.
+Fewer tasks. Higher leverage. Open the app to build your first week with OUTCOME™.
+
+In-App Launch Modal Copy
+  ●​ Headline: Stop scheduling busywork.
+  ●​ Body: Meet OUTCOME™—Tony Robbins’ Rapid Planning Method, built into Tony AI.
+     Answer three hard questions, sync your calendar, and turn scattered to-dos into a
+     Massive Action Plan you’ll actually finish.
+  ●​ Primary CTA: Plan My Week
+  ●​ Secondary CTA: Not Now
+
+
+Meet your new life planner
+
+OUTCOME ™
+The product isn't a calendar tool, it's a life planner that asks the right questions
+before it touches your week.
+
+It's built on the Rapid Planning Method, it asks what you want and why before
+scheduling anything, it reads your calendar, plans around your real outcomes,
+and spots the rules and excuses holding you back.
+
+The Result:
+More clarity, more certainty, more progress, a life planned by design in the palm
+of your hand.
+
