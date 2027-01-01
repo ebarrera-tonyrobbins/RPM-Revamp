@@ -771,3 +771,17 @@ Maps original workspace files to their location in this repository. Files with i
 | toyl-final-recap/published.txt | [quizzes/final-recap-set-1/published.canvas.tsx](quizzes/final-recap-set-1/published.canvas.tsx) |
 | toyl-final-recap/questions.json | [quizzes/final-recap-set-1/earlier-draft-questions.json](quizzes/final-recap-set-1/earlier-draft-questions.json) |
 | toyl-notes/toyl-course-notes.md | [notes/esteban-course-notes/toyl-course-notes.md](notes/esteban-course-notes/toyl-course-notes.md) |
+
+## Added after the original pack
+
+These files were collected later. They were not part of the original workspace mapping above.
+
+| Original file | Repository file |
+|---|---|
+| RPM26 Manual - interactive.pdf | [course/source-pdfs/rpm26-manual-interactive.pdf](course/source-pdfs/rpm26-manual-interactive.pdf) |
+| RPM26 Manual - interactive.pdf (page-by-page text) | [course/reading/rpm-2026-manual/rpm26-manual-interactive.md](course/reading/rpm-2026-manual/rpm26-manual-interactive.md) |
+| RPM Digital Workbook 2026.pdf | Same file as RPM26 Manual - interactive.pdf; stored once at [course/source-pdfs/rpm26-manual-interactive.pdf](course/source-pdfs/rpm26-manual-interactive.pdf) |
+| RPM_Oct_2026_Master_Calendar_V3.pdf | [course/source-pdfs/rpm-oct-2026-master-calendar-v3.pdf](course/source-pdfs/rpm-oct-2026-master-calendar-v3.pdf) |
+| RPM_Oct_2026_Master_Calendar_V3.pdf (extracted text) | [research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md) |
+| RPM25 Manual_Digital.pdf | [course/source-pdfs/rpm25-manual-digital.pdf](course/source-pdfs/rpm25-manual-digital.pdf) |
+| RPM25 Manual_Digital.pdf (page-by-page text) | [course/reading/rpm-2025-manual/rpm25-manual-digital.md](course/reading/rpm-2025-manual/rpm25-manual-digital.md) |

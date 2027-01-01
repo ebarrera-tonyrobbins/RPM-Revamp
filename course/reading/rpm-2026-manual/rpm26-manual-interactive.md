@@ -1,9 +1,10 @@
 # RPM26 Manual (interactive) — "Master Your Time & Design Your Life", 2026 RPM workbook
 
 **Source:** Slack file "RPM26 Manual - interactive.pdf" (F0B43BMQBNJ), https://rriteam.slack.com/files/U0BNGU5HBJN/F0B43BMQBNJ/rpm26_manual_-_interactive.pdf — 188 pages, 3.8 MB, uploaded May 15, 2026.  
+**Original PDF:** [course/source-pdfs/rpm26-manual-interactive.pdf](../../source-pdfs/rpm26-manual-interactive.pdf).  
 **Duplicate:** Slack file "RPM Digital Workbook 2026.pdf" (F0CBBP6UQCV), https://rriteam.slack.com/files/U0BNGU5HBJN/F0CBBP6UQCV/rpm_digital_workbook_2026.pdf — same size (4,031,267 bytes) and identical extracted text; stored once.  
 **Copyright line in the manual:** "Copyright © 1999 - 2026 by Robbins Research International, Inc. (RRI). … Updated May 2026."  
-**Extraction:** text extracted by the Slack connector, January 1, 2027. Layout and images are not included, and the original PDF binary could not be downloaded (the connector returns extracted text for PDFs), so there is no PDF in course/source-pdfs/. Page markers are PDF page numbers. Multi-column pages may read out of visual order.
+**Extraction:** text extracted by the Slack connector, January 1, 2027. This file is the page-by-page text. Open the original PDF for layout and images. Page markers are PDF page numbers. Multi-column pages may read out of visual order.
 
 ## Contents (as printed on PDF page 3)
 

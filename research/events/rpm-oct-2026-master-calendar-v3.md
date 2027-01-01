@@ -1,7 +1,8 @@
 # RPM October 2026 Master Calendar V3 — event run-of-show
 
 **Source:** Slack file "RPM_Oct_2026_Master_Calendar_V3.pdf" (F0CBKFA2ZN1), https://rriteam.slack.com/files/U0BNGU5HBJN/F0CBKFA2ZN1/rpm_oct_2026_master_calendar_v3.pdf — 2 pages, 532 KB, posted by Alex Hoisington in his DM with Esteban on Oct 23, 2026.  
-**Extraction:** text extracted by the Slack connector, January 1, 2027. Layout and images are not included; the PDF binary was not downloaded. This is a table, so columns (times in ET and JST, durations, segments) may be interleaved in the text order. Marked "FOR INTERNAL USE ONLY" in the document.
+**Original PDF:** [course/source-pdfs/rpm-oct-2026-master-calendar-v3.pdf](../../course/source-pdfs/rpm-oct-2026-master-calendar-v3.pdf).  
+**Extraction:** text extracted by the Slack connector, January 1, 2027. This file is the extracted text. Open the original PDF for layout. This is a table, so columns (times in ET and JST, durations, segments) may be interleaved in the text order. Marked "FOR INTERNAL USE ONLY" in the document.
 
 ---
 

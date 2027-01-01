@@ -11,7 +11,7 @@ RPM course material and product context for rebuilding RPM, Tony Robbins' Rapid 
 3. Go to [course/](course/) for the original course material. [course/INDEX.md](course/INDEX.md) lists every audio track and reading document.
 4. Use notes, quizzes, and product documents as secondary material.
 
-**Course material wins if it conflicts with any notes or product document.** The **Time of Your Life (TOYL) main course is the primary reference**; its audio transcripts come first. The TOYL Mini-Course, the 2025 RPM guide, RPM Fast Track, and the 2026 RPM workbook text are secondary. Keep course content separate from product notes.
+**Course material wins if it conflicts with any notes or product document.** The **Time of Your Life (TOYL) main course is the primary reference**; its audio transcripts come first. The TOYL Mini-Course, the 2025 RPM guide, RPM Fast Track, the 2025 RPM manual, and the 2026 RPM workbook are secondary. Keep course content separate from product notes.
 
 **Product documents, brainstorms, mockups, and handoffs are drafts.** They are not an approved brief or decided scope, even when a filename contains "brief" or "decisions." The old RPM app is food for thought only, not the design reference.
 
@@ -26,8 +26,9 @@ RPM course material and product context for rebuilding RPM, Tony Robbins' Rapid 
 | [rpm-master-context.md](rpm-master-context.md) | Consolidated, cited summary of the three courses. Distilled, not verbatim. |
 | [course/transcripts/](course/transcripts/) | **Course, verbatim transcription.** 134 machine-transcribed audio tracks: TOYL main course (10 days, 123 tracks), TOYL Mini-Course (4 tracks), and RPM Fast Track (7 tracks). Occasional transcription errors are possible. |
 | [course/reading/](course/reading/) | **Course, converted from the originals.** 35 Markdown documents: the TOYL workbook and summary cards, the Mini-Course workbook, and the RPM Fast Track guide, plus 98 page images in figures/. |
-| [course/reading/rpm-2026-manual/](course/reading/rpm-2026-manual/rpm26-manual-interactive.md) | **Course, extracted text.** 2026 RPM workbook ("Master Your Time & Design Your Life", 188 pages). Text only; layout and images are not included. |
-| [course/source-pdfs/](course/source-pdfs/) | **Course originals.** The four original workbook and guide PDFs. |
+| [course/reading/rpm-2025-manual/](course/reading/rpm-2025-manual/rpm25-manual-digital.md) | **Course, extracted text.** 2025 RPM manual ("Master Your Time & Design Your Life", 218 pages). Different from the 49-page Fast Track guide. Original PDF: [course/source-pdfs/rpm25-manual-digital.pdf](course/source-pdfs/rpm25-manual-digital.pdf). |
+| [course/reading/rpm-2026-manual/](course/reading/rpm-2026-manual/rpm26-manual-interactive.md) | **Course, extracted text.** 2026 RPM workbook ("Master Your Time & Design Your Life", 188 pages). Original PDF: [course/source-pdfs/rpm26-manual-interactive.pdf](course/source-pdfs/rpm26-manual-interactive.pdf). |
+| [course/source-pdfs/](course/source-pdfs/) | **Course originals.** Workbook and guide PDFs, plus the 2025 and 2026 RPM manuals and the Oct 2026 master calendar PDF. |
 | [course/source/](course/source/) | Course catalog metadata for these three courses, audio and reading indexes, text/XML extractions of the PDFs, and Slack text extractions of the 2026 manual and the Oct 2026 master calendar. |
 | [course/tools/](course/tools/README.md) | Archived scripts used to create the course collection, and manual conversion corrections. |
 | [course/INDEX.md](course/INDEX.md) | Index of transcripts and reading documents. |
@@ -38,7 +39,7 @@ RPM course material and product context for rebuilding RPM, Tony Robbins' Rapid 
 | [product/revamp-decisions-and-direction-log.md](product/revamp-decisions-and-direction-log.md) | **Product draft.** Dated record of revamp decisions and direction, with sources. Separate from [product/decisions-log.md](product/decisions-log.md). |
 | [quizzes/](quizzes/README.md) | **Learning material derived from the courses.** Daily, mixed, and final recap TOYL quizzes, question banks, and coverage maps. |
 | [design/](design/figma-references.md) | Earlier RPM Figma references and the 2025 #rpm-app-design history. Old-app history, not the design reference. |
-| [research/](research/old-app/help-center/README.md) | Old-app research (support, dev history, Help Center), Slack threads on naming, AI training, feedback and visual direction, event calendar, and Esteban's inspiration saves. Food for thought only. |
+| [research/](research/old-app/help-center/README.md) | Old-app research (support, dev history, Help Center), Slack threads on naming, AI training, feedback and visual direction, event calendar text ([research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md); original PDF: [course/source-pdfs/rpm-oct-2026-master-calendar-v3.pdf](course/source-pdfs/rpm-oct-2026-master-calendar-v3.pdf)), and Esteban's inspiration saves. Food for thought only. |
 | [meetings/](meetings/) | Granola meeting notes about RPM (Dec 4–16, 2026). AI summaries; transcripts were not available. |
 | [reviews/](reviews/README.md) | Reviews of the RPM-in-Tony-AI prototype and Claude mockups, and the RRI ecosystem map. Working notes. |
 | [outcome-tony-ai/](outcome-tony-ai/README.md) | **Drafts for a separate initiative.** OUTCOME™, the integration of RPM into Tony AI: research, executive pitch, feedback, prototypes, and handoffs. |
@@ -59,9 +60,6 @@ Raw audio (about 1.3 GB) is not stored in this repository; the transcripts are i
 
 The following were not collected, or were collected only in part, with the January 1, 2027 additions. [MISSING.md](MISSING.md) has the full list and reasons.
 
-- **2026 RPM workbook PDF:** the 188-page text is in [course/reading/rpm-2026-manual/](course/reading/rpm-2026-manual/rpm26-manual-interactive.md); the original PDF, layout, and images were not collected. "RPM Digital Workbook 2026" is the same file and is stored once.
-- **Oct 2026 master calendar PDF:** the text is in [research/events/rpm-oct-2026-master-calendar-v3.md](research/events/rpm-oct-2026-master-calendar-v3.md); the original PDF was not collected. The text is a table, so columns may be interleaved.
-- **RPM25 Manual_Digital.pdf:** not collected. It is over the Slack 10 MB file limit, so it could not be compared with the 2025 guide already in this repository.
 - **Earlier RPM Figma files:** RPM-2025, High-Fidelity, RPM - 2024 Changes, and the Global Search flowchart could not be opened. Links are in [design/figma-references.md](design/figma-references.md).
 - **Granola transcripts** for the Dec 4, 9, 14, and 16 meetings: AI summaries are in [meetings/](meetings/); transcripts need a paid Granola plan. The Dec 14 shared-screen screenshots were not exported.
 - **Help Center videos:** page text and Vimeo links are in [research/old-app/help-center/](research/old-app/help-center/README.md); the videos were not transcribed.

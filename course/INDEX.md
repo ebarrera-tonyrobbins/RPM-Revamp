@@ -7,7 +7,7 @@ _Tracker for the three RPM audio courses and their reading material. Generated 2
 | Item | Count | Status |
 |---|---|---|
 | Audio tracks transcribed | 134 / 134 | 15:54:51 of 15:54:51 audio transcribed |
-| Reading documents | 35 | documented (all pages of all 4 PDFs) |
+| Reading documents | 37 | documented (all pages of the original 4 PDFs, plus the 2025 and 2026 RPM manuals) |
 | Mini-course Part 2 video (42 min) | — | excluded by request |
 
 Status legend: **transcribed** = transcript file exists; **pending** = not yet transcribed; **documented** = reading source converted to a document.
@@ -310,4 +310,20 @@ Source PDFs (copies) are in `source/pdf/`. Page images for form/table/diagram pa
 | Session 5 – Leverage: The Key to Time, Freedom & Success | 27–34 | documented | [rpm-fast-track/guide/session-05-leverage-the-key-to-time-freedom-and-success.md](reading/rpm-fast-track/guide/session-05-leverage-the-key-to-time-freedom-and-success.md) |
 | Session 6 – The Blueprint for an Extraordinary Life: Time, Focus & the Science of Feeling Good | 35–43 | documented | [rpm-fast-track/guide/session-06-the-blueprint-for-an-extraordinary-life-time-focus.md](reading/rpm-fast-track/guide/session-06-the-blueprint-for-an-extraordinary-life-time-focus.md) |
 | Session 7 – Winning the Game of Life: Mastering RPM for Long-Term Success | 44–49 | documented | [rpm-fast-track/guide/session-07-winning-the-game-of-life-mastering-rpm-for-long-te.md](reading/rpm-fast-track/guide/session-07-winning-the-game-of-life-mastering-rpm-for-long-te.md) |
+
+### RPM 2025 Manual (Digital) — "Master Your Time & Design Your Life" (218 pages)
+
+This is a different file from the 49-page Fast Track guide above. Original PDF: [source-pdfs/rpm25-manual-digital.pdf](source-pdfs/rpm25-manual-digital.pdf).
+
+| Document | PDF pages | Status | Path |
+|---|---|---|---|
+| RPM 2025 Manual, full page-by-page text | 1–218 | documented | [rpm-2025-manual/rpm25-manual-digital.md](reading/rpm-2025-manual/rpm25-manual-digital.md) |
+
+### RPM 2026 Manual (interactive) — "Master Your Time & Design Your Life" (188 pages)
+
+Original PDF: [source-pdfs/rpm26-manual-interactive.pdf](source-pdfs/rpm26-manual-interactive.pdf). "RPM Digital Workbook 2026" is the same file.
+
+| Document | PDF pages | Status | Path |
+|---|---|---|---|
+| RPM 2026 Manual, full page-by-page text | 1–188 | documented | [rpm-2026-manual/rpm26-manual-interactive.md](reading/rpm-2026-manual/rpm26-manual-interactive.md) |
 
