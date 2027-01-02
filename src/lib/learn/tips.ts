@@ -33,12 +33,12 @@ export const TIPS = {
   purpose: {
     title: "Why is it a must?",
     text: ["The reason is what carries you when the day gets hard. Use words that move you, and say who it's for.", "One honest line beats three impressive ones."],
-    source: "Time of Your Life, Day 1 track 10 and workbook page 60",
+    source: "Time of Your Life, Day 1 tracks 8 and 10, and workbook page 60",
   },
   plan: {
     title: "A menu, not a list",
     text: ["List everything that could get you there. You don't have to do it all.", "If you get the Result with actions left over, you're done."],
-    source: "Time of Your Life, workbook pages 60 and 65",
+    source: "Time of Your Life, Day 5 track 8, and workbook pages 60 and 65",
   },
   musts: {
     title: "The few that matter most",
@@ -48,7 +48,7 @@ export const TIPS = {
   minutes: {
     title: "How long will it really take?",
     text: ["A guess is enough. Adding them up keeps you honest about what fits, and the musts alone often take less time than you'd think."],
-    source: "Time of Your Life, Day 6 track 6",
+    source: "Time of Your Life, Day 6 tracks 6 and 7",
   },
   blockTime: {
     title: "Time for a Result",
@@ -58,7 +58,7 @@ export const TIPS = {
   appointments: {
     title: "Appointments stay put",
     text: ["An appointment has a fixed time, usually with someone else. Block Time fits around it."],
-    source: "Time of Your Life, Day 6 track 11",
+    source: "Time of Your Life, Day 6 tracks 4 and 11",
   },
   thrive: {
     title: "3 to Thrive",
@@ -88,7 +88,7 @@ export const TIPS = {
   categories: {
     title: "The lasting parts of your life",
     text: ["Projects end. Categories stay: your health, your family, your work. Give each a name that makes you want to open it."],
-    source: "Time of Your Life, Day 3 tracks 3 and 9",
+    source: "Time of Your Life, Day 3 tracks 3 and 9, and Day 7 track 7",
   },
   vision: {
     title: "Start from the life you want",
@@ -122,13 +122,13 @@ export const TIPS = {
   },
   leverage: {
     title: "You're still the one responsible",
-    text: ["Hand over the Result and its why, not only the task. Then check in before it's due, not after it's late."],
-    source: "Time of Your Life, Day 6 track 5, and RPM Fast Track, session 5",
+    text: ["Hand over the Result and its why, not only the task. Let them find their own way there, and check in before it's due, not after it's late."],
+    source: "Time of Your Life, Day 6 track 5 and Day 7 track 6, and RPM Fast Track, session 5",
   },
   moments: {
     title: "Wins and magic moments",
     text: ["A win is something you achieved. A magic moment is something you want to remember. Write both down, or the year turns into a blur."],
-    source: "Time of Your Life, Day 6 tracks 4 and 9",
+    source: "Time of Your Life, Day 6 tracks 4 and 9, and Day 10 track 5",
   },
   ahead: {
     title: "One plan isn't enough",
