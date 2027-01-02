@@ -48,6 +48,11 @@ export function addToResult(draft: Data, blockId: string, thoughtIds: string[]) 
 export function mark(draft: Data, blockId: string, actionId: string, status: Status) {
   const action = block(draft, blockId)?.actions.find((one) => one.id === actionId);
   if (!action || action.status === status) return;
+  // Changed their mind: its copy leaves the week's thoughts again
+  if (action.status === "carried") {
+    const copy = draft.thoughts.findIndex((thought) => thought.text === action.text);
+    if (copy >= 0) draft.thoughts.splice(copy, 1);
+  }
   if (status === "carried") draft.thoughts.unshift(newThought(action.text));
   if (action.status === "leveraged") draft.handoffs = draft.handoffs.filter((handoff) => handoff.actionId !== actionId);
   action.status = status;

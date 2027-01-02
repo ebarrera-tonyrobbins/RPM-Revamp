@@ -37,7 +37,7 @@ One working draft of the whole product, on branch `build/full-draft`. Started Ja
 | # | Stage | Parts | Status |
 |---|---|---|---|
 | 0 | Foundation | Data shapes, data layer, tokens with dark mode, shared components, frame, addresses, browser tests | done |
-| 1 | Daily loop | Capture, Result opened in full, Today, morning planning, rough day, close the day | building |
+| 1 | Daily loop | Capture, Result opened in full, Today, morning planning, rough day, close the day | in review |
 | 2 | Weekly loop | Everything captured, grouping, guided weekly plan, 3 to Thrive, calendar with day, week and month | building |
 | 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | not started |
 | 4 | Life and proof | My Life, Projects, Leverage, Journal | not started |
@@ -78,3 +78,4 @@ Each default is one value in `src/lib/product-choices.ts`.
 - **January 1, 2027:** Plan written. Foundation started.
 - **January 1, 2027:** Foundation in place: data shapes and rules of the method with tests, browser saving behind one interface with undo and cross-tab sync, light and dark tokens, shared components, frame, every address with a placeholder screen. How to build a screen: [building.md](building.md). Stage 1 started.
 - **January 1, 2027:** Capture, the opened Result and the time dialog merged. Stage 2 started alongside the end of Stage 1, since it only needed those three.
+- **January 1, 2027:** Today merged. The daily loop works from start to finish and goes to a separate reviewer.

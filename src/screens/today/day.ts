@@ -1,18 +1,9 @@
 import { dayIn, freeTime, giveTime, mark, moveSlot, weekIn } from "@/lib/data/actions";
 import { blocksInWeek, blocksOn, dayPlan, findBlock, leftBehind, minutesOf, openBlocks, settled, slotsOf, slotsOn, waitingSlots } from "@/lib/data/select";
-import type { Action, Block, Data, Day, DayPlan, Slot, Status } from "@/lib/data/types";
+import type { Action, Block, Data, Day, Slot, Status } from "@/lib/data/types";
 import { addDays, clock, inSentence, today } from "@/lib/dates";
 
 /* Everything Today has to work out about a day. No screen in here. */
-
-/** Two things a day also remembers. They belong in DayPlan (src/lib/data/types.ts). */
-type Extra = {
-  /** Who I was today, in the person's words */
-  who?: string;
-  /** The day's Block Time as it was before a rough day, so the full day can come back */
-  before?: Slot[];
-};
-export const extras = (plan: DayPlan) => plan as DayPlan & Extra;
 
 export const openActions = (block: Block) => block.actions.filter((action) => !settled(action));
 export const openMusts = (block: Block) => openActions(block).filter((action) => action.must);
@@ -124,7 +115,7 @@ export function whatNow(data: Data, day: Day, minute: number): Now {
 export function startRough(draft: Data, day: Day, minute: number, away: Record<string, Day | null>) {
   const plan = dayIn(draft, day);
   const open = blocksOn(draft, day).filter((block) => !block.achievedOn);
-  extras(plan).before = structuredClone(draft.slots.filter((slot) => slot.kind === "block" && slot.day === day));
+  plan.before = structuredClone(draft.slots.filter((slot) => slot.kind === "block" && slot.day === day));
   plan.blockIds = [...new Set([...plan.blockIds, ...open.map((block) => block.id)])];
   for (const block of open) {
     const slots = blockTimeOn(draft, block.id, day);
@@ -150,11 +141,11 @@ export function startRough(draft: Data, day: Day, minute: number, away: Record<s
 export function endRough(draft: Data, day: Day) {
   const plan = dayIn(draft, day);
   const reached = new Set(draft.blocks.filter((block) => block.achievedOn).map((block) => block.id));
-  for (const was of extras(plan).before ?? []) {
+  for (const was of plan.before ?? []) {
     const slot = draft.slots.find((one) => one.id === was.id);
     if (slot && !reached.has(slot.blockId ?? "")) Object.assign(slot, { day: was.day, start: was.start, length: was.length });
   }
-  delete extras(plan).before;
+  plan.before = null;
   plan.rough = false;
 }
 
@@ -204,7 +195,7 @@ export function closeDay(draft: Data, day: Day, chosen: Record<string, Day | nul
     else if (to) giveTime(draft, block.id, to, usualLength(block));
   }
   for (const thought of draft.thoughts) if (thought.day === day) thought.day = null;
-  delete extras(plan).before;
+  plan.before = null;
   plan.closedOn = today();
 }
 

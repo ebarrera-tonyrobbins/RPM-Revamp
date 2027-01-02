@@ -53,6 +53,8 @@ test("carrying an action over puts it back with the week's thoughts", () => {
   const data = sampleData();
   mark(data, "kids", "chores", "carried");
   expect(data.thoughts[0].text).toBe("Plan Saturday chores together");
+  mark(data, "kids", "chores", "done");
+  expect(data.thoughts.some((thought) => thought.text === "Plan Saturday chores together")).toBe(false);
 });
 
 test("setting a Result aside keeps it", () => {

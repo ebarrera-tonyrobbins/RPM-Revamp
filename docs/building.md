@@ -59,7 +59,7 @@ Plain words, short sentences, as you'd say them to a friend. Sentence case in bu
 | Empty places | `<EmptyNote>`: what goes here, and one way to start |
 | Buttons, fields, dialogs, menus and so on | `@/components/ui/*` (affectUI, MIT items only). Don't edit these files. |
 
-Styles are Tailwind with our tokens: `text-display result heading title body label caption`, `text-ink muted life-ink must`, `bg-page surface subtle life life-soft`, `border-line`, `rounded-card control small`, `shadow-card float`, `ease-rpm`, `press`, `settle`. Wrap anything that belongs to a category in `colorOf(data, categoryId)`. No raw colors. Every color must work in dark mode.
+Styles are Tailwind with our tokens: `text-display result heading title body label caption`, `text-ink muted life-ink must`, `bg-page surface subtle life life-soft`, `border-line`, `rounded-card control small`, `shadow-card float`, `ease-rpm`, `press`, `settle`. Wrap anything that belongs to a category in `colorOf(data, categoryId)`. No raw colors. affectUI buttons set their own margin, so a margin on one needs `!`. Every color must work in dark mode.
 
 ## Every screen also handles
 

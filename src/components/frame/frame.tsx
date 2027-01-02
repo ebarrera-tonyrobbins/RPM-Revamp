@@ -23,11 +23,11 @@ import { Banners, Notice } from "./notice";
 
 type Over =
   | { kind: "capture"; day?: Day }
-  | { kind: "time"; day: Day; start: number | null; slot?: Slot }
   | { kind: "close"; day?: Day }
-  | { kind: "handoff"; blockId: string; actionId?: string | null; handoffId?: string }
   | { kind: "search" }
   | { kind: "celebrate"; blockId: string };
+/** These can open on top of another one, and lead back to it */
+type Above = { kind: "time"; day: Day; start: number | null; slot?: Slot } | { kind: "handoff"; blockId: string; actionId?: string | null; handoffId?: string };
 
 /** The website's own frame: navigation, and the things that open over any page. Tony AI can bring a different one. */
 export function Frame({ children }: { children: ReactNode }) {
@@ -44,10 +44,12 @@ function Inside({ children }: { children: ReactNode }) {
   const path = usePathname();
   const params = useSearchParams();
   const [over, setOver] = useState<Over | null>(null);
+  const [above, setAbove] = useState<Above | null>(null);
   const [lastPath, setLastPath] = useState(path);
   if (path !== lastPath) {
     setLastPath(path);
     setOver(null);
+    setAbove(null);
   }
 
   // An opened Result lives in the address, so Back closes it and a link can lead to it
@@ -86,10 +88,15 @@ function Inside({ children }: { children: ReactNode }) {
       go: (to) => router.push(to),
       openResult: (id) => {
         const now = new URLSearchParams(window.location.search);
-        if (now.get("result") === id) return setOver(null);
+        if (now.get("result") === id) {
+          setOver(null);
+          setAbove(null);
+          return;
+        }
         const already = now.has("result");
         now.set("result", id);
         setOver(null);
+        setAbove(null);
         if (already) window.history.replaceState(null, "", `?${now}`);
         else {
           openedHere.current++;
@@ -97,9 +104,9 @@ function Inside({ children }: { children: ReactNode }) {
         }
       },
       openCapture: (day) => setOver({ kind: "capture", day }),
-      openTime: (at) => setOver({ kind: "time", ...at }),
+      openTime: (at) => setAbove({ kind: "time", ...at }),
       openCloseDay: (day) => setOver({ kind: "close", day }),
-      openHandoff: (what) => setOver({ kind: "handoff", ...what }),
+      openHandoff: (what) => setAbove({ kind: "handoff", ...what }),
       openSearch: () => setOver({ kind: "search" }),
       celebrate: (blockId) => setOver({ kind: "celebrate", blockId }),
       corner: <Corner />,
@@ -147,10 +154,10 @@ function Inside({ children }: { children: ReactNode }) {
 
       {block && <ResultSheet key={block.id} id={block.id} onClose={closeResult} />}
       {over?.kind === "capture" && <CaptureSheet day={over.day} onClose={close} />}
-      {over?.kind === "time" && <TimeDialog day={over.day} start={over.start} slot={over.slot} onClose={close} />}
       {over?.kind === "close" && <CloseDay day={over.day ?? today()} onClose={close} />}
-      {over?.kind === "handoff" && <HandoffSheet blockId={over.blockId} actionId={over.actionId ?? null} handoffId={over.handoffId} onClose={close} />}
       {over?.kind === "search" && <SearchDialog onClose={close} />}
+      {above?.kind === "time" && <TimeDialog day={above.day} start={above.start} slot={above.slot} onClose={() => setAbove(null)} />}
+      {above?.kind === "handoff" && <HandoffSheet blockId={above.blockId} actionId={above.actionId ?? null} handoffId={above.handoffId} onClose={() => setAbove(null)} />}
       {over?.kind === "celebrate" && <Celebration blockId={over.blockId} onClose={close} />}
       <Notice />
     </UiContext.Provider>

@@ -23,7 +23,7 @@ export function DayRibbon({ day, selected, onOpen, open }: { day: Day; /** The R
       onClick={onOpen}
       aria-expanded={open}
       aria-label={`The whole day: ${results} ${results === 1 ? "Result" : "Results"}. ${open ? "Close it" : "Open it"}`}
-      className="press block w-full cursor-pointer rounded-control px-1 py-2 text-left hover:bg-subtle/70"
+      className="press block w-full cursor-pointer rounded-control px-1 py-2 text-left"
     >
       <span className="relative block h-3 rounded-full bg-subtle">
         {slots.map((slot) => (

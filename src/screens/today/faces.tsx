@@ -12,7 +12,7 @@ import { update, useData } from "@/lib/data/store";
 import type { Block, Day } from "@/lib/data/types";
 import { addDays, clock, inSentence, today } from "@/lib/dates";
 import { bigText, Face } from "./bits";
-import { capital, dayResults, endRough, extras, nextUp } from "./day";
+import { capital, dayResults, endRough, nextUp } from "./day";
 
 /* The calm states of a day. Each says one thing and offers one next step. */
 
@@ -174,7 +174,7 @@ export function Closed({ day }: { day: Day }) {
 /** What was written down about a day */
 export function Remembered({ day, skip }: { day: Day; skip?: string }) {
   const data = useData();
-  const plan = extras(dayPlan(data, day));
+  const plan = dayPlan(data, day);
   const wins = data.wins.filter((win) => win.day === day && win.id !== skip);
   if (!wins.length && !plan.who && !plan.learned) return null;
   return (

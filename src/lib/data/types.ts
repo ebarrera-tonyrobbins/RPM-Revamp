@@ -121,6 +121,10 @@ export type DayPlan = {
   rough: boolean;
   closedOn: Day | null;
   learned: string;
+  /** Who I was today, in the person's words. The course asks this at the end of the day. */
+  who: string;
+  /** The day's Block Time as it was before a rough day, so the full day can come back */
+  before: Slot[] | null;
 };
 
 /** A plan worth using again. The course calls it a Pathway to Power. */

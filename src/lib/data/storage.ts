@@ -1,4 +1,4 @@
-import { emptyData } from "./make";
+import { emptyData, newBlock, newCategory, newDay, newProject, newThought, newWeek } from "./make";
 import type { Data } from "./types";
 
 /*
@@ -29,6 +29,15 @@ export function upgrade(saved: unknown): Data {
   if (!saved || typeof saved !== "object" || !Array.isArray((saved as Data).blocks)) throw new Error("Not RPM data");
   const data = { ...blank, ...(saved as Data) };
   data.settings = { ...blank.settings, ...data.settings, reminders: { ...blank.settings.reminders, ...data.settings?.reminders } };
+  // Things saved by an earlier version get whatever was added since
+  const fill = <T extends object>(list: T[] | undefined, make: () => T) => (list ?? []).map((one) => ({ ...make(), ...one }));
+  const fillAll = <T extends object>(all: Record<string, T> | undefined, make: () => T) => Object.fromEntries(Object.entries(all ?? {}).map(([key, one]) => [key, { ...make(), ...one }]));
+  data.blocks = fill(data.blocks, newBlock);
+  data.categories = fill(data.categories, newCategory);
+  data.projects = fill(data.projects, newProject);
+  data.thoughts = fill(data.thoughts, () => newThought(""));
+  data.weeks = fillAll(data.weeks, newWeek);
+  data.days = fillAll(data.days, newDay);
   return data;
 }
 

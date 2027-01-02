@@ -13,7 +13,7 @@ import { say, update, useData } from "@/lib/data/store";
 import type { Day, Win } from "@/lib/data/types";
 import { inSentence, today } from "@/lib/dates";
 import { Ask } from "./bits";
-import { capital, closeDay, extras } from "./day";
+import { capital, closeDay } from "./day";
 import { Moment } from "./moment";
 import { Settle } from "./settle";
 
@@ -24,12 +24,12 @@ export function CloseDay({ day, onClose }: CloseDayProps) {
   const data = useData();
   const [goes, setGoes] = useState<Record<string, Day | null>>({});
   const [ending, setEnding] = useState(false);
-  const plan = extras(dayPlan(data, day));
+  const plan = dayPlan(data, day);
   const wins = data.wins.filter((win) => win.day === day);
   const now = day === today();
   const name = inSentence(day);
   const again = plan.closedOn !== null;
-  const write = (key: "learned" | "who", text: string) => update((draft) => void (extras(dayIn(draft, day))[key] = text), { merge: `${key}-${day}` });
+  const write = (key: "learned" | "who", text: string) => update((draft) => void (dayIn(draft, day)[key] = text), { merge: `${key}-${day}` });
   const add = (kind: Win["kind"]) => (text: string) => update((draft) => addWin(draft, text, kind, { day }));
 
   const leave = () => {
