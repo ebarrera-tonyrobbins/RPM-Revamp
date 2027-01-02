@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { blockMinutesOn, blocksInWeek, categoriesOf, nameOfBlock, weekPlan, weekThoughts } from "@/lib/data/select";
+import { blockMinutesOn, categoriesOf, nameOfBlock, weekPlan, weekThoughts } from "@/lib/data/select";
 import type { Data, Day } from "@/lib/data/types";
 import { addDays, clock, duration, mondayOf, today, weekOf } from "@/lib/dates";
 import type { TipId } from "@/lib/learn/tips";
@@ -10,8 +10,9 @@ import { Three } from "../three";
 import { Categories } from "./categories";
 import { LookBack } from "./look-back";
 import { openProjects, Projects } from "./projects";
-import { weekDates, weekName } from "./which-week";
-import { inWeek } from "./week-results";
+import { weekWords } from "./which-week";
+import { inWeek, resultsOf } from "./week-results";
+import { ThisFar } from "./this-far";
 import { SetUpToWin, thriveOf, timesOf } from "./win";
 
 export type PartId = "force" | "categories" | "back" | "projects" | "gather" | "hours" | "three" | "win";
@@ -39,8 +40,6 @@ type Part = {
 };
 
 const PLAN = "Create the plan";
-/** "next week", or "the week of January 18" */
-const sentence = (week: Day) => (weekName(week, today()).endsWith("week") ? weekName(week, today()).toLowerCase() : `the week of ${weekDates(week).split(" to ")[0]}`);
 const list = (words: string[]) => words.filter((word) => word.trim()).join(", ");
 
 export const PARTS: Part[] = [
@@ -58,7 +57,7 @@ export const PARTS: Part[] = [
     name: "Categories",
     title: () => "Own your categories",
     tip: "categories",
-    sub: (week, data) => (categoriesOf(data).length ? `How am I doing here? Who do I want to be ${sentence(week)}? What needs to happen now?` : ""),
+    sub: (week, data) => (categoriesOf(data).length ? `How am I doing here? Who do I want to be ${weekWords(week, today())}? What needs to happen now?` : ""),
     line: (data) => list(categoriesOf(data).map((one) => one.name)),
     none: "None yet",
     View: Categories,
@@ -79,7 +78,7 @@ export const PARTS: Part[] = [
     id: "projects",
     stage: PLAN,
     name: "Projects",
-    title: (week) => `What must move ${sentence(week)}?`,
+    title: (week) => `What must move ${weekWords(week, today())}?`,
     tip: "project",
     line: (data, week) => list(data.blocks.filter((block) => block.projectId && !block.achievedOn && inWeek(data, week, block.id)).map(nameOfBlock)),
     none: "Nothing this time",
@@ -92,18 +91,23 @@ export const PARTS: Part[] = [
     name: "Gather",
     title: () => "Gather it into Results",
     line: (data, week) => {
-      const results = blocksInWeek(data, week).length;
+      const results = resultsOf(data, week).length;
       const thoughts = weekThoughts(data, today()).length;
       return [results ? `${results} ${results === 1 ? "Result" : "Results"}` : "", thoughts ? `${thoughts} ${thoughts === 1 ? "thought" : "thoughts"} waiting` : ""].filter(Boolean).join(", ");
     },
     none: "Nothing yet",
-    View: ({ week }) => <Gather week={week} />,
+    View: ({ week }) => (
+      <>
+        <ThisFar week={week} />
+        <Gather week={week} />
+      </>
+    ),
   },
   {
     id: "hours",
     stage: PLAN,
-    name: "Hours",
-    title: () => "Commit to Block Time",
+    name: "Block Time",
+    title: () => "Block Time",
     tip: "blockTime",
     sub: () => "How many hours does each Result get, and on which days? The clock comes later.",
     line: (data, week) => {

@@ -2,15 +2,17 @@
 
 import { Lit } from "@/components/shared/lit";
 import { useUi } from "@/components/shared/ui-context";
+import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
-import { blocksInWeek, colorOf, nameOfBlock } from "@/lib/data/select";
+import { colorOf, nameOfBlock } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import type { Block, Data, Day } from "@/lib/data/types";
 import { duration, weekOf } from "@/lib/dates";
 import { weekday } from "../hours/moves";
-import { DayShape, useMost } from "../hours/week-shape";
+import { DayShape, useScale } from "../hours/week-shape";
 import { LIGHT_ON_TOP } from "./driving-force";
-import { weekDates } from "./which-week";
+import { resultsOf } from "./week-results";
+import { weekDates, weekTitle } from "./which-week";
 import { thriveOf, timesOf } from "./win";
 
 /** "4h 30m on Monday, Tuesday and Friday" */
@@ -25,13 +27,16 @@ function when(data: Data, block: Block, week: Day) {
 }
 
 /** The week they made, for a moment: what matters, why, and the time it has */
-export function Ending({ week, onChange }: { week: Day; onChange: () => void }) {
+export function Ending({ week, onChange, onGather }: { week: Day; onChange: () => void; onGather: () => void }) {
   const data = useData();
   const ui = useUi();
+  const now = useToday();
+  const leave = () => ui.go(`/week?day=${week}`);
   const days = weekOf(week);
-  const most = useMost(days);
+  const scale = useScale(days);
   const top = thriveOf(data, week);
-  const all = blocksInWeek(data, week);
+  const all = resultsOf(data, week);
+  const open = !all.length;
   const shown = top.length ? top : all.slice(0, 3);
   const rest = all.length - shown.length;
   const name = data.settings.name.trim();
@@ -43,9 +48,13 @@ export function Ending({ week, onChange }: { week: Day; onChange: () => void }) 
             {weekDates(week)}
           </p>
           <h1 className="settle mt-1 text-display font-medium tracking-tight text-balance" style={{ animationDelay: "300ms" }}>
-            {name ? `This is your week, ${name}.` : "This is your week."}
+            {open ? "Your week is still open." : name ? `This is your week, ${name}.` : "This is your week."}
           </h1>
-          {!all.length && <p className="settle mt-3 text-title">It&apos;s wide open. Add a Result whenever you know what you want from it.</p>}
+          {open && (
+            <p className="settle mt-3 text-title text-pretty" style={{ animationDelay: "380ms" }}>
+              One Result you really want is enough to start.
+            </p>
+          )}
           <ol className="mt-7 flex flex-col gap-5 md:mt-8 md:gap-6">
             {shown.map((block, i) => (
               <li key={block.id} className={`${colorOf(data, block.categoryId)} settle flex gap-3.5`} style={{ animationDelay: `${450 + i * 120}ms` }}>
@@ -59,11 +68,11 @@ export function Ending({ week, onChange }: { week: Day; onChange: () => void }) 
             ))}
           </ol>
           <div className="settle mt-8 flex flex-wrap md:mt-10 gap-2" style={{ animationDelay: "800ms" }}>
-            <Button size="lg" autoFocus onClick={() => ui.go("/week")}>
-              Go to This Week
+            <Button size="lg" autoFocus onClick={open ? onGather : leave}>
+              {open ? "Go back to gathering" : `Go to ${weekTitle(week, now)}`}
             </Button>
-            <Button size="lg" variant="ghost" onClick={onChange}>
-              Change something
+            <Button size="lg" variant="ghost" onClick={open ? leave : onChange}>
+              {open ? "Finish it later" : "Change something"}
             </Button>
           </div>
         </div>
@@ -72,7 +81,7 @@ export function Ending({ week, onChange }: { week: Day; onChange: () => void }) 
         <section aria-label="Your hours, day by day" className="settle mt-10" style={{ animationDelay: "900ms" }}>
           <div className="grid grid-cols-7 gap-x-1">
             {days.map((day) => (
-              <DayShape key={day} day={day} most={most} />
+              <DayShape key={day} day={day} scale={scale} />
             ))}
           </div>
           {rest > 0 && <p className="mt-4 text-center text-label text-muted">{rest === 1 ? "One more Result has its place too." : `${rest} more Results have their place too.`}</p>}

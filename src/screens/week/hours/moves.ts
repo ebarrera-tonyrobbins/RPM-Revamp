@@ -44,10 +44,10 @@ export function toDay(data: Data, slot: Slot, day: Day) {
   const start = keeps ? slot.start : null;
   update((draft) => moveSlot(draft, slot.id, { day, start }), `${duration(slot.length)} moved to ${inSentence(day)}${start === null ? "" : ` at ${clock(start)}`}`);
 }
-export const setWaiting = (slot: Slot) => update((draft) => moveSlot(draft, slot.id, { day: null }), `${duration(slot.length)} waits for a new day`);
-export const remove = (slot: Slot) => update((draft) => dropSlot(draft, slot.id), `${duration(slot.length)} taken out`);
+export const setWaiting = (slot: Slot) => update((draft) => moveSlot(draft, slot.id, { day: null }), `${duration(slot.length)} is waiting for a day`);
+export const remove = (slot: Slot) => update((draft) => dropSlot(draft, slot.id), `${duration(slot.length)} let go. The Result is still there.`);
 
-const weekend = (day: Day) => [0, 6].includes(fromDay(day).getDay());
+export const weekend = (day: Day) => [0, 6].includes(fromDay(day).getDay());
 
 export type Relief = { day: Day; total: number; slot?: Slot; block?: Block; to?: Day };
 /** Days with more Block Time than the usual most, and a move that would help: time without a set hour first, from the Result furthest down the week's list */

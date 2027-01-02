@@ -8,30 +8,68 @@ import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
-import { moveSlot, removeBlock, rest } from "@/lib/data/actions";
-import { blocksInWeek, nameOfBlock, openBlocks, weekThoughts } from "@/lib/data/select";
+import { removeBlock, rest } from "@/lib/data/actions";
+import { nameOfBlock, weekThoughts } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import type { Block, Data, Day } from "@/lib/data/types";
-import { addDays, duration } from "@/lib/dates";
+import type { Block, Day } from "@/lib/data/types";
+import { focusOn } from "../hours/focus";
 import { JoinButton } from "./join-button";
 import type { PartProps } from "./parts";
-import { behind, inWeek, join } from "./week-results";
+import { TimeGone } from "./time-gone";
+import { inWeek, join, neverHadADay, stillOpen } from "./week-results";
+import { weekWords } from "./which-week";
 
-/** Results still open from the week before, and loose ones from earlier. Ones inside a project show up with their project. */
-function stillOpen(data: Data, week: Day): string[] {
-  const before = new Set(blocksInWeek(data, addDays(week, -7)).map((block) => block.id));
-  return openBlocks(data)
-    .filter((block) => before.has(block.id) || (!block.projectId && !inWeek(data, week, block.id)))
-    .map((block) => block.id);
-}
-
-/** What's left can come along, be set aside or be let go. All three are fine. */
+/** What's left from before: Results that only need a week, ones that are still open, and thoughts. They come along, are set aside or let go. All three are fine. */
 export function Unfinished({ week }: Pick<PartProps, "week">) {
   const data = useData();
   const now = useToday();
-  // The list stays as it was when this opened, so a row that comes along doesn't jump away
-  const [ids] = useState(() => stillOpen(data, week));
-  const blocks = ids.flatMap((id) => data.blocks.find((block) => block.id === id && !block.resting && !block.achievedOn) ?? []);
+  // The lists stay as they were when this opened, so a row that comes along doesn't jump away
+  const [fresh] = useState(() => neverHadADay(data, week).map((block) => block.id));
+  const [old] = useState(() => stillOpen(data, week).flatMap((block) => (fresh.includes(block.id) ? [] : block.id)));
+  const still = (ids: string[]) => ids.flatMap((id) => data.blocks.find((block) => block.id === id && !block.resting && !block.achievedOn) ?? []);
+  return (
+    <>
+      <Ready blocks={still(fresh)} week={week} now={now} />
+      <Open blocks={still(old)} week={week} now={now} />
+    </>
+  );
+}
+
+type Blocks = { blocks: Block[]; week: Day; now: Day };
+const bring = (blocks: Block[], week: Day, now: Day) => {
+  const out = blocks.map((block) => block.id);
+  update((draft) => out.forEach((id) => join(draft, week, id)), `${out.length === 1 ? "It's" : "They're"} part of ${weekWords(week, now)} now`);
+  focusOn(`join-${out[0]}`);
+};
+
+/** Made in the week before and never given a day. One step brings them all, so nobody plans a week without them by accident. */
+function Ready({ blocks, week, now }: Blocks) {
+  const data = useData();
+  if (!blocks.length) return null;
+  const out = blocks.filter((block) => !inWeek(data, week, block.id));
+  const one = blocks.length === 1;
+  return (
+    <section>
+      <h3 id="ready" className="text-heading font-medium tracking-tight text-pretty">
+        {one ? "A Result is ready" : `${blocks.length} Results are ready`} for {weekWords(week, now)}
+      </h3>
+      <p className="mt-0.5 text-body text-pretty text-muted">{one ? "It hasn't" : "They haven't"} had a day yet.</p>
+      <ul className="mt-2">
+        {blocks.map((block) => (
+          <One key={block.id} block={block} week={week} now={now} ready />
+        ))}
+      </ul>
+      {out.length > 0 && (
+        <Button className="mt-5!" variant="secondary" onClick={() => bring(out, week, now)}>
+          {out.length === 1 ? "Bring it along" : out.length === blocks.length ? `Bring all ${out.length} along` : `Bring the other ${out.length} along`}
+        </Button>
+      )}
+    </section>
+  );
+}
+
+function Open({ blocks, week, now }: Blocks) {
+  const data = useData();
   const out = blocks.filter((block) => !inWeek(data, week, block.id));
   const thoughts = weekThoughts(data, now).filter((thought) => !thought.categoryId || thought.createdOn < now);
   if (!blocks.length && !thoughts.length) return null;
@@ -41,9 +79,10 @@ export function Unfinished({ week }: Pick<PartProps, "week">) {
     <section>
       <SectionTitle
         as="h3"
+        id="unfinished"
         action={
           out.length > 1 && (
-            <Button size="sm" variant="ghost" onClick={() => update((draft) => out.forEach((block) => join(draft, week, block.id)), "They all come along")}>
+            <Button size="sm" variant="ghost" onClick={() => bring(out, week, now)}>
               Bring them all
             </Button>
           )
@@ -53,7 +92,7 @@ export function Unfinished({ week }: Pick<PartProps, "week">) {
       </SectionTitle>
       <ul>
         {blocks.map((block) => (
-          <One key={block.id} block={block} week={week} />
+          <One key={block.id} block={block} week={week} now={now} />
         ))}
         {thoughts.length > 0 && (
           <li className="flex items-center gap-3 border-b border-line py-3">
@@ -64,8 +103,21 @@ export function Unfinished({ week }: Pick<PartProps, "week">) {
               align="end"
               aria-label="More for the waiting thoughts"
               items={[
-                { label: "Set them aside", description: "Kept, but out of your way", onSelect: () => update((draft) => draft.thoughts.forEach((one) => ofThem.has(one.id) && (one.resting = true)), "Set aside") },
-                { label: "Let them go", onSelect: () => update((draft) => void (draft.thoughts = draft.thoughts.filter((one) => !ofThem.has(one.id))), "Let go") },
+                {
+                  label: "Set them aside",
+                  description: "Kept, but out of your way",
+                  onSelect: () => {
+                    update((draft) => draft.thoughts.forEach((one) => ofThem.has(one.id) && (one.resting = true)), "Set aside");
+                    focusOn("unfinished", nextTitle);
+                  },
+                },
+                {
+                  label: "Let them go",
+                  onSelect: () => {
+                    update((draft) => void (draft.thoughts = draft.thoughts.filter((one) => !ofThem.has(one.id))), "Let go");
+                    focusOn("unfinished", nextTitle);
+                  },
+                },
               ]}
               trigger={({ triggerProps }) => <IconButton {...triggerProps} label="More for the waiting thoughts" icon={<Icon name="more" />} />}
             />
@@ -76,39 +128,39 @@ export function Unfinished({ week }: Pick<PartProps, "week">) {
   );
 }
 
-function One({ block, week }: { block: Block; week: Day }) {
+/** The section went away with its last row */
+const nextTitle = () => document.querySelector<HTMLElement>("#main h2");
+
+function One({ block, week, now, ready }: { block: Block; week: Day; now: Day; /** One button for all of them brings it along */ ready?: boolean }) {
   const data = useData();
-  const now = useToday();
-  const old = behind(data, block, week, now);
-  const time = duration(old.reduce((sum, slot) => sum + slot.length, 0));
+  const name = nameOfBlock(block);
+  const row = `left-${block.id}`;
+  const inside = inWeek(data, week, block.id);
+  const alone = ready && !inside;
+  /** This row goes away, so the next one gets the focus */
+  const gone = (change: () => void) => {
+    const li = document.getElementById(row);
+    const near = (li?.nextElementSibling ?? li?.previousElementSibling)?.id;
+    change();
+    focusOn(() => (near ? document.querySelector<HTMLElement>(`#${CSS.escape(near)} button`) : null), ready ? "ready" : "unfinished", nextTitle);
+  };
   return (
-    <li className="flex flex-col gap-x-4 gap-y-2 border-b border-line py-4 md:flex-row md:items-start">
+    <li id={row} className={`flex gap-x-4 gap-y-2 border-b border-line py-4 md:flex-row md:items-start ${alone ? "" : "flex-col"}`}>
       <div className="min-w-0 flex-1">
         <ResultRow block={block} />
+        <TimeGone block={block} week={week} />
       </div>
-      <div className="flex items-center gap-1 md:-mr-2">
-        <JoinButton block={block} week={week} add="Bring it along" />
+      <div className={`flex items-center gap-1 self-start md:-mr-2 ${alone ? "-mr-2" : ""}`}>
+        {!alone && <JoinButton block={block} week={week} add="Bring it along" />}
         <DropdownMenu
           align="end"
-          aria-label={`More for ${nameOfBlock(block)}`}
+          aria-label={`More for ${name}`}
           items={[
-            ...(old.length
-              ? [
-                  {
-                    label: `Bring its ${time} too`,
-                    description: "Block Time from days gone by. You give it a new day in Hours.",
-                    onSelect: () =>
-                      update((draft) => {
-                        join(draft, week, block.id);
-                        old.forEach((slot) => moveSlot(draft, slot.id, { day: null }));
-                      }, `${time} waits for a new day`),
-                  },
-                ]
-              : []),
-            { label: "Set it aside", description: "Kept, but out of every plan", onSelect: () => update((draft) => rest(draft, block.id), "Set aside") },
-            { label: "Let it go", onSelect: () => update((draft) => removeBlock(draft, block.id), "Let go") },
+            ...(alone ? [{ label: "Bring only this one", onSelect: () => bring([block], week, now) }] : []),
+            { label: "Set it aside", description: "Kept, but out of every plan", onSelect: () => gone(() => update((draft) => rest(draft, block.id), "Set aside")) },
+            { label: "Let it go", onSelect: () => gone(() => update((draft) => removeBlock(draft, block.id), "Let go")) },
           ]}
-          trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`More for ${nameOfBlock(block)}`} icon={<Icon name="more" />} />}
+          trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`More for ${name}`} icon={<Icon name="more" />} />}
         />
       </div>
     </li>

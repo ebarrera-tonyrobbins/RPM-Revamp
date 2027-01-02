@@ -18,6 +18,8 @@ export type Board = {
   handle: (id: string) => object;
   /** Puts the cursor back on a slot after it moved */
   follow: (id: string) => void;
+  /** Puts the cursor on the place a slot left empty */
+  stay: (slot: Slot) => void;
 };
 
 /** The week's other days, each with what it already holds */
@@ -41,14 +43,21 @@ export const MenuHead = ({ block }: { block?: Block }) => (
   </span>
 );
 
-const LOOK = {
+const SHAPE = {
   /** In the wide grid */
-  chip: "min-h-10 w-full flex-col rounded-small bg-life-soft px-1 text-life-ink hover:bg-life hover:text-white aria-expanded:bg-life aria-expanded:text-white",
+  chip: "min-h-10 w-full flex-col rounded-small px-1",
   /** Under a thumb */
-  round: "aspect-square w-full max-w-11 flex-col rounded-full bg-life text-white",
-  /** Time that lost its day */
-  waiting: "min-h-11 max-w-full gap-2 rounded-full bg-life-soft px-3.5 text-life-ink md:min-h-9",
+  round: "aspect-square w-full max-w-11 flex-col rounded-full",
+  waiting: "min-h-11 max-w-full gap-2 rounded-full px-3.5 md:min-h-9",
 };
+const LOOK = {
+  chip: "bg-life-soft text-life-ink hover:bg-life hover:text-white aria-expanded:bg-life aria-expanded:text-white",
+  round: "bg-life text-white",
+  /** Time that lost its day */
+  waiting: "bg-life-soft text-life-ink",
+};
+/** Days gone by: a fainter color behind words that read as well as any other */
+export const GONE = "bg-life-soft/60 text-muted";
 
 /** Time for one Result on one day. Press it to change it, drag it to another day, or use the arrow keys. */
 export function SlotButton({ slot, look, board, children }: { slot: Slot; look: keyof typeof LOOK; board: Board; children: ReactNode }) {
@@ -60,18 +69,39 @@ export function SlotButton({ slot, look, board, children }: { slot: Slot; look: 
   const held = board.drag?.id === slot.id;
   const still = Boolean(block?.achievedOn);
 
+  /** Its place is empty now, so the focus stays in that place */
+  const letGo = () => {
+    remove(slot);
+    board.stay(slot);
+  };
   const openTime = { label: slot.start === null ? "Choose an hour" : "Change the hour", onSelect: () => ui.openTime({ day: slot.day!, start: slot.start, slot }) };
   const items: DropdownMenuItem[] =
     slot.day === null
-      ? [...dayItems(data, slot, board, now), { label: "Let it go", divider: true, onSelect: () => remove(slot) }]
+      ? [...dayItems(data, slot, board, now), { label: "Let it go", divider: true, onSelect: () => letGo() }]
       : gone
-        ? [{ label: "Move to", submenu: dayItems(data, slot, board, now) }]
+        ? [
+            {
+              label: "It didn't happen",
+              description: "Then it waits for a day",
+              onSelect: () => {
+                setWaiting(slot);
+                board.follow(slot.id);
+              },
+            },
+            { label: "Move to", submenu: dayItems(data, slot, board, now) },
+          ]
         : [
             ...[...new Set([...LENGTHS, slot.length])].sort((a, b) => a - b).map((length) => ({ label: duration(length), checked: length === slot.length, onSelect: () => setLength(slot, length) })),
             { label: "Move to", divider: true, submenu: dayItems(data, slot, board, now) },
             openTime,
-            { label: "Find a new day later", onSelect: () => setWaiting(slot) },
-            { label: "Take it out", onSelect: () => remove(slot) },
+            {
+              label: "Choose a day later",
+              onSelect: () => {
+                setWaiting(slot);
+                board.follow(slot.id);
+              },
+            },
+            { label: "Let it go", onSelect: () => letGo() },
           ];
 
   const keys = (e: KeyboardEvent) => {
@@ -88,7 +118,7 @@ export function SlotButton({ slot, look, board, children }: { slot: Slot; look: 
   };
 
   const name = `${slot.day ? `${weekday(slot.day)}, ${duration(slot.length)}${slot.start === null ? "" : ` at ${clock(slot.start)}`}` : `${duration(slot.length)}, waiting for a day`}: ${nameOfBlock(block)}`;
-  const shape = `press flex cursor-pointer items-center justify-center text-label leading-4 font-medium tabular-nums ${LOOK[look]}`;
+  const shape = `press flex cursor-pointer items-center justify-center text-label leading-4 font-medium tabular-nums ${SHAPE[look]} ${gone ? GONE : LOOK[look]}`;
   if (still || (gone && !board.days.some((day) => day >= now))) return <span aria-label={name} role="img" className={`${shape} pointer-events-none`}>{children}</span>;
   return (
     <DropdownMenu

@@ -21,15 +21,15 @@ function piecesOf(data: Data, day: Day) {
 }
 
 /** One day as a column of color. An hour is always equally tall, so a heavy day next to a light one is easy to see. */
-export function DayShape({ day, most, over, compact = false }: { day: Day; /** Minutes in the week's fullest day */ most: number; /** Something is held above this day */ over?: boolean; compact?: boolean }) {
+export function DayShape({ day, scale: { most, room }, over, compact = false }: { day: Day; scale: Scale; /** Something is held above this day */ over?: boolean; compact?: boolean }) {
   const data = useData();
   const now = useToday();
   const total = blockMinutesOn(data, day);
   const pieces = piecesOf(data, day);
   return (
-    <div className={`flex flex-col items-center rounded-control pt-2 pb-1 ${day < now ? "opacity-55" : ""} ${over ? "bg-subtle" : ""}`}>
-      <div aria-hidden="true" className={`flex w-full items-end px-1 ${compact ? "h-14 max-w-9" : "h-22 max-w-12"}`}>
-        <div className="flex w-full flex-col gap-px overflow-hidden rounded-[7px] transition-[height] duration-300 ease-rpm" style={{ height: `max(3px, ${(pieces.reduce((all, piece) => all + piece.minutes, 0) / most) * 100}%)` }}>
+    <div className={`flex flex-col items-center rounded-control pt-2 pb-1 ${over ? "bg-subtle" : ""}`}>
+      <div aria-hidden="true" className={`flex w-full items-end px-1 transition-[height] duration-300 ease-rpm ${compact ? "max-w-9" : "max-w-12"}`} style={{ height: (room / most) * (compact ? 56 : 88) }}>
+        <div className={`flex w-full flex-col gap-px overflow-hidden rounded-[7px] ${day < now ? "opacity-45" : ""} transition-[height] duration-300 ease-rpm`} style={{ height: `max(3px, ${(pieces.reduce((all, piece) => all + piece.minutes, 0) / room) * 100}%)` }}>
           {pieces.map((piece, i) => (
             <span key={i} className={`${piece.color} min-h-0 ${piece.fixed ? "hatched" : "bg-life-ink"}`} style={{ flex: `${piece.minutes} 1 0` }} />
           ))}
@@ -40,7 +40,7 @@ export function DayShape({ day, most, over, compact = false }: { day: Day; /** M
         {format(day, { weekday: "short" })}
         <span className={`tabular-nums ${compact ? "sr-only" : ""}`}> {format(day, { day: "numeric" })}</span>
       </div>
-      <div className="h-5 text-label font-medium tabular-nums">
+      <div className={`h-5 text-label font-medium tabular-nums ${day < now ? "text-muted" : ""}`}>
         {total > 0 && (
           <>
             <span aria-hidden="true" className={compact ? "" : "md:hidden"}>
@@ -59,8 +59,12 @@ export function DayShape({ day, most, over, compact = false }: { day: Day; /** M
   );
 }
 
-/** What fills the tallest day. Never less than a full day's worth, so a light week also looks light. */
-export function useMost(days: Day[]) {
+export type Scale = { /** Minutes that fill the whole height: at least a full day, so a light week also looks light */ most: number; /** Minutes there's room for, so a light week doesn't leave a hole above it */ room: number };
+/** In steps of two hours, so the page doesn't move with every tap */
+const STEP = 120;
+export function useScale(days: Day[]): Scale {
   const data = useData();
-  return Math.max(CHOICES.fullDayMinutes, ...days.map((day) => slotsOn(data, day).reduce((sum, slot) => sum + slot.length, 0)));
+  const peak = Math.max(...days.map((day) => slotsOn(data, day).reduce((sum, slot) => sum + slot.length, 0)));
+  const most = Math.max(CHOICES.fullDayMinutes, peak);
+  return { most, room: Math.min(Math.max(Math.ceil(peak / STEP) * STEP, STEP), most) };
 }
