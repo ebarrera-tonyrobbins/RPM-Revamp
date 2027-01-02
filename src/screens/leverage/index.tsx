@@ -19,6 +19,7 @@ import { HandoffFace } from "./face";
 import { asideNow, cameBack, isDue, nameOf, outNow, whatOf, whenToCheck } from "./handoffs";
 import { PersonMenu } from "./person";
 import { HandOver } from "./pick";
+import { isStill } from "@/components/shared/motion";
 
 /** Who has what, and who to check in with. The Results stay yours. */
 export function LeverageScreen() {
@@ -37,7 +38,7 @@ export function LeverageScreen() {
   const open = (one: Handoff) => ui.openHandoff({ blockId: one.blockId, actionId: one.actionId, handoffId: one.id });
   const pick = (id: string) => {
     setPicked(id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: isStill() ? "instant" : "smooth" });
   };
   // What's on the light isn't said twice
   const rest = out.filter((one) => one !== first);

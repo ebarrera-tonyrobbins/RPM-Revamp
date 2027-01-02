@@ -22,6 +22,7 @@ import { useKeepPlace } from "./use-keep-place";
 import { Gate } from "./gate";
 import { Corner, PhoneBar, TopBar } from "./nav";
 import { Banners, Notice } from "./notice";
+import { useOffline } from "./use-offline";
 
 type Over =
   | { kind: "capture"; day?: Day }
@@ -62,24 +63,47 @@ function Inside({ children }: { children: ReactNode }) {
   }
 
   // An opened Result lives in the address, so Back closes it and a link can lead to it
-  const openId = params.get("result");
+  const shown = params.get("result");
+  /** Back closes what's on top first. Until the address is back too, the Result underneath stays. */
+  const [held, setHeld] = useState<string | null>(null);
+  const [lastShown, setLastShown] = useState(shown);
+  if (shown !== lastShown) {
+    setLastShown(shown);
+    const under = lastShown && !shown && above && path === lastPath;
+    setHeld(under ? lastShown : null);
+    if (under) setAbove(null);
+  }
+  const openId = shown ?? held;
   const block = openId ? findBlock(data, openId) : undefined;
   const openedHere = useRef(0);
+  const leaving = useRef(false);
   const closeResult = useCallback(() => {
     if (openedHere.current > 0) {
       openedHere.current--;
+      leaving.current = true;
       window.history.back();
     } else dropResult();
   }, []);
   useEffect(() => {
     openedHere.current = 0;
   }, [path]);
+  const before = useRef(shown);
+  useEffect(() => {
+    if (held) window.history.forward();
+    else if (before.current && !shown) {
+      // Back closed it, and not its own button
+      if (!leaving.current) openedHere.current = Math.max(0, openedHere.current - 1);
+      leaving.current = false;
+    }
+    before.current = shown;
+  }, [shown, held]);
   useEffect(() => {
     if (openId && !block) dropResult();
   }, [openId, block]);
 
   // The first visit has no navigation yet. Someone who already uses RPM can bring in their plans from there.
   useKeepPlace();
+  useOffline();
   const welcomed = data.welcomed;
   const first = path === "/welcome";
   const allowed = welcomed || first || path === "/import";

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { emptyData } from "./make";
-import { browserStorage, Unreadable } from "./storage";
+import { Blocked, browserStorage, Unreadable } from "./storage";
 import type { Data } from "./types";
 
 /*
@@ -20,13 +20,15 @@ type State = {
   status: "loading" | "ready" | "unreadable";
   /** Saving failed, for example because the browser is full or blocks storage */
   unsaved: boolean;
+  /** The browser doesn't let the app keep anything, so it all lives in this page only */
+  blocked: boolean;
   /** The saved text, when it couldn't be read */
   raw: string;
   notice: { text: string; undo: boolean } | null;
   canUndo: boolean;
 };
 
-const BLANK: State = { data: null, status: "loading", unsaved: false, raw: "", notice: null, canUndo: false };
+const BLANK: State = { data: null, status: "loading", unsaved: false, blocked: false, raw: "", notice: null, canUndo: false };
 let state = BLANK;
 let started = false;
 let past: Data[] = [];
@@ -43,6 +45,7 @@ async function read() {
   try {
     set({ data: (await storage.load()) ?? emptyData(), status: "ready" });
   } catch (error) {
+    if (error instanceof Blocked) return set({ data: emptyData(), status: "ready", blocked: true });
     // Never write over something we couldn't read
     set({ status: "unreadable", raw: error instanceof Unreadable ? error.raw : "" });
   }
@@ -53,6 +56,8 @@ function start() {
   started = true;
   void read();
   storage.watch(() => {
+    // What's on this page isn't saved anywhere else. Reading again would lose it.
+    if (state.unsaved || waiting) return;
     past = [];
     set({ canUndo: false, notice: null });
     void read();
@@ -65,12 +70,33 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-function write(data: Data, change: Partial<State> = {}) {
-  set({ data, ...change });
-  storage.save(data).then(
+/** Ten full years take a moment to save. Then it waits until someone pauses, and always saves before the page goes away. */
+const SLOW = 12;
+const PAUSE = 400;
+let cost = 0;
+let waiting = 0;
+function saveNow() {
+  window.clearTimeout(waiting);
+  waiting = 0;
+  if (!state.data || state.blocked) return;
+  const from = performance.now();
+  storage.save(state.data).then(
     () => state.unsaved && set({ unsaved: false }),
     () => !state.unsaved && set({ unsaved: true }),
   );
+  cost = performance.now() - from;
+}
+if (typeof window !== "undefined") {
+  const last = () => waiting && saveNow();
+  window.addEventListener("pagehide", last);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && last());
+}
+
+function write(data: Data, change: Partial<State> = {}) {
+  set({ data, ...change });
+  if (cost < SLOW) return saveNow();
+  window.clearTimeout(waiting);
+  waiting = window.setTimeout(saveNow, PAUSE);
 }
 
 /** A short message. It leaves by itself after a while. */
@@ -127,6 +153,8 @@ export function replaceAll(data: Data, message?: string) {
 /** Erases everything for good, including what Undo remembers */
 export async function eraseAll() {
   past = [];
+  window.clearTimeout(waiting);
+  waiting = 0;
   await storage.clear();
   // Words that were only half typed go too
   try {
@@ -134,7 +162,7 @@ export async function eraseAll() {
   } catch {
     // Without access there was nothing to keep them in
   }
-  set({ ...BLANK, data: emptyData(), status: "ready" });
+  set({ ...BLANK, blocked: state.blocked, data: emptyData(), status: "ready" });
 }
 
 export const getData = () => state.data;

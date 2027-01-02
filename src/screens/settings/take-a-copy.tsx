@@ -5,10 +5,11 @@ import { Icon } from "@/components/shared/icon";
 import { useUi } from "@/components/shared/ui-context";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/lib/data/store";
-import { format } from "@/lib/dates";
-import { giveFile } from "./give-file";
+import { format, today } from "@/lib/dates";
+import { giveFile } from "@/lib/give-file";
 import { Say } from "./part";
 import { exportAll, exportReadable } from "@/lib/transfer";
+import { savedBefore } from "@/lib/data/storage";
 
 /** Gives them everything they have, and says where it went */
 export function CopyButton({ label, readable, primary }: { label: string; /** A file for people, not for RPM */ readable?: boolean; primary?: boolean }) {
@@ -35,6 +36,7 @@ export function CopyButton({ label, readable, primary }: { label: string; /** A 
 export function TakeACopy() {
   const ui = useUi();
   const { imports } = useData();
+  const [before] = useState(savedBefore);
   return (
     <>
       <Say>A full copy can come back into RPM, here or on another device. The one to read opens anywhere.</Say>
@@ -42,6 +44,14 @@ export function TakeACopy() {
         <CopyButton label="Take a full copy" />
         <CopyButton label="Take one to read" readable />
       </div>
+      {before && (
+        <div className="mt-3 flex flex-col items-start gap-3">
+          <Say>Part of what was saved here couldn&apos;t be read, so it was left out. This is everything as it was, in case you miss something.</Say>
+          <Button variant="secondary" icon={<Icon name="download" />} onClick={() => giveFile({ name: `rpm-before-${today()}.json`, text: before })}>
+            Take the older one
+          </Button>
+        </div>
+      )}
       <div className="mt-3 flex flex-col items-start gap-3">
         <Say>Have a copy, or plans from somewhere else?</Say>
         <Button variant="secondary" icon={<Icon name="upload" />} onClick={() => ui.go("/import")}>

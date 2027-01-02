@@ -22,6 +22,10 @@ export function ProjectsScreen() {
   const [writing, setWriting] = useState(isWriting);
   // This page stays around, hidden, after someone goes to the project they started
   useEffect(() => () => setWriting(isWriting()), []);
+  const leave = () => {
+    setWriting(false);
+    requestAnimationFrame(() => document.getElementById("start-project")?.focus());
+  };
   const starting = writing || !open.length;
   const first = starting ? null : featuredOf(data, open, now);
 
@@ -30,7 +34,7 @@ export function ProjectsScreen() {
       title="Projects"
       actions={
         !starting && (
-          <Button variant="secondary" icon={<Icon name="plus" size={14} />} onClick={() => setWriting(true)}>
+          <Button id="start-project" variant="secondary" icon={<Icon name="plus" size={14} />} onClick={() => setWriting(true)}>
             Start a project
           </Button>
         )
@@ -38,7 +42,7 @@ export function ProjectsScreen() {
     >
       <div className="flex flex-col gap-12 md:gap-14">
         <div className="flex flex-col gap-9 md:gap-10">
-          {starting ? <Start first={!open.length} onLeave={() => setWriting(false)} /> : <Featured project={first!} />}
+          {starting ? <Start first={!open.length} onLeave={leave} /> : <Featured project={first!} />}
           <Others projects={open.filter((project) => project !== first)} />
         </div>
         <Plans />

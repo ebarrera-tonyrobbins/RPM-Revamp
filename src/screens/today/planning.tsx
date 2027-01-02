@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DayRibbon } from "@/components/shared/day-ribbon";
 import { Icon } from "@/components/shared/icon";
 import { useGlide } from "@/components/shared/motion";
@@ -22,7 +22,7 @@ import { canJoin, findHour, fromEarlier, joinDay, listOf, mustMinutes, openActio
 import { CheckIns, Earlier, EarlierMenu, KeptThoughts, WeekThoughts } from "./loose-ends";
 import { Moment } from "./moment";
 import { PlanRow } from "./plan-row";
-import { takeDraft } from "@/components/shared/use-draft";
+import { carryDraft, takeDraft } from "@/components/shared/use-draft";
 import { newAction } from "@/lib/data/make";
 import { likelyCategory } from "../week/gather/changes";
 
@@ -53,6 +53,8 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
   const when = inSentence(day);
   const meetings = slots.filter((slot) => slot.kind === "appointment" && slot.start !== null && (day !== today() || slot.start + slot.length > minute));
   useGlide(page, [...results, ...others].map((block) => block.id).join());
+
+  useEffect(() => carryDraft("result-", day), [day]);
 
   const nameIt = (draft: Data, text: string) => joinDay(draft, makeResult(draft, [], { result: text, categoryId: likelyCategory(draft, text) }), day);
   const name = (text: string) => update((draft) => nameIt(draft, text));

@@ -8,10 +8,11 @@ import { update, useData } from "@/lib/data/store";
 import type { SavedPlan } from "@/lib/data/types";
 import { Ask } from "@/screens/today/bits";
 import { arriveAt, startFromPlan, startProject } from "../data/changes";
+import { hasDraft } from "@/components/shared/use-draft";
 
 const KEPT = "project";
 /** Something was being written before a reload */
-export const isWriting = () => Boolean(sessionStorage.getItem(`rpm-typing-${KEPT}`));
+export const isWriting = () => hasDraft(KEPT);
 
 /** Starting from a plan that worked. Everything comes along, and the cursor is on the words that are different this time. */
 export function usePlan() {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Icon } from "@/components/shared/icon";
 import { SectionTitle } from "@/components/shared/text";
@@ -32,6 +32,7 @@ export function AreaParts({ area, drag, grip }: { area: Area; drag: Drag | null;
   const data = useData();
   /** What's being named, and the name it had before */
   const [naming, setNaming] = useState<{ id: string; before: string | null; /** Emptied, which is never saved */ blank?: boolean } | null>(null);
+  const adding = useRef<HTMLButtonElement>(null);
   const saved = inArea(data, area);
   const fresh = naming && !data.categories.some((one) => one.id === naming.id);
   const parts: Category[] = fresh ? [...saved, newCategory({ id: naming.id, area, color: nextColor(data) })] : saved;
@@ -50,6 +51,8 @@ export function AreaParts({ area, drag, grip }: { area: Area; drag: Drag | null;
   };
   const leave = (category: Category) => {
     setNaming(null);
+    // Nothing was added, so the button is there again and gets the focus back
+    if (fresh) requestAnimationFrame(() => (document.activeElement === document.body || !document.activeElement) && adding.current?.focus());
     if (fresh || (category.name.trim() && !naming?.blank)) return;
     // Emptied isn't a name. A new one goes away again, an old one keeps what it had.
     if (naming?.before) quietly((draft) => edit(draft, category.id, { name: naming.before! }));
@@ -91,7 +94,7 @@ export function AreaParts({ area, drag, grip }: { area: Area; drag: Drag | null;
         </ol>
       )}
       {parts.length ? (
-        <button type="button" onClick={start} className="press -mx-2 mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-label text-muted hover:bg-subtle hover:text-ink">
+        <button ref={adding} type="button" onClick={start} className="press -mx-2 mt-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-label text-muted hover:bg-subtle hover:text-ink">
           <Icon name="plus" size={14} />
           Add a part
         </button>

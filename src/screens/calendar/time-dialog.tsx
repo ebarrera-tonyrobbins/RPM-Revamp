@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { CategoryLabel, CategoryPicker } from "@/components/shared/category";
 import { Icon } from "@/components/shared/icon";
 import { InlineText } from "@/components/shared/text";
@@ -23,10 +23,20 @@ import { clock, duration, fromDay, toDay } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
 import { nextFree, onDay, whenWords } from "@/screens/result/block-time";
 import { useKeyboardRoom } from "@/components/shared/use-keyboard-room";
+import { useDraft } from "@/components/shared/use-draft";
 
 export type TimeDialogProps = { day: string; start: number | null; slot?: Slot; onClose: () => void };
 
 const LENGTHS = [15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360];
+type Fresh = Pick<Block, "result" | "purpose" | "categoryId">;
+const NOTHING: Fresh = { result: "", purpose: "", categoryId: "" };
+const read = (kept: string): Fresh | null => {
+  try {
+    return kept ? { ...NOTHING, ...JSON.parse(kept) } : null;
+  } catch {
+    return null;
+  }
+};
 const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
 
@@ -39,7 +49,15 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
   const room = useKeyboardRoom();
   const done = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState<Slot>(() => given ?? { id: newId(), kind: "block", blockId: null, title: "", day, start, length: Math.min(60, MIDNIGHT - (start ?? 0)) });
-  const [fresh, setFresh] = useState<Pick<Block, "result" | "purpose" | "categoryId"> | null>(null);
+  // A new Result being written here waits for the next time, also after Escape
+  const [kept, keep] = useDraft("time-result");
+  const written = useMemo(() => read(kept), [kept]);
+  const [writing, setWriting] = useState(Boolean(written) && !given?.blockId);
+  const fresh = writing ? (written ?? NOTHING) : null;
+  const setFresh = (next: Fresh | null) => {
+    setWriting(Boolean(next));
+    if (next && next !== NOTHING) keep(next.result || next.purpose || next.categoryId ? JSON.stringify(next) : "");
+  };
   const there = data.slots.find((one) => one.id === draft.id);
   // Time that waits for a day, opened with a suggestion. Nothing moves until the person says so.
   const [suggested] = useState(there?.day === null && Boolean(given?.day));
@@ -75,6 +93,7 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
       },
       `${mine ? "Block Time" : slot.title.trim()} set for ${whenWords(slot.day!, slot.start)}`,
     );
+    if (mine && fresh) keep("");
     onClose();
   };
   const ready = slot.day !== null && (mine ? Boolean(fresh ? fresh.result.trim() : block) : Boolean(slot.title.trim()) && slot.start !== null);
@@ -254,15 +273,15 @@ function ChooseResult({
   onChoose,
 }: {
   slot: Slot;
-  fresh: Pick<Block, "result" | "purpose" | "categoryId"> | null;
-  onFresh: (fresh: Pick<Block, "result" | "purpose" | "categoryId"> | null) => void;
+  fresh: Fresh | null;
+  onFresh: (fresh: Fresh | null) => void;
   onChoose: (id: string | null) => void;
 }) {
   const data = useData();
   const [all, setAll] = useState(false);
   const blocks = byRelevance(data, slot);
   if (fresh || !blocks.length) {
-    const now = fresh ?? { result: "", purpose: "", categoryId: "" };
+    const now = fresh ?? NOTHING;
     return (
       <div className={`${colorOf(data, now.categoryId)} flex flex-col gap-1`}>
         <div className="text-heading font-medium tracking-tight">
@@ -300,7 +319,7 @@ function ChooseResult({
         </label>
       ))}
       <div className="-mx-3 mt-1 flex flex-wrap">
-        <Button variant="ghost" icon={<Icon name="plus" size={14} />} onClick={() => onFresh({ result: "", purpose: "", categoryId: "" })}>
+        <Button variant="ghost" icon={<Icon name="plus" size={14} />} onClick={() => onFresh(NOTHING)}>
           A new Result
         </Button>
         {!all && blocks.length > FIRST && (

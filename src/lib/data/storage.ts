@@ -1,4 +1,4 @@
-import { emptyData, newAction, newBlock, newCategory, newDay, newProject, newThought, newWeek } from "./make";
+import { mend } from "./mend";
 import type { Data } from "./types";
 
 /*
@@ -23,39 +23,51 @@ export class Unreadable extends Error {
   }
 }
 
-/** Fills in anything an older save doesn't have yet */
-export function upgrade(saved: unknown): Data {
-  const blank = emptyData();
-  if (!saved || typeof saved !== "object" || !Array.isArray((saved as Data).blocks)) throw new Error("Not RPM data");
-  const data = { ...blank, ...(saved as Data) };
-  data.settings = { ...blank.settings, ...data.settings, reminders: { ...blank.settings.reminders, ...data.settings?.reminders } };
-  // Things saved by an earlier version get whatever was added since
-  const fill = <T extends object>(list: T[] | undefined, make: () => T) => (list ?? []).map((one) => ({ ...make(), ...one }));
-  const fillAll = <T extends object>(all: Record<string, T> | undefined, make: () => T) => Object.fromEntries(Object.entries(all ?? {}).map(([key, one]) => [key, { ...make(), ...one }]));
-  data.blocks = fill(data.blocks, newBlock).map((block) => ({ ...block, actions: fill(block.actions, () => newAction("")) }));
-  data.categories = fill(data.categories, newCategory);
-  data.projects = fill(data.projects, newProject);
-  data.thoughts = fill(data.thoughts, () => newThought(""));
-  data.weeks = fillAll(data.weeks, newWeek);
-  data.days = fillAll(data.days, newDay);
-  return data;
-}
+/** This browser doesn't let the app keep anything, for example with all cookies blocked */
+export class Blocked extends Error {}
+
+/** What was saved before something damaged was left out of it. Settings can give it as a file. */
+export const BEFORE = "rpm-data-before";
+const textAt = (key: string) => {
+  try {
+    return localStorage.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+};
+export const savedBefore = () => textAt(BEFORE);
+/** Exactly what's saved, for when nothing else works */
+export const savedRaw = () => textAt(KEY);
 
 export const browserStorage: Storage = {
   async load() {
-    const raw = localStorage.getItem(KEY);
-    if (raw === null) return null;
+    let raw: string | null;
     try {
-      return upgrade(JSON.parse(raw));
+      raw = localStorage.getItem(KEY);
+    } catch {
+      throw new Blocked();
+    }
+    if (raw === null) return null;
+    let found: ReturnType<typeof mend>;
+    try {
+      found = mend(JSON.parse(raw));
     } catch {
       throw new Unreadable(raw);
     }
+    if (found.damaged)
+      try {
+        localStorage.setItem(BEFORE, raw);
+      } catch {
+        // There's no room for a second copy. What could be read is still here.
+      }
+    return found.data;
   },
   async save(data) {
     localStorage.setItem(KEY, JSON.stringify(data));
   },
   async clear() {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(BEFORE);
   },
   watch(changed) {
     const listen = (event: StorageEvent) => {

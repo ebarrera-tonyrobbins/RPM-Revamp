@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useData } from "@/lib/data/store";
 import { change } from "./change";
-import { giveFile } from "./give-file";
+import { giveFile } from "@/lib/give-file";
 import { Say } from "./part";
 import { checkInsAhead, reminderFile } from "./reminder-file";
 import { REMINDERS, whenReminder } from "./words";

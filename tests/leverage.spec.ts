@@ -17,7 +17,7 @@ test("an action is handed over with its why and check-ins, and the message can b
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await handAction(page);
   const dialog = sheet(page);
-  await expect(dialog.getByText("Nothing gets sent. Next, you get a message to copy.")).toBeVisible();
+  await expect(dialog.getByText("Choose who first. Nothing gets sent.")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Hand it over" })).toBeDisabled();
   await dialog.getByRole("button", { name: "Dana" }).click();
   const why = dialog.getByRole("textbox", { name: "Why does it matter?" });

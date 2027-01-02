@@ -1,4 +1,4 @@
-import { upgrade } from "../data/storage";
+import { upgrade } from "../data/mend";
 import { exportAll } from "./export";
 import { FORMAT, FORMAT_VERSION, THIS_APP } from "./format";
 import { gatherer, words, type Gatherer } from "./gather";

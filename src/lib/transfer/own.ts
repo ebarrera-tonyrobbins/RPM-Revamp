@@ -1,4 +1,4 @@
-import { upgrade } from "../data/storage";
+import { upgrade } from "../data/mend";
 import type { Before, Data, Group, Settings, Slot, Thought, Written } from "../data/types";
 import type { Found } from "./found";
 import type { Raw } from "./names";

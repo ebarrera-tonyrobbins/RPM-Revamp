@@ -1,5 +1,6 @@
 "use client";
 
+import { useDraft as useTyped } from "@/components/shared/use-draft";
 import { useId, useState } from "react";
 import { ActionList } from "@/components/shared/action-list";
 import { Icon } from "@/components/shared/icon";
@@ -19,7 +20,7 @@ import { HandoffFace } from "./face";
 import { checksLeft, firstCheck, freeOrKeep, handOver, isBack, messageFor, nameOf, notYet, personNamed, takeBack, thanksFor, timeAhead, whatOf } from "./handoffs";
 import { copy, Message, messageOf } from "./message";
 import { Detail, When } from "./when";
-import { Who } from "./who";
+import { knownAs, Who } from "./who";
 
 export type HandoffSheetProps = { blockId: string; actionId: string | null; handoffId?: string; onClose: () => void };
 
@@ -51,7 +52,11 @@ function useDraft(key: string, blank: Draft) {
   const change = (next: Partial<Draft>) => {
     const all = { ...draft, ...next };
     setDraft(all);
-    sessionStorage.setItem(name, JSON.stringify(all));
+    try {
+      sessionStorage.setItem(name, JSON.stringify(all));
+    } catch {
+      // Without a place to keep it, a reload starts again
+    }
   };
   return [draft, change] as const;
 }
@@ -61,12 +66,19 @@ function Giving({ block, actionId, onClose }: { block: Block; actionId: string |
   const field = useId();
   const what = whatOf(data, { blockId: block.id, actionId });
   const [draft, change] = useDraft(`hand-${block.id}-${actionId}`, { name: "", why: block.purpose, due: block.by, days: null });
-  const { name, why, due } = draft;
+  const { why, due } = draft;
+  const [typed, setTyped] = useTyped(`who-${block.id}-${actionId}`);
+  // A name that's typed but not added yet counts too
+  const name = draft.name || knownAs(data.people.map((person) => person.name.trim()), typed.trim());
   // Before it's needed: the day it's due, or else the next time that's planned for it
   const planned = data.slots.flatMap((slot) => (slot.blockId === block.id && slot.day && slot.day >= today() ? [slot.day] : [])).sort()[0] ?? null;
   const days = draft.days ?? [firstCheck(due ?? planned, !actionId)];
   // The draft stays, so Undo and taking it back bring these words back too
-  const give = () => update((data) => void handOver(data, { personId: personNamed(data, name), blockId: block.id, actionId, why: why.trim(), due, days }), `Ready to ask ${name}`);
+  const give = () => {
+    change({ name });
+    setTyped("");
+    update((data) => void handOver(data, { personId: personNamed(data, name), blockId: block.id, actionId, why: why.trim(), due, days }), `Ready to ask ${name}`);
+  };
   return (
     <Sheet
       label={`Hand over: ${what}`}
@@ -75,7 +87,7 @@ function Giving({ block, actionId, onClose }: { block: Block; actionId: string |
       className={colorOf(data, block.categoryId)}
       footer={
         <>
-          <p className="text-label text-pretty text-muted">Nothing gets sent. Next, you get a message to copy.</p>
+          <p className="text-label text-pretty text-muted">{name ? "Nothing gets sent. Next, you get a message to copy." : "Choose who first. Nothing gets sent."}</p>
           <Button size="lg" className="shrink-0" disabled={!name} onClick={give}>
             {name ? <span className="max-w-[9rem] truncate md:max-w-[14rem]">Hand it to {name}</span> : "Hand it over"}
           </Button>
@@ -96,7 +108,7 @@ function Giving({ block, actionId, onClose }: { block: Block; actionId: string |
             <SectionTitle>
               Who could take this on? <Tip id="leverage" />
             </SectionTitle>
-            <Who id={field} chosen={name} onChoose={(name) => change({ name })} />
+            <Who id={field} chosen={draft.name} onChoose={(name) => change({ name })} text={typed} onText={setTyped} />
           </section>
           <Why name={name} value={why} onChange={(why) => change({ why })} />
           <section aria-label="When">

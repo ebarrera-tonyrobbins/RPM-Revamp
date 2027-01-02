@@ -43,6 +43,23 @@ export function takeDraft(key: string) {
   return text;
 }
 
+/** Words for an earlier day go along to this one, so midnight doesn't hide them */
+export function carryDraft(prefix: string, day: string) {
+  if (hasDraft(prefix + day)) return;
+  const start = nameOf(prefix);
+  const names = (() => {
+    try {
+      return Object.keys(sessionStorage);
+    } catch {
+      return [...spare.keys()].map(nameOf);
+    }
+  })();
+  const days = names.filter((name) => name.startsWith(start)).map((name) => name.slice(start.length));
+  const last = days.filter((one) => /^\d{4}-\d\d-\d\d$/.test(one) && one < day).sort().at(-1);
+  const text = last && takeDraft(prefix + last);
+  if (text) write(prefix + day, text);
+}
+
 /** When the line goes away with words in it, they're kept. Like pressing Add. */
 export function useLeftover(key: string, keep: (text: string) => void) {
   const latest = useRef(keep);

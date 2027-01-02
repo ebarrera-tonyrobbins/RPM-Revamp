@@ -14,6 +14,7 @@ import { whenToCheck } from "@/screens/leverage/handoffs";
 import { nextFree, whenWords } from "@/screens/result/block-time";
 import { isOpen, nextAction, nextStep, skipKey, type Step } from "./data/read";
 import { capital, nextLine, when, whoHas } from "./words";
+import { once } from "@/components/shared/once";
 
 /** As long as the musts take that are still the person's own, in half hours, from half an hour to two hours. An hour when nobody knows yet. */
 const goodLength = (block: Block) => {
@@ -57,7 +58,7 @@ export function Next({ project, step: given, onReach, onStar, onOpen }: { projec
       );
     return (
       <Shell title={nameOfBlock(step.block)} about={step.waiting ? "It needs a new day." : "It needs time."} onTitle={() => ui.openResult(step.block.id)}>
-        {free && <Button size="lg" onClick={give}>{`${capital(whenWords(free.day, free.start))}, ${duration(length)}`}</Button>}
+        {free && <Button size="lg" onClick={once(give)}>{`${capital(whenWords(free.day, free.start))}, ${duration(length)}`}</Button>}
         {onOpen && free ? (
           <Button variant="ghost" onClick={onOpen}>
             Open the project

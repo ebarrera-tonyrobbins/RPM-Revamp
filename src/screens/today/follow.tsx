@@ -21,6 +21,7 @@ import { CheckIns } from "./loose-ends";
 import { MoveTime } from "./move";
 import { RoughDay } from "./rough-day";
 import { useGotIt, WholeDay } from "./whole-day";
+import { isStill } from "@/components/shared/motion";
 
 /** Today, once it's planned: what matters now and why, with the whole day one tap away */
 export function Follow({ day, onPlan }: { day: Day; onPlan: () => void }) {
@@ -43,7 +44,7 @@ export function Follow({ day, onPlan }: { day: Day; onPlan: () => void }) {
   const now: Now = chosen ? standing(data, chosen, day, minute) : natural;
   const pick = (id: string) => {
     setPicked({ id, during });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: isStill() ? "instant" : "smooth" });
   };
   const resting = evening && !chosen;
   const focus = !resting && "block" in now ? now.block : undefined;

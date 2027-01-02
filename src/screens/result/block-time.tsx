@@ -12,6 +12,7 @@ import { mustsOf, slotsOf } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Data, Day, Slot } from "@/lib/data/types";
 import { addDays, clock, daysBetween, duration, fullName, inSentence, today } from "@/lib/dates";
+import { once } from "@/components/shared/once";
 
 /** "today", or "on Tuesday" */
 export const onDay = (day: Day) => `${Math.abs(daysBetween(today(), day)) <= 1 ? "" : "on "}${inSentence(day)}`;
@@ -85,7 +86,7 @@ export function BlockTime({ block }: { block: Block }) {
             <Button
               variant="secondary"
               icon={<Icon name="plus" size={14} />}
-              onClick={() => update((draft) => void giveTime(draft, block.id, free.day, length, free.start), `Time set for ${whenWords(free.day, free.start)}`)}
+              onClick={once(() => update((draft) => void giveTime(draft, block.id, free.day, length, free.start), `Time set for ${whenWords(free.day, free.start)}`))}
             >
               {`${fullName(free.day).split(",")[0]} at ${clock(free.start)}, ${duration(length)}`}
             </Button>

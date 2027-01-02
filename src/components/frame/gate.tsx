@@ -6,14 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { eraseAll, useStore } from "@/lib/data/store";
 import { today } from "@/lib/dates";
-
-/** Gives the person a file. Used for export, and to rescue data that couldn't be read. */
-export function download(name: string, text: string, type = "application/json") {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+import { giveFile } from "@/lib/give-file";
 
 /** Waits for the person's data before showing a screen, and keeps light, dark and motion in step with their settings */
 export function Gate({ children }: { children: ReactNode }) {
@@ -44,7 +37,7 @@ export function Gate({ children }: { children: ReactNode }) {
         <h1 className="text-result font-medium tracking-tight text-balance">Your plans are here, but this version can&rsquo;t read them</h1>
         <p className="text-muted">Nothing was changed or deleted. Download a copy first, so it&rsquo;s safe. Then you can start again.</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {raw && <Button onClick={() => download(`rpm-copy-${today()}.json`, raw)}>Download a copy</Button>}
+          {raw && <Button onClick={() => giveFile({ name: `rpm-copy-${today()}.json`, text: raw })}>Download a copy</Button>}
           <Button variant="secondary" onClick={() => window.location.reload()}>
             Try again
           </Button>

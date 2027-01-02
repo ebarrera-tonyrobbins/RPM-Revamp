@@ -16,7 +16,8 @@ const PER_DAY = 400;
 const LARGEST = 200_000;
 
 const key = () => process.env.ANTHROPIC_API_KEY?.trim();
-const isHere = (request: Request) => !process.env.VERCEL && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(request.headers.get("host") ?? "");
+/** `npm run dev` only answers this computer. `npm run dev:phone` also answers the Wi-Fi, so there the door stays shut. */
+const isHere = (request: Request) => !process.env.VERCEL && !process.env.AI_AWAY && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(request.headers.get("host") ?? "");
 const stateOf = (request: Request): AiState => (!isHere(request) ? "away" : key() ? "ready" : "noKey");
 
 /** Can AI help here? Says nothing about the key itself. */
