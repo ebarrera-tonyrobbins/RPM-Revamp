@@ -7,7 +7,7 @@ export const newId = () => crypto.randomUUID?.().slice(0, 13) ?? Math.random().t
 
 export const item = (text: string): Item => ({ id: newId(), text });
 
-export const newAction = (text: string, extra: Partial<Action> = {}): Action => ({ id: newId(), text, must: false, minutes: 30, status: "open", ...extra });
+export const newAction = (text: string, extra: Partial<Action> = {}): Action => ({ id: newId(), text, must: false, minutes: 30, status: "open", doneOn: null, ...extra });
 
 export const newBlock = (extra: Partial<Block> = {}): Block => ({
   id: newId(),
@@ -56,7 +56,7 @@ export const newCategory = (extra: Partial<Category> = {}): Category => ({
 export const newProject = (extra: Partial<Project> = {}): Project => ({ id: newId(), categoryId: "", result: "", purpose: "", by: null, achievedOn: null, ...extra });
 
 export const newWeek = (): WeekPlan => ({ blockIds: [], thrive: [], ahead: [], missed: "", step: null, plannedOn: null });
-export const newDay = (): DayPlan => ({ blockIds: [], plannedOn: null, rough: false, closedOn: null, learned: "", who: "", before: null });
+export const newDay = (): DayPlan => ({ blockIds: [], plannedOn: null, rough: false, closedOn: null, learned: "", who: "", before: null, closing: null });
 
 export const emptyData = (): Data => ({
   version: 3,

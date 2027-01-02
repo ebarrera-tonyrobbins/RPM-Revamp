@@ -1,4 +1,4 @@
-import { emptyData, newBlock, newCategory, newDay, newProject, newThought, newWeek } from "./make";
+import { emptyData, newAction, newBlock, newCategory, newDay, newProject, newThought, newWeek } from "./make";
 import type { Data } from "./types";
 
 /*
@@ -32,7 +32,7 @@ export function upgrade(saved: unknown): Data {
   // Things saved by an earlier version get whatever was added since
   const fill = <T extends object>(list: T[] | undefined, make: () => T) => (list ?? []).map((one) => ({ ...make(), ...one }));
   const fillAll = <T extends object>(all: Record<string, T> | undefined, make: () => T) => Object.fromEntries(Object.entries(all ?? {}).map(([key, one]) => [key, { ...make(), ...one }]));
-  data.blocks = fill(data.blocks, newBlock);
+  data.blocks = fill(data.blocks, newBlock).map((block) => ({ ...block, actions: fill(block.actions, () => newAction("")) }));
   data.categories = fill(data.categories, newCategory);
   data.projects = fill(data.projects, newProject);
   data.thoughts = fill(data.thoughts, () => newThought(""));

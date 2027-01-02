@@ -135,11 +135,11 @@ function WinLine({ win }: { win: Win }) {
   );
 }
 
-/** What got done today can be a win too, in one tap. It doesn't say when an action was finished, so it offers the day's Results' actions that aren't wins yet. */
+/** What got done today can be a win too, in one tap. */
 function Finished({ day }: { day: Day }) {
   const data = useData();
   const said = new Set(data.wins.map((win) => win.text));
-  const done = blocksOn(data, day).flatMap((block) => block.actions.filter((action) => action.status === "done" && action.text && !said.has(action.text)).map((action) => ({ action, block })));
+  const done = data.blocks.flatMap((block) => block.actions.filter((action) => action.status === "done" && action.doneOn === day && action.text && !said.has(action.text)).map((action) => ({ action, block })));
   if (!done.length) return null;
   return (
     <div className="mt-4">

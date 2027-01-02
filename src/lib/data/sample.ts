@@ -104,7 +104,7 @@ export function sampleData(): Data {
         purpose: "This is what I'm made for. They deserve all of me, not what's left of me.",
         role: "Super mom",
         actions: [
-          act("Tell stories on the drive", { id: "stories", must: true, minutes: 20, status: "done" }),
+          act("Tell stories on the drive", { id: "stories", must: true, minutes: 20, status: "done", doneOn: now }),
           act("Play soccer with Johnny", { id: "soccer", must: true, minutes: 45 }),
           act("Make pancakes with Mary", { id: "pancakes", minutes: 25 }),
           act("Plan Saturday chores together", { id: "chores", minutes: 10 }),
@@ -133,7 +133,7 @@ export function sampleData(): Data {
         purpose: "I have more patience and more joy when I've moved.",
         role: "Powerhouse",
         actions: [
-          act("Run three miles", { id: "run", must: true, minutes: 35, status: "done" }),
+          act("Run three miles", { id: "run", must: true, minutes: 35, status: "done", doneOn: now }),
           act("Lift weights", { id: "lift", minutes: 30 }),
           act("Prep healthy lunches", { id: "lunches", minutes: 25 }),
         ],

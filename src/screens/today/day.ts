@@ -1,6 +1,6 @@
 import { dayIn, freeTime, giveTime, mark, moveSlot, weekIn } from "@/lib/data/actions";
 import { blocksInWeek, blocksOn, dayPlan, findBlock, leftBehind, minutesOf, mustsOf, openBlocks, settled, slotsOf, slotsOn, waitingSlots } from "@/lib/data/select";
-import type { Action, Block, Data, Day, DayPlan, Slot, Status } from "@/lib/data/types";
+import type { Action, Block, Data, Day, Slot, Status } from "@/lib/data/types";
 import { newId } from "@/lib/data/make";
 import { addDays, clock, today } from "@/lib/dates";
 
@@ -179,17 +179,6 @@ export function settle(draft: Data, blockId: string, actionId: string, status: S
   mark(draft, blockId, actionId, status);
 }
 
-/** What closing a day changed, so opening it again can bring it back. It belongs in DayPlan (src/lib/data/types.ts). */
-type Closing = Pick<DayPlan, "blockIds" | "before"> & {
-  /** Block Time of the day's Results as it was, and the ids of what closing added */
-  slots: Slot[];
-  added: string[];
-  /** Ids of leftovers that became "not needed", and of thoughts that went back to the week */
-  actions: string[];
-  thoughts: string[];
-};
-const closing = (plan: DayPlan) => plan as DayPlan & { closing?: Closing | null };
-
 /** Everything gets a place. Unfinished Results go on with their plan, kept thoughts go back to the week, and the day is closed. */
 export function closeDay(draft: Data, day: Day, chosen: Record<string, Day | null>) {
   const blocks = blocksOn(draft, day);
@@ -219,16 +208,16 @@ export function closeDay(draft: Data, day: Day, chosen: Record<string, Day | nul
   for (const thought of draft.thoughts) if (thought.day === day) thought.day = null;
   plan.before = null;
   // Closing a closed day once more keeps what it was like before the first time
-  if (!plan.closedOn) closing(plan).closing = { ...was, added: timeOf().flatMap((slot) => (was.slots.some((one) => one.id === slot.id) ? [] : slot.id)) };
+  if (!plan.closedOn) plan.closing = { ...was, added: timeOf().flatMap((slot) => (was.slots.some((one) => one.id === slot.id) ? [] : slot.id)) };
   plan.closedOn = today();
 }
 
 /** The day as it was before it was closed: its Results, their hours, its thoughts. What the person said themselves, like "I got it", stays. */
 export function openAgain(draft: Data, day: Day) {
   const plan = dayIn(draft, day);
-  const was = closing(plan).closing;
+  const was = plan.closing;
   plan.closedOn = null;
-  closing(plan).closing = null;
+  plan.closing = null;
   if (!was) return;
   plan.blockIds = was.blockIds;
   plan.before = was.before;

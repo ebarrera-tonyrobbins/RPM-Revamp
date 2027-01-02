@@ -8,7 +8,7 @@ export type Item = { id: string; text: string };
 
 /** The course's end-of-day marks: done, in progress, leveraged, not needed, carried over. Or still open. */
 export type Status = "open" | "done" | "progress" | "leveraged" | "notNeeded" | "carried";
-export type Action = { id: string; text: string; must: boolean; minutes: number; status: Status };
+export type Action = { id: string; text: string; must: boolean; minutes: number; status: Status; doneOn: Day | null };
 
 /** One RPM block: a Result, its Purpose and a Massive Action Plan (a menu of actions, not a to-do list) */
 export type Block = {
@@ -127,6 +127,16 @@ export type DayPlan = {
   who: string;
   /** The day's Block Time as it was before a rough day, so the full day can come back */
   before: Slot[] | null;
+  /** What closing the day changed, so opening it again can bring it back */
+  closing: Closing | null;
+};
+export type Closing = Pick<DayPlan, "blockIds" | "before"> & {
+  /** Block Time of the day's Results as it was, and the ids of what closing added */
+  slots: Slot[];
+  added: string[];
+  /** Ids of leftovers that became "not needed", and of thoughts that went back to the week */
+  actions: string[];
+  thoughts: string[];
 };
 
 /** A plan worth using again. The course calls it a Pathway to Power. */
