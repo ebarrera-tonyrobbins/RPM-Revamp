@@ -34,7 +34,7 @@ export type Block = {
   importId?: string;
 };
 /** Thoughts on their way to becoming a Result. whole means it was a group, and not one thought out of it. */
-export type Before = { group: Group | null; whole: boolean; at: number; thoughts: Thought[] };
+export type Before = { group: Group | null; whole: boolean; at: number; thoughts: Thought[]; /** A part of life that came along with it */ category?: string };
 /** What someone already wrote for a Result before they chose another one first. It waits with the group or the thought. */
 export type Written = Pick<Block, "categoryId" | "result" | "purpose" | "role" | "actions">;
 

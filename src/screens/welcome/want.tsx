@@ -12,6 +12,7 @@ import type { Category } from "@/lib/data/types";
 import { WRITE } from "./words";
 import { pickPart } from "./changes";
 import { likeOf, PARTS } from "./parts";
+import { useRef } from "react";
 
 export const WANT = "first-want";
 
@@ -22,7 +23,14 @@ export function Want({ category, further, onFurther, onOther }: { category: Cate
   const wants = Boolean(category.vision.trim());
   // Once their thoughts are in groups, those are what the page is about
   const small = data.groups.length > 0;
+  const why = `${WANT}-why`;
+  const asked = useRef(false);
   const next = () => {
+    // The why is half of it, so the first press goes there. The second one goes on without it.
+    if (!category.purpose.trim() && !asked.current) {
+      asked.current = true;
+      return document.getElementById(why)?.focus();
+    }
     flushSync(onFurther);
     document.getElementById(WRITE)?.focus({ preventScroll: true });
     document.getElementById(WRITE)?.closest("section")?.scrollIntoView({ block: "nearest", behavior: isStill() ? "auto" : "smooth" });
@@ -35,7 +43,7 @@ export function Want({ category, further, onFurther, onOther }: { category: Cate
           <div className="write flex flex-col md:max-w-[62%]">
             <PartName category={category} onName={(name) => edit({ name }, "name")} />
             <h1 className={`mt-1 font-medium tracking-tight text-pretty ${small ? "text-title" : category.vision.length > 70 ? "text-result" : "text-display"}`}>
-              <InlineText id={WANT} label="What do you want here?" placeholder="What do you want here?" value={category.vision} onChange={(vision) => edit({ vision }, "want")} onDone={() => document.getElementById(`${WANT}-why`)?.focus()} />
+              <InlineText id={WANT} label="What do you want here?" placeholder="What do you want here?" value={category.vision} onChange={(vision) => edit({ vision }, "want")} onDone={() => document.getElementById(why)?.focus()} />
             </h1>
             {!wants && (
               <div className="mt-2 flex flex-wrap items-center gap-x-4 text-body text-white/85">
@@ -47,7 +55,7 @@ export function Want({ category, further, onFurther, onOther }: { category: Cate
             )}
             {wants && (
               <div className={`settle ${small ? "text-label" : "mt-4 text-title"}`}>
-                <InlineText id={`${WANT}-why`} label="Why does it matter to you?" placeholder="Why does it matter to you?" value={category.purpose} onChange={(purpose) => edit({ purpose }, "why")} onDone={() => category.purpose.trim() && next()} />
+                <InlineText id={why} label="Why does it matter to you?" placeholder="Why does it matter to you?" value={category.purpose} onChange={(purpose) => edit({ purpose }, "why")} onDone={() => category.purpose.trim() && next()} />
               </div>
             )}
             {wants && !further && (

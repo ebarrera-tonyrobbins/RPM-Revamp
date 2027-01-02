@@ -354,3 +354,24 @@ test("a planned day can be changed, and left again in one tap", async ({ page })
   expect(times).toHaveLength(1);
   expect(times[0].start).not.toBeNull();
 });
+
+test("words still in a line count when the big button is pressed", async ({ page }) => {
+  await at(page, "07:00");
+  await open(page, "/today", newMorning());
+  await page.getByRole("button", { name: "Add to today: Connect with my kids and have fun with them" }).click();
+  await page.getByRole("textbox", { name: "What else do you want from today?" }).fill("Mom feels loved on her birthday");
+  await page.getByRole("button", { name: "Picture it done" }).last().click();
+  const picture = page.getByRole("dialog", { name: "Picture it done" });
+  await expect(picture.getByText("Mom feels loved on her birthday")).toBeVisible();
+  await picture.getByRole("button", { name: "Start the day" }).click();
+  expect((await saved(page)).blocks.at(-1)!.result).toBe("Mom feels loved on her birthday");
+
+  await at(page, "20:40");
+  await page.reload();
+  await page.getByRole("button", { name: "Close the day" }).click();
+  const dialog = page.getByRole("dialog", { name: "Close the day" });
+  await dialog.getByRole("textbox", { name: "What was great today?" }).fill("The walk with Emma");
+  await dialog.getByRole("button", { name: "Close the day" }).click();
+  await expect(page.getByRole("dialog").getByText("The walk with Emma")).toBeVisible();
+  expect((await saved(page)).wins.filter((win) => win.text === "The walk with Emma")).toHaveLength(1);
+});

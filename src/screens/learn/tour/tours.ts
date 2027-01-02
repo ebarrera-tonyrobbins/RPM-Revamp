@@ -169,6 +169,13 @@ const result: TourPlan = {
       next: "That's why",
     },
     {
+      say: "Every Result belongs to a part of your life. Which one is this for?",
+      find: ({ root }) => button(root, "Choose its part of life"),
+      done: ({ root }) => Boolean(button(root, /^Add to (this|next|that) week$/)),
+      skip: ({ root }) => Boolean(button(root, /^Add to (this|next|that) week$/)),
+      above: true,
+    },
+    {
       say: "Your to-do is now one of several ways there. Add the Result to your week.",
       find: ({ root }) => button(root, /^Add to (this|next|that) week$/),
       done: ({ root }) => !field(root, /^Result: what do I really want from this/),

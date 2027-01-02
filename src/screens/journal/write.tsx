@@ -17,10 +17,11 @@ import { bigText, Face, useKept } from "../today/bits";
 import { capital } from "../today/day";
 import { dateOf, onDate } from "./entries";
 import { PastDay } from "./past-day";
+import { hasDraft } from "@/components/shared/use-draft";
 
 const KEY = "journal";
 /** Words that were being written when the page closed */
-export const hasKept = () => Boolean(sessionStorage.getItem(`rpm-typing-${KEY}`));
+export const hasKept = () => hasDraft(KEY);
 
 /** A win or a magic moment, written right on the light. It stays open, so the next one can follow. */
 export function Write({ onDone }: { /** Leaves writing. Not there while the Journal is empty. */ onDone?: () => void }) {

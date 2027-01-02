@@ -11,6 +11,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import type { Day } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
 import { capital, nextDays } from "./day";
+import { useDraft } from "@/components/shared/use-draft";
 
 /** The light at the top of Today. In every state it says the one thing that matters, and the one next step. */
 export function Face({ small, children, up = 0.35, actions, className = "", label }: { small?: ReactNode; children: ReactNode; up?: number; actions?: ReactNode; className?: string; label: string }) {
@@ -27,16 +28,7 @@ export function Face({ small, children, up = 0.35, actions, className = "", labe
 export const bigText = (text: string) => `${text.length > 90 ? "text-heading" : "text-result"} font-medium tracking-tight text-pretty wrap-anywhere`;
 
 /** What's being typed is kept through a reload, until it's added */
-export function useKept(key: string) {
-  const name = `rpm-typing-${key}`;
-  const [text, setText] = useState(() => sessionStorage.getItem(name) ?? "");
-  const keep = (next: string) => {
-    setText(next);
-    if (next) sessionStorage.setItem(name, next);
-    else sessionStorage.removeItem(name);
-  };
-  return [text, keep] as const;
-}
+export const useKept = useDraft;
 
 /** A keyboard is at hand, so a cursor can wait somewhere without covering half a phone */
 const hasKeyboard = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;

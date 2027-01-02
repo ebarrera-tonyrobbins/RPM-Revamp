@@ -52,7 +52,7 @@ export const TIPS = {
   },
   blockTime: {
     title: "Time for a Result",
-    text: ["Block Time belongs to a Result, not to one action. When the time comes, choose whatever moves it most.", "It can move to another time. It doesn't go away."],
+    text: ["Block Time belongs to a Result, not to one action. When the time comes, choose whatever moves it most.", "When something gets in the way, it moves to another time. It only goes when the Result doesn't need it."],
     source: "Time of Your Life, Day 6 tracks 3 and 4, and workbook page 67",
   },
   appointments: {

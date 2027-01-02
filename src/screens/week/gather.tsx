@@ -55,7 +55,7 @@ export function Gather({ week, adds = true }: { /** Any day in the week, usually
             <>
               {loose.length > 0 && (
                 <Button size="sm" variant="secondary" disabled={piling} onClick={() => gather(loose, { fresh: false })}>
-                  {loose.length === 1 ? "Find it a group" : "Gather these too"}
+                  {loose.length === 1 ? "Put it with others" : "Gather these too"}
                 </Button>
               )}
               <DropdownMenu
@@ -79,7 +79,7 @@ export function Gather({ week, adds = true }: { /** Any day in the week, usually
       </SectionTitle>
 
       {open.length > 0 && (
-        <ul aria-label="Still need their why" className="mt-4 flex flex-col gap-5 pb-4">
+        <ul aria-label="Nearly ready for your week" className="mt-4 flex flex-col gap-5 pb-4">
           {open.map((block) => (
             <li key={block.id}>
               <ResultRow

@@ -181,10 +181,11 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
         )}
 
         {saved && (
-          <div className="-mx-3 flex flex-wrap">
+          <div className={`flex flex-wrap ${mine && slot.day !== null ? "" : "-mx-3"}`}>
             {mine && slot.day !== null && (
               <Button
-                variant="ghost"
+                variant="secondary"
+                className="mr-1!"
                 onClick={() => {
                   update((state) => moveSlot(state, slot.id, { day: null }), "It's waiting for a day");
                   onClose();

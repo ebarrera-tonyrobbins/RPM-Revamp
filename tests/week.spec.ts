@@ -164,7 +164,7 @@ test("left without a word it's a group again, and left without its why it waits"
   await field(page, /^Result:/).fill("Mom feels loved");
   await page.keyboard.press("Escape");
   await page.reload();
-  const waiting = page.getByRole("list", { name: "Still need their why" });
+  const waiting = page.getByRole("list", { name: "Nearly ready for your week" });
   await expect(waiting).toBeVisible();
   const id = (await saved(page)).blocks.at(-1)!.id;
   expect((await plan(page)).blockIds).not.toContain(id);
@@ -210,7 +210,7 @@ test("what was set aside comes back, and a Result outside the week can be brough
   const data = withGroups();
   data.thoughts.push(newThought("Learn to sail", { resting: true }));
   data.blocks.find((one) => one.id === "john")!.resting = true;
-  data.blocks.push(newBlock({ id: "sail", result: "Feel free on the water", purpose: "It clears my head", actions: [newAction("Book a lesson")] }));
+  data.blocks.push(newBlock({ id: "sail", categoryId: "body", result: "Feel free on the water", purpose: "It clears my head", actions: [newAction("Book a lesson")] }));
   await open(page, "/week", data);
   await page.getByRole("button", { name: "Set aside, 2" }).click();
   await page.getByRole("button", { name: "Bring back Learn to sail" }).click();
@@ -322,4 +322,26 @@ test("a first Result gets a part of life right where it's asked", async ({ page 
   await page.getByRole("menuitem", { name: "Health" }).click();
   await expect(page.getByRole("button", { name: "Category: Health" })).toBeVisible();
   expect((await saved(page)).categories).toMatchObject([{ name: "Health", color: "teal" }]);
+});
+
+test("a Result joins the week only with a part of life, and a group about one brings it along", async ({ page }) => {
+  const data = withGroups();
+  data.categories = data.categories.filter((one) => one.id !== "family");
+  data.groups = [{ id: "a", name: "Family", categoryId: "" }, { id: "b", name: "Things that came up", categoryId: "" }];
+  await open(page, "/week", data);
+  await page.getByRole("button", { name: "Turn Family into a Result" }).click();
+  await expect(page.getByRole("button", { name: "Category: Family" })).toBeVisible();
+  // Nothing written: the group is back, and the part of life that came along is gone again
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(group(page, "Family").getByRole("listitem")).toHaveCount(2);
+  expect((await saved(page)).categories.map((one) => one.name)).not.toContain("Family");
+
+  await page.getByRole("button", { name: "Turn Things that came up into a Result" }).click();
+  await field(page, /^Result:/).fill("I know where everything is");
+  await field(page, /^Purpose:/).fill("My head is quiet");
+  await expect(page.getByRole("button", { name: "Add to this week" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Choose its part of life" }).click();
+  await page.locator("[role^=menuitem]").filter({ hasText: "Raving Fan Team" }).click();
+  await page.getByRole("button", { name: "Add to this week" }).click();
+  await expect.poll(async () => (await plan(page)).blockIds).toContain((await saved(page)).blocks.at(-1)!.id);
 });

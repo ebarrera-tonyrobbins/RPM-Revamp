@@ -19,7 +19,7 @@ export function whyThisDay(day: number) {
   return `${change} ${why} The hour is for your reminder.`;
 }
 export const WHY_MORNING = "RPM won’t suggest a time before it, and your morning reminder comes then, if you want one.";
-export const WHY_EVENING = "Today turns to what was great, and helps you close the day. A rough day only keeps what fits before it.";
+export const WHY_EVENING = "Today turns to what was great, and helps you close the day. On a rough day, it helps you keep what fits before then.";
 
 export const COACHING: Record<Settings["coaching"], { name: string; says: string }> = {
   full: { name: "Full", says: "A question mark sits beside everything the method has a reason for. Press it, and it says why." },

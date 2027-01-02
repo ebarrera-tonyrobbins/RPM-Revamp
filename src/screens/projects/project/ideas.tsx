@@ -90,7 +90,7 @@ export function Ideas({ project, shaping, onShaping, main, children }: { project
             <>
               {ideas.some((idea) => !tried.includes(idea.id)) && (
                 <Button size="sm" variant="secondary" disabled={piling} onClick={() => gather()}>
-                  {ideas.length === 1 ? "Find it a group" : "Gather these"}
+                  {ideas.length === 1 ? "Put it with others" : "Gather these"}
                 </Button>
               )}
               <DropdownMenu

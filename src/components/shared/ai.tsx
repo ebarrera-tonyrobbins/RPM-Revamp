@@ -19,7 +19,7 @@ export function AiInvite({ className = "" }: { className?: string }) {
     });
   return (
     <div role="group" aria-label="Help from AI" className={`settle text-label text-pretty text-muted ${className}`}>
-      <p>Want Claude, an AI, to help here? It reads the words it helps with, and you decide what to use.</p>
+      <p>Want Claude, an AI, to help here? It reads your Results as you finish them, long thoughts as you capture them, and what you ask about. You decide what to use, and Settings turns it off.</p>
       <p className="flex gap-5 text-ink">
         <button type="button" className={LINK} onClick={() => answer(true)}>
           Yes, help me

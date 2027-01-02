@@ -12,9 +12,9 @@ import { useUi } from "@/components/shared/ui-context";
 import { useMinute } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { dayIn, makeResult } from "@/lib/data/actions";
-import { blocksInWeek, blocksOn, colorOf, mustsOf, dayPlan, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
+import { blocksInWeek, blocksOn, colorOf, dayPlan, findBlock, mustsOf, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
-import type { Day } from "@/lib/data/types";
+import type { Data, Day } from "@/lib/data/types";
 import { clock, duration, inSentence, today } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
 import { Ask } from "./bits";
@@ -22,6 +22,9 @@ import { canJoin, findHour, fromEarlier, joinDay, listOf, mustMinutes, openActio
 import { CheckIns, Earlier, EarlierMenu, KeptThoughts, WeekThoughts } from "./loose-ends";
 import { Moment } from "./moment";
 import { PlanRow } from "./plan-row";
+import { takeDraft } from "@/components/shared/use-draft";
+import { newAction } from "@/lib/data/make";
+import { likelyCategory } from "../week/gather/changes";
 
 /** A day holds about 3 to 5 Results. Only when it's clearly more do we say so, as plain information. */
 const MANY = 7;
@@ -51,7 +54,25 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
   const meetings = slots.filter((slot) => slot.kind === "appointment" && slot.start !== null && (day !== today() || slot.start + slot.length > minute));
   useGlide(page, [...results, ...others].map((block) => block.id).join());
 
-  const name = (text: string) => update((draft) => joinDay(draft, makeResult(draft, [], { result: text }), day));
+  const nameIt = (draft: Data, text: string) => joinDay(draft, makeResult(draft, [], { result: text, categoryId: likelyCategory(draft, text) }), day);
+  const name = (text: string) => update((draft) => nameIt(draft, text));
+  /** The next step takes along what's still in the lines */
+  const settle = () => {
+    const wanted = takeDraft(`result-${day}`);
+    const ways = results.flatMap((block) => {
+      const text = takeDraft(`action-${block.id}`);
+      return text ? [{ id: block.id, text }] : [];
+    });
+    if (!wanted && !ways.length) return;
+    update((draft) => {
+      ways.forEach(({ id, text }) => findBlock(draft, id)?.actions.push(newAction(text)));
+      if (wanted) nameIt(draft, wanted);
+    });
+  };
+  const picture = () => {
+    settle();
+    setPicturing(true);
+  };
   const findAll = () => {
     let left = 0;
     // The first one they chose gets the first free hour
@@ -61,6 +82,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
     if (left) say(left === 1 ? "One didn't fit. It waits at the top of the day." : `${left} didn't fit. They wait at the top of the day.`);
   };
   const finish = () => {
+    settle();
     update((draft) => void (dayIn(draft, day).plannedOn ??= today()));
     setPicturing(false);
     onDone();
@@ -127,7 +149,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
           !loose.length &&
           !planned && (
             <span className="flex items-center gap-1">
-              <Button variant="secondary" onClick={() => setPicturing(true)}>
+              <Button variant="secondary" onClick={picture}>
                 Picture it done
               </Button>
               <Tip id="picture" />
@@ -218,7 +240,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {planned && back}
-              <Button size="lg" variant={planned ? "ghost" : "primary"} onClick={() => setPicturing(true)}>
+              <Button size="lg" variant={planned ? "ghost" : "primary"} onClick={picture}>
                 Picture it done
               </Button>
             </div>

@@ -1,9 +1,9 @@
-import { groupToResult, makeResult, removeBlock, weekIn } from "@/lib/data/actions";
+import { addCommon, groupToResult, makeResult, removeBlock, weekIn } from "@/lib/data/actions";
 import { newId, newThought } from "@/lib/data/make";
-import { findBlock, openBlocks, weekThoughts } from "@/lib/data/select";
+import { findBlock, findCategory, openBlocks, weekThoughts } from "@/lib/data/select";
 import type { Before, Block, Data, Day, Group, Thought, Written } from "@/lib/data/types";
-import { LOOSE } from "@/lib/grouping";
-import type { Made } from "./make-groups";
+import { areaOf, LIFE_AREAS, LOOSE } from "@/lib/grouping";
+import { likeCategory, type Made } from "./make-groups";
 
 /* What can happen to captured thoughts and their groups. Each one changes a draft, like in lib/data/actions. */
 
@@ -72,6 +72,19 @@ export function ungroup(draft: Data, id?: string) {
   draft.groups = draft.groups.filter((group) => !gone.has(group.id));
 }
 
+/** The person's own part of life that some words are about. Empty unless it's clear. */
+export const likelyCategory = (data: Data, text: string) => likeCategory(data, areaOf(text)?.name ?? "");
+
+/** A Result always belongs to a part of life. A group about one they don't have yet brings it along. */
+function categoryFor(draft: Data, group: Group | null, thoughts: Thought[]) {
+  if (group?.categoryId) return group.categoryId;
+  const area = group?.area || group?.name || "";
+  const own = likeCategory(draft, area);
+  if (own) return own;
+  if (LIFE_AREAS.some((one) => one.name === area)) return addCommon(draft, area);
+  return thoughts.length === 1 ? likelyCategory(draft, thoughts[0].text) : "";
+}
+
 /** A group, or a single thought, starts becoming a Result. It isn't in the week yet: first it needs its why. */
 export function startResult(draft: Data, from: { groupId: string } | { thoughtId: string }): string {
   const whole = "groupId" in from;
@@ -79,10 +92,14 @@ export function startResult(draft: Data, from: { groupId: string } | { thoughtId
   const groupId = whole ? from.groupId : thoughts[0]?.groupId;
   const at = draft.groups.findIndex((group) => group.id === groupId);
   const before: Before = structuredClone({ group: draft.groups[at] ?? null, whole, at, thoughts });
+  const had = new Set(draft.categories.map((one) => one.id));
+  const categoryId = categoryFor(draft, before.group, thoughts);
+  if (categoryId && !had.has(categoryId)) before.category = categoryId;
   let id = "";
   if (whole) id = groupToResult(draft, from.groupId);
-  else takeOut(draft, [from.thoughtId], () => void (id = makeResult(draft, [from.thoughtId], { categoryId: before.group?.categoryId ?? "" })));
+  else takeOut(draft, [from.thoughtId], () => void (id = makeResult(draft, [from.thoughtId], { categoryId })));
   const block = findBlock(draft, id)!;
+  block.categoryId ||= categoryId;
   block.before = before;
   const written = whole ? before.group?.written : thoughts[0]?.written;
   if (written) resume(block, written);
@@ -110,6 +127,10 @@ export function backToThoughts(draft: Data, blockId: string) {
   else if (back.length) back[0].written = written;
   draft.thoughts.unshift(...back);
   removeBlock(draft, blockId);
+  // A part of life that only came along for this goes too, unless they already made it theirs
+  const extra = findCategory(draft, before?.category);
+  const used = [draft.blocks, draft.projects, draft.groups, draft.thoughts, draft.wins].flat().some((one) => one.categoryId === extra?.id);
+  if (extra && !used && ![extra.vision, extra.purpose].some((text) => text.trim()) && ![extra.roles, extra.thrive, extra.resources, extra.oneYear, extra.ninetyDays].flat().length) draft.categories = draft.categories.filter((one) => one.id !== extra.id);
 }
 
 export function joinWeek(draft: Data, week: Day, blockId: string) {
@@ -119,9 +140,12 @@ export function joinWeek(draft: Data, week: Day, blockId: string) {
 }
 export const hasBoth = (block: Block) => Boolean(block.result.trim() && block.purpose.trim());
 
+/** What it wants, why, and which part of life it belongs to */
+export const isWhole = (data: Data, block: Block) => hasBoth(block) && Boolean(findCategory(data, block.categoryId));
+
 /** Results someone started from a thought and left before saying why. They wait here, in no week yet. */
 export function unfinished(data: Data) {
   const planned = new Set(Object.values(data.weeks).flatMap((plan) => plan.blockIds));
   const timed = new Set(data.slots.map((slot) => slot.blockId));
-  return openBlocks(data).filter((block) => !hasBoth(block) && !block.projectId && !planned.has(block.id) && !timed.has(block.id));
+  return openBlocks(data).filter((block) => !isWhole(data, block) && !block.projectId && !planned.has(block.id) && !timed.has(block.id));
 }

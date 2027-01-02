@@ -18,7 +18,7 @@ export function JournalScreen() {
   const params = useSearchParams();
   const back = params.get("back");
   if (back) return <LookBack key={`${back}-${params.get("part")}`} span={back} part={params.get("part") ?? ""} />;
-  return <Days key={params.get("day") ?? ""} at={params.get("day")} writing={params.has("write")} />;
+  return <Days at={params.get("day")} writing={params.has("write")} />;
 }
 
 const STEP = 14;
@@ -31,6 +31,12 @@ function Days({ at, writing }: { /** A day to open at */ at: string | null; writ
   const [id, setId] = useState<string | null>(null);
   const start = at ? days.findIndex((day) => day.day === at) : -1;
   const [count, setCount] = useState(Math.max(STEP, start + STEP));
+  // Another day was asked for while the page is open, for example from search
+  const [was, setWas] = useState(at);
+  if (at !== was) {
+    setWas(at);
+    setCount(Math.max(count, start + STEP));
+  }
   const editing = {
     id,
     set: (next: string | null) => {

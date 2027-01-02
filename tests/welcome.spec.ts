@@ -158,6 +158,9 @@ test("anyone can leave in the middle and keeps what they wrote", async ({ page }
   await start(page);
   await press(page, "work");
   await page.keyboard.type("Work I'm proud of");
+  // The why comes first, and nobody has to have one yet
+  await press(page, "Keep going");
+  await expect(field(page, "Why does it matter to you?")).toBeFocused();
   await press(page, "Keep going");
   await page.keyboard.type("Call Ana, send the proposal");
   await press(page, "Leave for now");

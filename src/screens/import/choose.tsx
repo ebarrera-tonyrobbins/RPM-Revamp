@@ -98,7 +98,7 @@ export function Choose({ file, over }: { file: Open; over: boolean }) {
           <dl className="flex max-w-[38rem] flex-col gap-5 text-body text-pretty">
             <div>
               <dt className="font-medium">From the RPM app</dt>
-              <dd className="mt-0.5 text-muted">It can save your blocks as a file that ends in .csv. Your Results, purposes and actions are in there. People, captured items and your calendar come along once the RPM team gives you a full file, ending in .json.</dd>
+              <dd className="mt-0.5 text-muted">If it gives you a file of your blocks, ending in .csv, that works here. Your Results, purposes and actions are in there. A full file, ending in .json, would also bring people, captured items and your calendar.</dd>
             </div>
             <div>
               <dt className="font-medium">From here</dt>

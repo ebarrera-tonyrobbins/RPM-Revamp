@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
@@ -18,6 +18,7 @@ import { InlineText } from "./text";
 import { useUi } from "./ui-context";
 import { useDrag } from "./use-drag";
 import { useSwipe } from "./use-swipe";
+import { useDraft, useLeftover } from "./use-draft";
 
 /** The course's end-of-day marks, in plain words */
 export const MARKS: { status: Status; label: string; about: string }[] = [
@@ -143,7 +144,10 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
 /** A Result's Massive Action Plan: a menu of actions with their minutes and musts. Reorder by dragging, or from each action's menu. */
 export function ActionList({ block, mustsOnly = false, canAdd = true }: { block: Block; mustsOnly?: boolean; canAdd?: boolean }) {
   const list = useRef<HTMLUListElement>(null);
-  const [text, setText] = useState("");
+  const line = `plan-${block.id}`;
+  const [text, setText] = useDraft(line);
+  const put = (words: string) => update((draft) => void draft.blocks.find((one) => one.id === block.id)?.actions.push(newAction(words)));
+  useLeftover(line, put);
   const { drag, handle } = useDrag({
     onDrop: ({ id, over }) => {
       if (!over || over === id) return;
@@ -164,7 +168,7 @@ export function ActionList({ block, mustsOnly = false, canAdd = true }: { block:
   const add = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    update((draft) => void draft.blocks.find((one) => one.id === block.id)?.actions.push(newAction(text.trim())));
+    put(text.trim());
     setText("");
   };
 

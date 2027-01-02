@@ -8,29 +8,31 @@ import { colorOf, findBlock } from "@/lib/data/select";
 import { getData, say, update, useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { daysBetween, mondayOf, today } from "@/lib/dates";
-import { backToThoughts, hasBoth, joinWeek} from "./changes";
+import { backToThoughts, hasBoth, isWhole, joinWeek } from "./changes";
 import { ThreeQuestions } from "./three-questions";
+import { CategoryPicker } from "@/components/shared/category";
 
 export const weekName = (week: Day) => (daysBetween(mondayOf(today()), mondayOf(week)) === 0 ? "this week" : daysBetween(mondayOf(today()), mondayOf(week)) === 7 ? "next week" : "that week");
 
 /**
  * A group becomes a Result. The three questions in their order: what do I really want, why is it a must, and the thoughts as the plan.
- * It joins the week once it has its why. Left without a word, it's a group again.
+ * It joins the week once it has its why and its part of life. Left without a word, it's a group again.
  */
 export function MakeResult({ id, week, onClose }: { id: string; week: Day; onClose: () => void }) {
   const data = useData();
   const field = useId();
   const block = findBlock(data, id);
   if (!block) return null;
-  const ready = hasBoth(block);
+  const ready = isWhole(data, block);
+  const homeless = hasBoth(block) && !ready;
 
   const leave = () => {
     const now = findBlock(getData()!, id);
     onClose();
     if (!now) return;
-    if (hasBoth(now)) update((draft) => joinWeek(draft, week, id), `Part of ${weekName(week)} now`);
+    if (isWhole(getData()!, now)) update((draft) => joinWeek(draft, week, id), `Part of ${weekName(week)} now`);
     else if (now.before && !now.result.trim() && !now.purpose.trim()) update((draft) => backToThoughts(draft, id));
-    else say("Kept with your thoughts. It joins the week once it has its why.");
+    else say(`Kept with your thoughts. ${hasBoth(now) ? "It joins the week once you choose its part of life." : "It joins the week once it has its why."}`);
   };
 
   return (
@@ -41,10 +43,16 @@ export function MakeResult({ id, week, onClose }: { id: string; week: Day; onClo
       className={colorOf(data, block.categoryId)}
       footer={
         <>
-          <p className="text-label text-pretty text-muted max-md:hidden">{ready ? "" : "It joins the week once it has its why."}</p>
-          <Button size="lg" className="max-md:flex-1" disabled={!ready} onClick={leave}>
-            Add to {weekName(week)}
-          </Button>
+          <p className="text-label text-pretty text-muted max-md:hidden">{ready ? "" : homeless ? "One more thing: every Result belongs to a part of your life." : "It joins the week once it has its why."}</p>
+          {homeless ? (
+            <div className="max-md:flex-1">
+              <CategoryPicker align="end" value="" button="Choose its part of life" onChange={(categoryId) => update((draft) => void Object.assign(findBlock(draft, id)!, { categoryId }))} />
+            </div>
+          ) : (
+            <Button size="lg" className="max-md:flex-1" disabled={!ready} onClick={leave}>
+              Add to {weekName(week)}
+            </Button>
+          )}
         </>
       }
     >

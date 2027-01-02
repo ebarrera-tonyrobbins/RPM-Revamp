@@ -16,6 +16,7 @@ import { Ask, Pill } from "./bits";
 import { capital, closeDay } from "./day";
 import { Moment } from "./moment";
 import { Settle } from "./settle";
+import { takeDraft } from "@/components/shared/use-draft";
 
 export type CloseDayProps = { day: string; onClose: () => void };
 
@@ -62,7 +63,12 @@ export function CloseDay({ day, onClose }: CloseDayProps) {
         <Button
           size="lg"
           onClick={() => {
-            update((draft) => closeDay(draft, day, goes));
+            // What's still in the line counts too
+            const great = takeDraft(`win-${day}`);
+            update((draft) => {
+              if (great) addWin(draft, great, "win", { day });
+              closeDay(draft, day, goes);
+            });
             setEnding(true);
           }}
         >

@@ -7,6 +7,7 @@ import { addCommon } from "@/lib/data/actions";
 import { quietly, useData } from "@/lib/data/store";
 import { LIFE_AREAS } from "@/lib/grouping";
 import { Icon } from "./icon";
+import { Button } from "@/components/ui/button";
 
 /** A dot in the category's color. Its name always sits nearby, so nobody has to tell colors apart. */
 export const Dot = ({ className = "" }: { className?: string }) => <span aria-hidden="true" className={`size-2 shrink-0 rounded-full bg-life-ink ${className}`} />;
@@ -25,7 +26,7 @@ export function CategoryLabel({ id, className = "text-caption" }: { id: string; 
 }
 
 /** Choose which part of life something belongs to */
-export function CategoryPicker({ value, onChange, children, allowNone = false, align }: { value: string; onChange: (id: string) => void; children?: ReactNode; allowNone?: boolean; align?: "start" | "end" }) {
+export function CategoryPicker({ value, onChange, children, button, allowNone = false, align }: { value: string; onChange: (id: string) => void; children?: ReactNode; /** Words for a big button that opens it, when this is the next thing to do */ button?: string; allowNone?: boolean; align?: "start" | "end" }) {
   const data = useData();
   const category = findCategory(data, value);
   const mine = categoriesOf(data);
@@ -45,7 +46,7 @@ export function CategoryPicker({ value, onChange, children, allowNone = false, a
   }));
   return (
     <DropdownMenu
-      className="max-w-full min-w-0"
+      className={`max-w-full min-w-0 ${button ? "w-full" : ""}`}
       align={align}
       title="Which part of life is this for?"
       items={[
@@ -62,7 +63,7 @@ export function CategoryPicker({ value, onChange, children, allowNone = false, a
         ...(mine.length ? [{ label: "Another part of life", divider: true, submenu: common }] : common),
         ...(allowNone && value ? [{ label: "No category", divider: true, onSelect: () => onChange("") }] : []),
       ]}
-      trigger={({ triggerProps }) => (
+      trigger={({ triggerProps }) => button ? <Button size="lg" className="w-full" {...triggerProps}>{button}</Button> : (
         <button type="button" {...triggerProps} aria-label={`Category: ${category?.name || "none yet"}`} className="press -mx-2 flex min-h-11 max-w-[calc(100%+1rem)] md:min-h-9 cursor-pointer items-center gap-1.5 rounded-small px-2 text-label">
           {children ?? (
             <>

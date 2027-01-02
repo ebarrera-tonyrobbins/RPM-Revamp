@@ -176,3 +176,12 @@ test("nothing sticks out of the sheet sideways", async ({ page }) => {
     expect(extra, `at ${width}`).toBeLessThanOrEqual(0);
   }
 });
+
+test("an action that was typed and not added is kept when the Result closes", async ({ page }) => {
+  await open(page, "/learn?result=kids");
+  await page.getByRole("textbox", { name: "New action" }).fill("Build a fort in the living room");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "New action" })).toHaveValue("Build a fort in the living room");
+  await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
+  await expect.poll(async () => (await saved(page)).blocks.find((one) => one.id === "kids")!.actions.map((one) => one.text)).toContain("Build a fort in the living room");
+});

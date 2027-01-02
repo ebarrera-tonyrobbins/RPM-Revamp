@@ -95,7 +95,7 @@ export function KeyResult({ block, fresh, starring, first, last, grip, drag, onK
           )}
           {(slot || !held.length) && (
             <button type="button" aria-label={slot?.day ? `${capital(when(slot))} for ${name}. Change` : `Give ${name} ${slot ? "a new day" : "time"}`} onClick={openTime} className={`${LINK} ${slot?.day ? "text-ink" : block.must ? "font-medium text-life-ink" : ""}`}>
-              {slot?.day ? capital(when(slot)) : slot ? "Needs a new day" : "Needs time"}
+              {slot?.day ? capital(when(slot)) : slot ? "Needs a new day" : "No time yet"}
             </button>
           )}
           {action && <span className="max-w-full min-w-0 truncate">Next: {action.text}</span>}

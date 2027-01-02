@@ -286,7 +286,7 @@ test("a new part of life asks for its vision and purpose first, and the rest is 
   const data = { ...emptyData(), welcomed: true };
   data.categories = [newCategory({ id: "fam", name: "Family" })];
   await open(page, "/life/fam", data);
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["In play"]);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["What I'm after now"]);
   await button(page, /^Roles, resources and outcomes/).click();
   await button(page, "Who would I ideally like to be?").click();
   await page.keyboard.type("Memory maker");
@@ -305,7 +305,7 @@ test("a new part of life asks for its vision and purpose first, and the rest is 
 
 test("what's alive in a part comes right under its light", async ({ page }) => {
   await open(page, "/life/family");
-  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("In play");
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("What I'm after now");
 });
 
 test("a part with something in it can be deleted, and its Results go where they choose", async ({ page }) => {

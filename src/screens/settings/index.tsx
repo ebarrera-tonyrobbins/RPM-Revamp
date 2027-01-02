@@ -39,7 +39,7 @@ export function SettingsScreen({ aiStatus }: { aiStatus?: ReactNode }) {
         <Part {...part("coaching")} name="Coaching" now={COACHING[settings.coaching].name}>
           <Coaching />
         </Part>
-        <Part {...part("ai")} name="AI" now={settings.ai ? "When you ask" : "Off"}>
+        <Part {...part("ai")} name="AI" now={settings.ai ? "On" : "Off"}>
           <Ai status={aiStatus} />
         </Part>
         <Part {...part("reminders")} name="Reminders" now={wanted.length ? capital(`${new Intl.ListFormat("en-US").format(wanted)}, once in your calendar`) : "None"}>

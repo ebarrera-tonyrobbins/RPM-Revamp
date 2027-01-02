@@ -1,9 +1,9 @@
 import { newCategory } from "@/lib/data/make";
-import { addCommon, capture, dayIn, setThrive } from "@/lib/data/actions";
+import { capture, dayIn, setThrive } from "@/lib/data/actions";
 import { findBlock, slotsOn } from "@/lib/data/select";
 import type { Category, Data, Day, Thought } from "@/lib/data/types";
 import { addDays, minuteNow, today } from "@/lib/dates";
-import { areaOf, LIFE_AREAS, LOOSE } from "@/lib/grouping";
+import { areaOf, LOOSE } from "@/lib/grouping";
 import { pieces } from "../capture/draft";
 import { joinDay } from "../today/day";
 import { likeCategory, makeGroups, type Made } from "../week/gather/make-groups";
@@ -43,14 +43,6 @@ export const makeFirstGroups = (category: Category) => async (data: Data, though
   const rest = thoughts.filter((thought) => !ids.includes(thought.id)).map((thought) => thought.id);
   return [{ name: category.name, ids, categoryId: category.id }, ...(rest.length ? [{ name: LOOSE, ids: rest, categoryId: "" }] : [])];
 };
-
-/** A Result always belongs to a part of life. A group about one they don't have yet brings it along. */
-export function giveCategory(draft: Data, groupId: string) {
-  const group = draft.groups.find((one) => one.id === groupId);
-  if (!group || group.categoryId) return;
-  const area = group.area || group.name;
-  if (LIFE_AREAS.some((one) => one.name === area)) group.categoryId = addCommon(draft, area);
-}
 
 export type When = { day: Day; start: number | null };
 const HOUR = 60;

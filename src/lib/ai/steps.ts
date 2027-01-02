@@ -166,7 +166,7 @@ ${given(input)}`,
 
 - Only the musts of a Result count on such a day. There are about ${minutes} minutes left, unless they say otherwise. What stays has to fit, with some air.
 - Listen to how they say the day is. Someone who's ill keeps what can't wait and what's gentle. Someone in an emergency may keep nothing.
-- Prefer what other people count on today, and what matters most by its purpose.
+- What matters most by its purpose comes first. Then promises others really count on today. Someone else's urgency alone is no reason to stay.
 - stays: the numbers of the Results that stay. It may be empty.
 - because: one or two short sentences to them, about what stays and why. Kind and practical. Say nothing about what they didn't do.
 

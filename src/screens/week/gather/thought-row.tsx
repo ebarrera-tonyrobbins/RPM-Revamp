@@ -9,7 +9,7 @@ import { useToday } from "@/components/shared/use-now";
 import { IconButton } from "@/components/ui/icon-button";
 import { quietly, update } from "@/lib/data/store";
 import type { Day, Thought } from "@/lib/data/types";
-import { inSentence } from "@/lib/dates";
+import { daysBetween, inSentence } from "@/lib/dates";
 import { change, removeThought, splitThought } from "./changes";
 import { keepFocus } from "./motion";
 import { PickDay } from "./pick-day";
@@ -113,7 +113,7 @@ export function ThoughtRow({
           >
             <span className="line-clamp-6 wrap-anywhere">{thought.text}</span>
             {thought.categoryId && !thought.groupId && <CategoryLabel id={thought.categoryId} className="mt-0.5 text-caption" />}
-            {thought.day && thought.day < now && <span className="block text-caption text-muted">Was for {inSentence(thought.day)}</span>}
+            {thought.day && thought.day < now && daysBetween(thought.day, now) < 14 && <span className="block text-caption text-muted">Was for {inSentence(thought.day)}</span>}
           </button>
         </div>
       )}

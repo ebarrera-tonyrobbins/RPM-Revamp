@@ -57,7 +57,7 @@ export function WhatFits({ blocks, room, onKeep }: { /** Results with a must, mo
         </form>
       ) : (
         tight && (
-          <Button size="sm" variant="secondary" onClick={byRules}>
+          <Button onClick={byRules}>
             Keep only what fits in {duration(room)}
           </Button>
         )

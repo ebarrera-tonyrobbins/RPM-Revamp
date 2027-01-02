@@ -85,7 +85,7 @@ function Open({ category }: { category: Category }) {
     ),
   };
   const play = (
-    <Row key="play" title="In play">
+    <Row key="play" title="What I'm after now">
       <InPlay category={category} />
     </Row>
   );

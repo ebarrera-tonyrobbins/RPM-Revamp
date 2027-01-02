@@ -11,7 +11,7 @@ import { blocksInWeek, nameOfBlock, openBlocks } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Block, Day } from "@/lib/data/types";
 import { CHOICES } from "@/lib/product-choices";
-import { hasBoth, joinWeek, unfinished } from "../gather/changes";
+import { isWhole, joinWeek, unfinished } from "../gather/changes";
 import { MakeResult } from "../gather/make-result";
 import { addToTop, leaveWeek, topOf } from "./changes";
 import { Fold } from "@/components/shared/fold";
@@ -26,7 +26,7 @@ export function Outside({ week, name }: { week: Day; /** "this week", in the mid
   const waiting = unfinished(data);
   const outside = openBlocks(data).filter((block) => !mine.includes(block) && !waiting.includes(block));
   if (!outside.length) return null;
-  const bring = (block: Block) => (hasBoth(block) ? update((draft) => joinWeek(draft, week, block.id), "Part of the week now") : setAsking(block.id));
+  const bring = (block: Block) => (isWhole(data, block) ? update((draft) => joinWeek(draft, week, block.id), "Part of the week now") : setAsking(block.id));
   return (
     <div>
       <Fold start={!mine.length} label={`${outside.length} ${outside.length === 1 ? "Result" : "Results"} not in ${name}`}>

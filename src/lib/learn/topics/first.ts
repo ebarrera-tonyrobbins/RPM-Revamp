@@ -97,7 +97,7 @@ export const FIRST: Part[] = [
         answer: "Health, family, work: they don't end, so they need a place of their own.",
         text: [
           "A project ends. Being a parent doesn't. The parts of life that need your care for good are called categories, and if nobody looks at one for a while, it gets worse by itself.",
-          "Name the ones in your personal life and the ones in your work. Many people end up with five to eight of each.",
+          "Name the ones in your personal life and the ones in your work. Most people end up with six to eight of each.",
           "Then give them names you'd like to open. “Finances” asks you to do your bills. “Financial Freedom” reminds you why.",
           "When you plan a week, walk past all of them. That's how you notice that it's been work, work and work since October.",
         ],

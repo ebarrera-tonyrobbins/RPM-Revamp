@@ -43,6 +43,9 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
   const musts = open.filter((block) => openMusts(block).length).sort((a, b) => first(a) - first(b));
   const keepOnly = (ids: string[]) => setChosen({ ...Object.fromEntries(Object.entries(chosen).filter(([id]) => !musts.some((block) => block.id === id))), ...Object.fromEntries(musts.filter((block) => !ids.includes(block.id)).map((block) => [block.id, null])) });
 
+  // There isn't room for all of them. Choosing what fits is the first thing to do, and keeping them all is still fine.
+  const tight = musts.length > 1 && room > 0 && need > room;
+
   const confirm = () => {
     update((draft) => startRough(draft, day, minute, away), staying.length ? "Only your musts today" : "Today is clear");
     onClose();
@@ -60,7 +63,7 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
           <Button variant="ghost" onClick={onClose}>
             Not now
           </Button>
-          <Button onClick={confirm}>{staying.length ? "Keep the musts" : "Clear today"}</Button>
+          <Button variant={tight ? "secondary" : "primary"} onClick={confirm}>{staying.length ? "Keep the musts" : "Clear today"}</Button>
         </>
       }
     >

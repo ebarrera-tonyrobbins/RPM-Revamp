@@ -8,8 +8,9 @@ import { Lit } from "@/components/shared/lit";
 import { InlineText, SectionTitle } from "@/components/shared/text";
 import { Tip } from "@/components/shared/tip";
 import { closeness, findBlock } from "@/lib/data/select";
-import { update, useData } from "@/lib/data/store";
+import { quietly, update, useData } from "@/lib/data/store";
 import type { Block } from "@/lib/data/types";
+import { likelyCategory } from "./changes";
 
 /** What makes a Result, in the order the course asks it: what do I really want, why is it a must, and what could get me there */
 export function ThreeQuestions({
@@ -37,6 +38,12 @@ export function ThreeQuestions({
   /** They're done writing the Result, so a remark won't interrupt them */
   const [left, setLeft] = useState(true);
   if (!block) return null;
+  /** Its part of life, when their words make it clear. It's shown above, and one press changes it. */
+  const leave = () => {
+    setLeft(true);
+    const likely = !block.categoryId && likelyCategory(data, block.result);
+    if (likely) quietly((draft) => void Object.assign(findBlock(draft, id)!, { categoryId: likely }));
+  };
   const edit = (next: Partial<Block>, merge?: string) => update((draft) => void Object.assign(findBlock(draft, id)!, next), { merge: merge && `${merge}-${id}` });
   return (
     <>
@@ -48,7 +55,7 @@ export function ThreeQuestions({
           <Question id={field} tip="result">
             {ask}
           </Question>
-          <h2 onFocus={() => setLeft(false)} onBlur={() => setLeft(true)} className="text-result font-medium tracking-tight text-pretty">
+          <h2 onFocus={() => setLeft(false)} onBlur={() => leave()} className="text-result font-medium tracking-tight text-pretty">
             <InlineText
               id={field}
               label="Result: what do I really want from this?"

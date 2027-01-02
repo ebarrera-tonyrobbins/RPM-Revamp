@@ -70,7 +70,7 @@ test("a photo takes the place of the letter, survives a reload, and comes back w
 test("one thing opens at a time, the pressed row stays put, and a reload keeps it open", async ({ page }) => {
   await open(page, "/settings");
   await row(page, "ai").click();
-  await expect(page.getByRole("switch", { name: "Let AI help when I ask" })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Let AI help" })).toBeVisible();
   await row(page, "look").scrollIntoViewIfNeeded();
   const before = (await row(page, "look").boundingBox())!.y;
   await row(page, "look").click();
@@ -147,9 +147,9 @@ test("AI starts off, and its status line only shows while it's on", async ({ pag
   await open(page, "/settings?open=ai");
   const line = page.getByText("simple rules do this for now");
   await expect(row(page, "ai")).toContainText("Off");
-  await page.getByText("Let AI help when I ask").click();
+  await page.getByText("Let AI help").click();
   await expect(line).toBeVisible();
-  await page.getByText("Let AI help when I ask").click();
+  await page.getByText("Let AI help").click();
   await expect(line).toBeHidden();
   await expect(row(page, "ai")).toContainText("Off");
   expect((await saved(page)).settings.ai).toBe(false);
@@ -300,7 +300,7 @@ test("Light: an answer goes away once it's been read", async ({ page }) => {
 test("the line under the AI switch says how it really is, and deciding here answers the question everywhere", async ({ page }) => {
   await page.route("**/api/ai", (route) => route.fulfill({ json: { state: "noKey" } }));
   await open(page, "/settings?open=ai");
-  await page.getByRole("switch", { name: "Let AI help when I ask" }).click();
+  await page.getByRole("switch", { name: "Let AI help" }).click();
   await expect(page.getByText(/no key on this computer yet/)).toBeVisible();
   const { settings, seen } = await saved(page);
   expect(settings.ai).toBe(true);

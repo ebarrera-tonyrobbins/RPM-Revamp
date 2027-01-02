@@ -10,7 +10,7 @@ export const minutesOf = (actions: Action[]) => actions.reduce((sum, action) => 
 export const mustsOf = (block: Block) => block.actions.filter((action) => action.must);
 
 export const findBlock = (data: Data, id: string | null) => data.blocks.find((block) => block.id === id);
-export const findCategory = (data: Data, id: string | null) => data.categories.find((category) => category.id === id);
+export const findCategory = (data: Data, id: string | null | undefined) => data.categories.find((category) => category.id === id);
 export const findPerson = (data: Data, id: string | null) => data.people.find((person) => person.id === id);
 export const nameOfBlock = (block?: Block) => block?.result.trim() || "A Result without a name yet";
 

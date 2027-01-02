@@ -26,7 +26,8 @@ export function placesAndActions(now: Day, dark: boolean): Thing[] {
     place("/journal", "journal", "Journal", "Wins and moments worth keeping", "look back history memories"),
     place("/leverage", "person", "With others", "What you've handed over, and when to check in", "leverage delegate hand off people team"),
     place("/learn", "book", "Learn RPM", "Short answers about how it works", "help method how tour course guide"),
-    place("/settings", "gear", "Settings", "Reminders, coaching and how it looks", "preferences account theme notifications download export"),
+    place("/settings", "gear", "Settings", "Reminders, coaching and how it looks", "preferences account theme notifications"),
+    place("/settings?open=copy", "upload", "Take a copy", "A file with everything in it", "export download backup save file print"),
     place("/import", "upload", "Bring in your plans", "From another app or the RPM planner", "import upload file"),
     dark
       ? action("light", "sun", "Use light mode", "Bright, for the day", "theme look appearance switch", { do: "theme", to: "light" })

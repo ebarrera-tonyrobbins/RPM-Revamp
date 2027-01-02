@@ -22,6 +22,7 @@ export function HandOver({ variant }: { variant: "primary" | "ghost" }) {
         blocks.length
           ? blocks.map((block) => ({
               label: nameOfBlock(block),
+              description: block.purpose.trim() || undefined,
               submenu: [
                 { label: "The whole Result", onSelect: () => ui.openHandoff({ blockId: block.id, actionId: null }) },
                 ...block.actions

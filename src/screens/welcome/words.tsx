@@ -19,7 +19,7 @@ import { AddThought } from "../week/gather/add-thought";
 import { byGroup, startResult } from "../week/gather/changes";
 import { Groups, type From } from "../week/gather/groups";
 import { GatherStyle, useGathering } from "../week/gather/use-gathering";
-import { giveCategory, makeFirstGroups, split } from "./changes";
+import { makeFirstGroups, split } from "./changes";
 
 export const WRITE = "first-words";
 const many = (n: number) => `${n} ${n === 1 ? "thought" : "thoughts"}`;
@@ -51,7 +51,6 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
   };
   const turn = (from: From) => {
     update((draft) => {
-      if ("groupId" in from) giveCategory(draft, from.groupId);
       const id = startResult(draft, from);
       draft.blocks.find((block) => block.id === id)!.categoryId ||= category.id;
     });
@@ -102,7 +101,7 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
               <AddThought first={false} />
               {loose.length > 0 && (
                 <Button className="mt-3" size="sm" variant="secondary" onClick={() => gather(loose, { fresh: false })}>
-                  {loose.length === 1 ? "Find it a group" : "Gather these too"}
+                  {loose.length === 1 ? "Put it with others" : "Gather these too"}
                 </Button>
               )}
             </div>
@@ -131,7 +130,7 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
             />
           </div>
           <TalkLine talk={talk} className="mt-3 text-muted" />
-          <div className="sticky bottom-0 z-10 mt-2 flex flex-wrap items-center gap-3 bg-page/95 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          <div className="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center gap-3 bg-page/95 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             <Button size="lg" disabled={!count || busy} onClick={done}>
               That&apos;s everything
             </Button>

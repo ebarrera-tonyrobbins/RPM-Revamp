@@ -48,6 +48,7 @@ export function Done({ record, onOut }: { record: ImportRecord; onOut: () => voi
                 <div className="min-w-0">
                   <h2 className="text-title font-medium tracking-tight text-pretty wrap-anywhere md:text-heading">{category.name || "A category without a name"}</h2>
                   {(block || category.vision) && <p className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere md:text-body">{block ? nameOfBlock(block) : category.vision}</p>}
+                  {block?.purpose.trim() && <p className="line-clamp-2 text-label text-pretty wrap-anywhere text-white/80">{block.purpose}</p>}
                 </div>
               </li>
             ))}
