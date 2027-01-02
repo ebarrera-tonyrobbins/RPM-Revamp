@@ -1,0 +1,47 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Icon } from "./icon";
+import { useUi } from "./ui-context";
+
+/**
+ * The top and margins every page shares: one main column, a title, and at most a few actions.
+ * "read" suits words and plans. "wide" suits calendars and boards.
+ */
+export function Page({
+  title,
+  sub,
+  actions,
+  back,
+  width = "read",
+  className = "",
+  children,
+}: {
+  title: ReactNode;
+  sub?: ReactNode;
+  actions?: ReactNode;
+  back?: { label: string; path: string };
+  width?: "read" | "wide";
+  className?: string;
+  children: ReactNode;
+}) {
+  const ui = useUi();
+  return (
+    <main id="main" className={`phone-end mx-auto w-full px-4 pb-20 md:px-8 ${width === "read" ? "max-w-[52rem]" : "max-w-[76rem]"} ${className}`}>
+      <header className="relative z-10 flex flex-wrap items-center gap-x-3 gap-y-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-4 md:pt-10 md:pb-6">
+        {back && (
+          <button type="button" onClick={() => ui.go(back.path)} aria-label={`Back to ${back.label}`} className="press -ml-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-subtle">
+            <Icon name="left" size={20} />
+          </button>
+        )}
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[27px] leading-8 font-medium tracking-tight">{title}</h1>
+          {sub && <div className="mt-0.5 text-label text-muted">{sub}</div>}
+        </div>
+        <div className="flex shrink-0 items-center gap-1 md:hidden">{ui.corner}</div>
+        {actions && <div className="flex items-center gap-2 max-md:w-full max-md:overflow-x-auto max-md:no-bar">{actions}</div>}
+      </header>
+      {children}
+    </main>
+  );
+}

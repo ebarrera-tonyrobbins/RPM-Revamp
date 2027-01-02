@@ -35,3 +35,31 @@ export const duration = (minutes: number) => {
   const rest = minutes % 60;
   return [hours ? `${hours}h` : "", rest || !hours ? `${rest}m` : ""].filter(Boolean).join(" ");
 };
+
+/** The Monday of a day's week, which is how weeks are named in the data */
+export const mondayOf = (day: string) => weekOf(day)[0];
+export const daysBetween = (from: string, to: string) => Math.round((fromDay(to).getTime() - fromDay(from).getTime()) / 86_400_000);
+export const monthOf = (day: string) => day.slice(0, 7);
+export const addMonths = (day: string, n: number) => {
+  const date = fromDay(day);
+  return toDay(new Date(date.getFullYear(), date.getMonth() + n, 1));
+};
+/** Whole weeks that cover a month, Monday first */
+export const monthGrid = (day: string) => {
+  const first = addMonths(day, 0);
+  const last = addDays(addMonths(day, 1), -1);
+  const start = mondayOf(first);
+  return Array.from({ length: Math.ceil((daysBetween(start, last) + 1) / 7) * 7 }, (_, i) => addDays(start, i));
+};
+export const minuteNow = () => new Date().getHours() * 60 + new Date().getMinutes();
+/** "Tuesday, March 4" or "Today" when it's close */
+export const fullName = (day: string) => {
+  const near = Math.abs(daysBetween(today(), day)) <= 1;
+  return near ? nameOf(day) : format(day, { weekday: "long", month: "long", day: "numeric" });
+};
+/** "today", "tomorrow", "Tuesday", "March 4": for the middle of a sentence */
+export const inSentence = (day: string) => {
+  const away = daysBetween(today(), day);
+  if (Math.abs(away) <= 1) return nameOf(day).toLowerCase();
+  return away > 1 && away < 7 ? format(day, { weekday: "long" }) : format(day, { month: "long", day: "numeric" });
+};

@@ -14,19 +14,19 @@
   --aui-radius-lg: 20px;
 
   /* Text, surfaces, borders, actions */
-  --aui-ink: #181816;
-  --aui-muted: #5c5c58;
-  --aui-placeholder: #686864;
-  --aui-surface: #fcfcfa;
-  --aui-subtle: #ecece6;
-  --aui-overlay: #fcfcfa;
-  --aui-border: #e1e1da;
-  --aui-border-strong: #868680;
-  --aui-primary: #171717;
+  --aui-ink: #1b1a18;
+  --aui-muted: #5f5c57;
+  --aui-placeholder: #6b6863;
+  --aui-surface: #ffffff;
+  --aui-subtle: #edebe7;
+  --aui-overlay: #ffffff;
+  --aui-border: #e4e2dd;
+  --aui-border-strong: #87837c;
+  --aui-primary: #1b1a18;
   --aui-on-primary: #ffffff;
-  --aui-focus: #171717;
+  --aui-focus: #1b1a18;
 
-  /* Status */
+  /* Status. Danger is only for deleting. Nothing is ever red for being late. */
   --aui-danger: #b42318;
   --aui-danger-soft: #fdeae8;
   --aui-warning: #8a5600;
@@ -37,17 +37,18 @@
   --aui-info-soft: #e4ecfe;
 
   /* Depth */
-  --aui-shadow-card: 0 0 0 1px #e1e1da, 0 1px 2px rgba(0, 0, 0, 0.05);
-  --aui-shadow-popover: 0 0 0 1px #e1e1da, 0 16px 40px -12px rgba(0, 0, 0, 0.22);
+  --aui-shadow-card: 0 0 0 1px rgb(27 26 24 / 0.07), 0 1px 2px rgb(27 26 24 / 0.06);
+  --aui-shadow-popover: 0 0 0 1px rgb(27 26 24 / 0.08), 0 12px 32px -12px rgb(27 26 24 / 0.24);
 
   /* RPM only */
-  --rpm-page: #f1f1ec;
-  --rpm-must: #b07a00;
+  --rpm-page: #f6f5f2;
+  --rpm-must: #a46f00;
+  --rpm-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Type scale: phone sizes first, desktop sizes below */
-  --rpm-text-display: 40px;
-  --rpm-line-display: 44px;
-  --rpm-text-result: 28px;
+  --rpm-text-display: 36px;
+  --rpm-line-display: 41px;
+  --rpm-text-result: 27px;
   --rpm-line-result: 33px;
   --rpm-text-heading: 20px;
   --rpm-line-heading: 27px;
@@ -55,78 +56,59 @@
   --rpm-line-title: 24px;
   --rpm-text-body: 16px;
   --rpm-line-body: 24px;
-  --rpm-text-label: 14px;
-  --rpm-line-label: 20px;
-  --rpm-text-caption: 12px;
-  --rpm-line-caption: 16px;
+  --rpm-text-label: 15px;
+  --rpm-line-label: 21px;
+  --rpm-text-caption: 13px;
+  --rpm-line-caption: 18px;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   :root {
     --rpm-text-display: 48px;
-    --rpm-line-display: 52px;
+    --rpm-line-display: 53px;
     --rpm-text-result: 34px;
-    --rpm-line-result: 40px;
+    --rpm-line-result: 41px;
     --rpm-text-heading: 22px;
     --rpm-line-heading: 30px;
     --rpm-text-title: 18px;
     --rpm-line-title: 26px;
-    --rpm-text-body: 16px;
-    --rpm-line-body: 24px;
     --rpm-text-label: 14px;
     --rpm-line-label: 20px;
-    --rpm-text-caption: 12px;
-    --rpm-line-caption: 16px;
   }
 }
 
-/* Ready for dark mode. Nothing switches it on yet. */
 .dark {
-  /* Text, surfaces, borders, actions */
-  --aui-ink: #f2f2f2;
-  --aui-muted: #a8a8a8;
-  --aui-placeholder: #959595;
-  --aui-surface: #1b1b1b;
-  --aui-subtle: #282828;
-  --aui-overlay: #222222;
-  --aui-border: #343434;
-  --aui-border-strong: #7a7a7a;
-  --aui-primary: #f2f2f2;
-  --aui-on-primary: #121212;
-  --aui-focus: #f2f2f2;
+  --aui-ink: #f3f1ed;
+  --aui-muted: #aaa59d;
+  --aui-placeholder: #999389;
+  --aui-surface: #1d1c1a;
+  --aui-subtle: #2a2825;
+  --aui-overlay: #24221f;
+  --aui-border: #35322e;
+  --aui-border-strong: #857f76;
+  --aui-primary: #f3f1ed;
+  --aui-on-primary: #1b1a18;
+  --aui-focus: #f3f1ed;
 
-  /* Status: gray for now, so words and icons must carry the meaning */
-  --aui-danger: #cfcfcf;
-  --aui-danger-soft: #2c2c2c;
-  --aui-warning: #cfcfcf;
-  --aui-warning-soft: #2c2c2c;
-  --aui-success: #cfcfcf;
-  --aui-success-soft: #2c2c2c;
-  --aui-info: #cfcfcf;
-  --aui-info-soft: #2c2c2c;
+  --aui-danger: #ff9488;
+  --aui-danger-soft: #3b1f1c;
+  --aui-warning: #e5b65c;
+  --aui-warning-soft: #33280f;
+  --aui-success: #6fcdb9;
+  --aui-success-soft: #14302a;
+  --aui-info: #93b2ff;
+  --aui-info-soft: #1b2645;
 
-  /* Palette: one gray for now */
-  --aui-blue: #9a9a9a;
-  --aui-green: #9a9a9a;
-  --aui-amber: #9a9a9a;
-  --aui-orange: #9a9a9a;
-  --aui-red: #9a9a9a;
-  --aui-pink: #9a9a9a;
-  --aui-purple: #9a9a9a;
-  --aui-teal: #9a9a9a;
-  --aui-cyan: #9a9a9a;
+  --aui-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.5);
+  --aui-shadow-popover: 0 0 0 1px rgb(255 255 255 / 0.09), 0 16px 40px -12px rgb(0 0 0 / 0.7);
 
-  /* Depth */
-  --aui-shadow-card: 0 0 0 1px #343434, 0 1px 2px rgba(0, 0, 0, 0.4);
-  --aui-shadow-popover: 0 0 0 1px #343434, 0 16px 40px -12px rgba(0, 0, 0, 0.6);
-
-  /* RPM only */
-  --rpm-page: #0f0f0f;
+  --rpm-page: #131211;
+  --rpm-must: #e0ae4c;
 }
 
 /*
  * Life colors. Every part of life has one, and it follows that part through the whole app.
- * shade to light: the steps of the light behind it. deep also fills buttons and always carries white text. soft: quiet tints.
+ * shade to light: the steps of the light behind it. deep also fills buttons and always carries white text. soft: quiet tints. ink: text in the color.
  */
 .life-dusk, :root {
   --life-shade: #141722;
@@ -183,4 +165,13 @@
   --life-glow: #7fb4c6;
   --life-light: #ebecdc;
   --life-soft: #e1ecf0;
+}
+
+/* Text in a life color, and its tint, follow light and dark */
+:root, .life-dusk, .life-coral, .life-teal, .life-rose, .life-gold, .life-blue, .life-violet, .life-sky {
+  --life-ink: var(--life-deep);
+}
+.dark, .dark :is(.life-dusk, .life-coral, .life-teal, .life-rose, .life-gold, .life-blue, .life-violet, .life-sky) {
+  --life-ink: color-mix(in oklab, var(--life-glow) 72%, #ffffff);
+  --life-soft: color-mix(in oklab, var(--life-deep) 30%, var(--rpm-page));
 }
