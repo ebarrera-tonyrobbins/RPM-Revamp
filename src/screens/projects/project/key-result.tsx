@@ -47,7 +47,7 @@ export function KeyResult({ block, fresh, starring, first, last, grip, drag, onK
       {...grip}
       data-drop={block.id}
       data-glide={drag ? undefined : block.id}
-      className={`${colorOf(data, block.categoryId)} relative border-b border-line select-none md:cursor-grab ${drag ? "lifted rounded-control border-transparent bg-surface" : ""}`}
+      className={`${colorOf(data, block.categoryId)} relative border-b border-line select-none data-over:rounded-control md:cursor-grab ${drag ? "lifted rounded-control border-transparent bg-surface" : ""}`}
       style={drag ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
     >
       <div className={`relative flex items-start gap-1 py-3.5 max-md:flex-wrap md:gap-3 ${fresh ? "landed" : ""}`}>
