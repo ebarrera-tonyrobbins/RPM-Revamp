@@ -1,7 +1,8 @@
 import { minuteNow, mondayOf, today } from "../dates";
 import { CHOICES } from "../product-choices";
-import { newAction, newBlock, newDay, newId, newThought, newWeek } from "./make";
-import { isFree } from "./select";
+import { newAction, newBlock, newCategory, newDay, newId, newThought, newWeek } from "./make";
+import { LIFE_AREAS } from "../grouping";
+import { isFree, nextColor } from "./select";
 import type { Block, Data, Day, Slot, Status, Win } from "./types";
 
 /*
@@ -14,6 +15,17 @@ export const dayIn = (draft: Data, day: Day) => (draft.days[day] ??= newDay());
 /** The plan of the week a day is in, made if it isn't there yet */
 export const weekIn = (draft: Data, day: Day) => (draft.weeks[mondayOf(day)] ??= newWeek());
 const block = (draft: Data, id: string) => draft.blocks.find((one) => one.id === id);
+
+/** Adds one of the common parts of life, in its own color when nobody has that yet. Returns its id, or the one that's already there. */
+export function addCommon(draft: Data, name: string): string {
+  const there = draft.categories.find((one) => one.name === name && !one.archived);
+  if (there) return there.id;
+  const area = LIFE_AREAS.find((one) => one.name === name);
+  const taken = draft.categories.some((one) => one.color === area?.color);
+  const made = newCategory({ name, area: area?.area, color: !area || taken ? nextColor(draft) : area.color });
+  draft.categories.push(made);
+  return made.id;
+}
 
 /** Captured thoughts go to the week unless the person picks a day */
 export function capture(draft: Data, texts: string[], day: Day | null = null, categoryId = "") {
@@ -139,6 +151,14 @@ export function setThrive(draft: Data, day: Day, blockId: string, on: boolean): 
   plan.thrive.push(blockId);
   if (!plan.blockIds.includes(blockId)) plan.blockIds.push(blockId);
   return true;
+}
+
+/** What might get in the way of a Result that week, and the backup plan */
+export function planAhead(draft: Data, week: Day, blockId: string, change: { challenge?: string; backup?: string }) {
+  const list = weekIn(draft, week).ahead;
+  const found = list.find((one) => one.blockId === blockId);
+  if (found) Object.assign(found, change);
+  else list.push({ blockId, challenge: "", backup: "", ...change });
 }
 
 export const addWin = (draft: Data, text: string, kind: Win["kind"] = "win", extra: Partial<Win> = {}) =>

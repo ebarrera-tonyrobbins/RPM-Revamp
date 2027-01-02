@@ -96,7 +96,7 @@ test("Block Time is given, moved, loses its day and still exists", async ({ page
   await time.getByRole("combobox", { name: /Length/ }).click();
   await page.getByRole("option", { name: "45m" }).click();
   await expect.poll(async () => slotsOf(await saved(page), "venue")[0].length).toBe(45);
-  await time.getByRole("button", { name: "Find a new day later" }).click();
+  await time.getByRole("button", { name: "Choose a day later" }).click();
   await expect(time).toBeHidden();
   await page.reload();
   expect(slotsOf(await saved(page), "venue")[0]).toMatchObject({ day: null, start: null, length: 45 });
@@ -114,7 +114,7 @@ test("another time can have a day and no hour, and can be removed and undone", a
   await page.getByRole("button", { name: /^Set for / }).click();
   await expect.poll(async () => slotsOf(await saved(page), "venue")[0]?.start).toBeNull();
   await page.getByRole("button", { name: /no hour yet.*Change$/ }).click();
-  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await page.getByRole("button", { name: "Let it go" }).click();
   await expect.poll(async () => slotsOf(await saved(page), "venue").length).toBe(0);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect.poll(async () => slotsOf(await saved(page), "venue").length).toBe(1);

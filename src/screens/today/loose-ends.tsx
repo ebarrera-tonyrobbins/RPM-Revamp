@@ -178,9 +178,9 @@ export function EarlierMenu({ slot }: { slot: Slot }) {
   return (
     <DropdownMenu
       align="end"
-      title={`${duration(slot.length)} from earlier`}
+      title={`${duration(slot.length)} waiting for a day`}
       items={[...dayItems(today(), move), { label: "Let it go", description: "The Result stays", onSelect: () => update((draft) => dropSlot(draft, slot.id), "Let go. The Result is still there.") }]}
-      trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`Time from earlier for ${name}`} icon={<Icon name="more" />} />}
+      trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`Time waiting for a day: ${name}`} icon={<Icon name="more" />} />}
     />
   );
 }
@@ -192,7 +192,7 @@ export function Earlier({ day, except }: { day: Day; except: string[] }) {
   if (!slots.length) return null;
   const here = inSentence(day);
   return (
-    <section aria-label="From earlier">
+    <section aria-label="Waiting for a day">
       {slots.slice(0, 3).map((slot) => {
         const block = findBlock(data, slot.blockId);
         const name = nameOfBlock(block);
@@ -208,7 +208,7 @@ export function Earlier({ day, except }: { day: Day; except: string[] }) {
               </>
             }
           >
-            From earlier: <span className="text-ink">{name}</span>, {duration(slot.length)}
+            Waiting for a day: <span className="text-ink">{name}</span>, {duration(slot.length)}
             {block?.purpose && <span className="block">{block.purpose}</span>}
           </QuietLine>
         );

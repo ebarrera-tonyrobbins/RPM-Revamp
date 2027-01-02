@@ -217,19 +217,19 @@ test("nothing sticks out sideways while planning or following", async ({ page })
   await fitsAcross(page);
 });
 
-test("time from earlier is offered again, and nothing is lost", async ({ page }) => {
+test("time that waits for a day is offered, and time that has gone by isn't owed", async ({ page }) => {
   await at(page, "07:00");
   const data = newMorning();
   data.slots = data.slots.filter((slot) => slot.blockId !== "john" && slot.blockId !== "kids");
   data.slots.push({ id: "waits", kind: "block", blockId: "john", title: "", day: null, start: null, length: 90 });
   data.slots.push({ id: "lost", kind: "block", blockId: "kids", title: "", day: addDays(day, -1), start: 600, length: 45 });
   await open(page, "/today", data);
-  await page.getByRole("button", { name: "Time from earlier for Make John feel special tonight" }).click();
+  await page.getByRole("button", { name: "Time waiting for a day: Make John feel special tonight" }).click();
   await page.getByRole("menuitem", { name: "Tomorrow" }).click();
   await page.getByRole("button", { name: /^Add to today: Connect/ }).click();
   const { slots } = await saved(page);
   expect(slots.find((slot) => slot.id === "waits")).toMatchObject({ day: tomorrow, start: null, length: 90 });
-  expect(slots.find((slot) => slot.id === "lost")).toMatchObject({ day, start: null, length: 45 });
+  expect(slots.find((slot) => slot.id === "lost")).toMatchObject({ day: addDays(day, -1), start: 600, length: 45 });
 });
 
 /** Types on with a real keyboard, with an extra "c" that would open Capture if the cursor were gone */

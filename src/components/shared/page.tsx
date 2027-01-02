@@ -45,3 +45,19 @@ export function Page({
     </main>
   );
 }
+
+/** What's on screen, with what comes before and after on either side. Every page moves through time this way. */
+export function Around({ before, after, onStep, children }: { before: string; after: string; onStep: (by: 1 | -1) => void; children: ReactNode }) {
+  const arrow = (by: 1 | -1, name: string) => (
+    <button type="button" aria-label={name} title={name} onClick={() => onStep(by)} className="press flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-subtle hover:text-ink md:size-8">
+      <Icon name={by < 0 ? "left" : "right"} size={14} />
+    </button>
+  );
+  return (
+    <div className="-mt-1 -ml-3.5 flex items-center md:-ml-2.5">
+      {arrow(-1, before)}
+      <span className="whitespace-nowrap">{children}</span>
+      {arrow(1, after)}
+    </div>
+  );
+}

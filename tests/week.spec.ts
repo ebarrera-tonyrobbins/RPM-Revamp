@@ -201,7 +201,7 @@ test("3 to Thrive is chosen and ordered, and stops kindly at five", async ({ pag
   await expect(page.getByText("Five is the most for one week. Take one out first.")).toBeVisible();
   expect((await plan(page)).thrive).toHaveLength(5);
   await page.getByRole("button", { name: "More for Get ten lead donors to say yes" }).click();
-  await page.getByRole("menuitem", { name: /Take it out of the top/ }).click();
+  await page.getByRole("menuitem", { name: /Take out of the top/ }).click();
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("region", { name: "3 to Thrive" }).getByRole("listitem")).toHaveCount(4);
 });
@@ -246,7 +246,7 @@ test("a week that isn't planned leads to its plan, and a started one continues",
   await page.goto("/week");
   await expect(page.getByText("You started planning this week.")).toBeVisible();
   await page.getByRole("button", { name: "Keep planning" }).click();
-  await expect(page).toHaveURL("/week/plan");
+  await expect(page).toHaveURL(`/week/plan?day=${monday}`);
 });
 
 test("weeks can be turned, and last week only looks back", async ({ page }) => {
@@ -269,4 +269,57 @@ test("gathering works with motion off, and everything fits with 40 long thoughts
   await page.getByRole("button", { name: "Gather these" }).click();
   await expect(page.getByText(/^40 thoughts, really 1 thing/)).toBeVisible();
   await fitsAcross(page);
+});
+
+test("on planning day, everything is about the week ahead", async ({ page }) => {
+  const sunday = addDays(monday, 6);
+  await page.clock.setFixedTime(new Date(`${sunday}T10:00:00`));
+  const data = { ...sampleData(), weeks: {}, slots: [] };
+  await open(page, "/week", data);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Next Week");
+  await page.getByRole("button", { name: "Add a Result to next week" }).click();
+  await page.keyboard.type("Sleep like a baby");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("I'm kinder when I'm rested");
+  await page.getByRole("button", { name: "Add to next week" }).click();
+  await page.getByRole("button", { name: "Plan next week" }).click();
+  await expect(page).toHaveURL(`/week/plan?day=${addDays(monday, 7)}`);
+  const { weeks, blocks } = await saved(page);
+  expect(weeks[addDays(monday, 7)].blockIds).toEqual([blocks.find((one) => one.result === "Sleep like a baby")!.id]);
+});
+
+test("a planned week shows the way to its plan, and its backup plan on the Result", async ({ page }) => {
+  const data = sampleData();
+  const id = data.weeks[monday].thrive[0];
+  data.weeks[monday] = { ...data.weeks[monday], ahead: [{ blockId: id, challenge: "A late meeting", backup: "Breakfast together instead" }] };
+  await open(page, `/week?day=${monday}&result=${id}`, data);
+  await expect(field(page, "Backup plan")).toHaveValue("Breakfast together instead");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Look at the plan" }).click();
+  await expect(page).toHaveURL(`/week/plan?day=${monday}`);
+});
+
+test("half a thought survives a reload", async ({ page }) => {
+  await open(page, `/week?day=${monday}`);
+  await field(page, /^Add a thought$/).fill("Ask Dana about the");
+  await page.reload();
+  await expect(field(page, /^Add a thought$/)).toHaveValue("Ask Dana about the");
+});
+
+test("by keyboard, a button that goes away leaves the focus where it was", async ({ page, isMobile }) => {
+  test.skip(isMobile, "For a real keyboard");
+  await open(page, `/week?day=${monday}`);
+  await page.getByRole("button", { name: "Change these" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("list", { name: "Your top Results, in order" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest("#main")))).toBe(true);
+});
+
+test("a first Result gets a part of life right where it's asked", async ({ page }) => {
+  await open(page, `/week?day=${monday}`, "empty");
+  await page.getByRole("button", { name: "Add a Result to this week" }).click();
+  await page.getByRole("button", { name: "Category: none yet" }).click();
+  await page.getByRole("menuitem", { name: "Health" }).click();
+  await expect(page.getByRole("button", { name: "Category: Health" })).toBeVisible();
+  expect((await saved(page)).categories).toMatchObject([{ name: "Health", color: "teal" }]);
 });

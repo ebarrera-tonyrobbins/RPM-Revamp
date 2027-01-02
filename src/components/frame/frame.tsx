@@ -17,6 +17,7 @@ import { HandoffSheet } from "@/screens/leverage/handoff-sheet";
 import { ResultSheet } from "@/screens/result";
 import { SearchDialog } from "@/screens/search";
 import { CloseDay } from "@/screens/today/close-day";
+import { useKeepPlace } from "./use-keep-place";
 import { AccountNote } from "@/screens/welcome/account-note";
 import { Gate } from "./gate";
 import { Corner, PhoneBar, TopBar } from "./nav";
@@ -78,6 +79,7 @@ function Inside({ children }: { children: ReactNode }) {
   }, [openId, block]);
 
   // The first visit has no navigation yet. Someone who already uses RPM can bring in their plans from there.
+  useKeepPlace();
   const welcomed = data.welcomed;
   const first = path === "/welcome";
   const allowed = welcomed || first || path === "/import";

@@ -15,7 +15,8 @@ import { LOOSE } from "@/lib/grouping";
 import { AddThought } from "./gather/add-thought";
 import { backToThoughts, byGroup, startResult, unfinished, ungroup, type Before } from "./gather/changes";
 import { Groups, type From } from "./gather/groups";
-import { MakeResult } from "./gather/make-result";
+import { MakeResult, weekName } from "./gather/make-result";
+import { NewResult } from "./gather/new-result";
 import { ThoughtRow } from "./gather/thought-row";
 import { GatherStyle, useGathering } from "./gather/use-gathering";
 
@@ -25,7 +26,7 @@ const SHOWN = 12;
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 /** Everything captured for the week, gathering into groups, and turning a group into a Result. Used on This Week and inside the weekly plan. */
-export function Gather({ week }: { /** Any day in the week, usually its Monday */ week: Day }) {
+export function Gather({ week, adds = true }: { /** Any day in the week, usually its Monday */ week: Day; /** Also offer a Result without capturing first */ adds?: boolean }) {
   const data = useData();
   const now = useToday();
   const section = useRef<HTMLElement>(null);
@@ -119,6 +120,11 @@ export function Gather({ week }: { /** Any day in the week, usually its Monday *
         </button>
       )}
       {!thoughts.length && !open.length && <p className="pt-3 text-label text-pretty text-muted">Anything you capture waits here for your weekly plan.</p>}
+      {adds && (
+        <div className="arriving pt-4">
+          <NewResult week={week} name={weekName(week)} />
+        </div>
+      )}
       {making && <MakeResult key={making.id} id={making.id} before={making.before} week={week} onClose={() => setMaking(null)} />}
     </section>
   );
@@ -137,7 +143,7 @@ export function Count({ groups, loose, className = "" }: { className?: string; g
         {many(total, "thought")}, really {many(things, "thing")}
         {own > 0 && `, and ${own} on ${own === 1 ? "its" : "their"} own`}
       </p>
-      <p className="text-label text-pretty text-muted">Simple rules sorted them. Move anything that belongs elsewhere.</p>
+      <p className="text-label text-pretty text-muted">Simple rules sorted them by part of life. Move anything that belongs elsewhere.</p>
     </div>
   );
 }

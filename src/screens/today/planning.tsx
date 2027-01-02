@@ -12,7 +12,7 @@ import { useUi } from "@/components/shared/ui-context";
 import { useMinute } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { dayIn, makeResult } from "@/lib/data/actions";
-import { blocksOn, colorOf, mustsOf, dayPlan, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
+import { blocksInWeek, blocksOn, colorOf, mustsOf, dayPlan, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { clock, duration, inSentence, today } from "@/lib/dates";
@@ -40,6 +40,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
   const reached = all.filter((block) => block.achievedOn);
   const planned = dayPlan(data, day).plannedOn !== null;
   const others = canJoin(data, day);
+  const fromWeek = blocksInWeek(data, day).some((block) => others.includes(block));
   const earlier = fromEarlier(data);
   const thrive = weekPlan(data, day).thrive;
   const slots = slotsOn(data, day);
@@ -77,7 +78,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
   const week = others.length > 0 && (
     <section aria-labelledby="week">
       <SectionTitle id="week">
-        {all.length ? "More from this week" : "From this week"} <Tip id="thrive" />
+        {!fromWeek ? "Still open" : all.length ? "More from this week" : "From this week"} <Tip id="thrive" />
       </SectionTitle>
       <ul className="mt-3 flex flex-col gap-5">
         {(more ? others : others.slice(0, SUGGESTED)).map((block) => {
@@ -96,7 +97,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
                 }
               >
                 {thrive.includes(block.id) && <span>3 to Thrive</span>}
-                {before && <span>{duration(before.length)} from earlier</span>}
+                {before && <span>{duration(before.length)} waiting for a day</span>}
               </ResultRow>
             </li>
           );

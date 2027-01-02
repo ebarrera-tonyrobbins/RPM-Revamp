@@ -5,6 +5,7 @@ import { Icon } from "@/components/shared/icon";
 import { useDrag } from "@/components/shared/use-drag";
 import { update } from "@/lib/data/store";
 import type { Day, Group, Thought } from "@/lib/data/types";
+import { LOOSE } from "@/lib/grouping";
 import { addGroup, change } from "./changes";
 import { GroupCard } from "./group-card";
 import { useSettle } from "@/components/shared/motion";
@@ -54,6 +55,7 @@ export function Groups({ box, groups, loose, week, pile, onResult, start }: { /*
       drag={drag?.id === thought.id ? drag : null}
       onResult={() => onResult({ thoughtId: thought.id })}
       onStep={(by) => step(thought, by)}
+      alone={places.find((one) => one.id === thought.groupId)?.name === LOOSE || !places.some((one) => one.id === thought.groupId)}
     />
   );
 

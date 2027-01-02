@@ -317,9 +317,15 @@ body.dragging {
   .ui-button.ui-button.ui-button {
     --radius: 999px;
   }
-  .ui-button[data-size="sm"] {
-    --h: 44px;
+  .ui-button.ui-button.ui-button[data-size="sm"] {
+    --h: 40px;
     --fs: 15px;
+    position: relative;
+  }
+  .ui-button.ui-button[data-size="sm"]::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
   }
   .ui-button[data-size="lg"],
   .ui-dlg__foot .ui-button.ui-button {

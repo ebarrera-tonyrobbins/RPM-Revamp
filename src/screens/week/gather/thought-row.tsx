@@ -2,9 +2,11 @@
 
 import { useRef, useState, type KeyboardEvent } from "react";
 import { CategoryLabel } from "@/components/shared/category";
+import { Icon } from "@/components/shared/icon";
 import { InlineText } from "@/components/shared/text";
 import type { Drag } from "@/components/shared/use-drag";
 import { useToday } from "@/components/shared/use-now";
+import { IconButton } from "@/components/ui/icon-button";
 import { quietly, update } from "@/lib/data/store";
 import type { Day, Thought } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
@@ -20,6 +22,7 @@ export function ThoughtRow({
   drag,
   onResult,
   onStep,
+  alone,
 }: {
   thought: Thought;
   week: Day;
@@ -29,6 +32,8 @@ export function ThoughtRow({
   onResult: () => void;
   /** Left and right arrows: to the group before or after */
   onStep?: (by: number) => void;
+  /** In no group, so it can become a Result by itself */
+  alone?: boolean;
 }) {
   const now = useToday();
   const [mode, setMode] = useState<"read" | "write" | "day">("read");
@@ -106,7 +111,8 @@ export function ThoughtRow({
           </button>
         </div>
       )}
-      <span className="extra pt-0.5 max-md:pt-1">
+      <span className="extra flex pt-0.5 max-md:pt-1">
+        {alone && mode === "read" && <IconButton size="sm" label={`Turn into a Result: ${thought.text}`} title="Turn into a Result" icon={<Icon name="target" />} onClick={onResult} />}
         <ThoughtMenu thought={thought} week={week} onResult={onResult} onOtherDay={() => setMode("day")} />
       </span>
     </li>

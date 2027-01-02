@@ -7,7 +7,7 @@ import type { Made } from "./make-groups";
 
 /* What can happen to captured thoughts and their groups. Each one changes a draft, like in lib/data/actions. */
 
-const MOST = 5;
+const MOST = 8;
 
 /** The week's thoughts, by group. loose are the ones that aren't in a group. */
 export function byGroup(data: Data, now: Day) {

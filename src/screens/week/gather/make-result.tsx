@@ -11,7 +11,7 @@ import { daysBetween, mondayOf, today } from "@/lib/dates";
 import { backToThoughts, hasBoth, joinWeek, type Before } from "./changes";
 import { ThreeQuestions } from "./three-questions";
 
-const weekName = (week: Day) => (daysBetween(mondayOf(today()), mondayOf(week)) === 0 ? "this week" : daysBetween(mondayOf(today()), mondayOf(week)) === 7 ? "next week" : "that week");
+export const weekName = (week: Day) => (daysBetween(mondayOf(today()), mondayOf(week)) === 0 ? "this week" : daysBetween(mondayOf(today()), mondayOf(week)) === 7 ? "next week" : "that week");
 
 /**
  * A group becomes a Result. The three questions in their order: what do I really want, why is it a must, and the thoughts as the plan.

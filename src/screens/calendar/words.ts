@@ -1,14 +1,12 @@
 import type { Day } from "@/lib/data/types";
 import { addDays, format, fullName, monthOf } from "@/lib/dates";
-import type { Size, View } from "./use-place";
+import type { View } from "./use-place";
 
 const thisYear = (day: Day, now: Day) => day.slice(0, 4) === now.slice(0, 4);
 
-/** What's on screen, as the page's title */
-export function titleOf(view: View, day: Day, days: Day[], now: Day, size: Size) {
-  const month = (of: Day) => format(of, { month: "long", ...(!thisYear(of, now) && { year: "numeric" }) });
+/** What's on screen, in words */
+export function titleOf(view: View, day: Day, days: Day[], now: Day) {
   if (view === "month") return format(day, { month: "long", year: "numeric" });
-  if (size === "phone") return month(day);
   if (view === "day") return format(day, { weekday: "long", month: "long", day: "numeric", ...(!thisYear(day, now) && { year: "numeric" }) });
   const [from, to] = [days[0], days[days.length - 1]];
   const last = monthOf(from) === monthOf(to) ? format(to, { day: "numeric" }) : format(to, { month: "long", day: "numeric" });

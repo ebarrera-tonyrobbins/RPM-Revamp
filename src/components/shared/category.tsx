@@ -3,9 +3,10 @@
 import type { ReactNode } from "react";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { categoriesOf, colorOf, findCategory } from "@/lib/data/select";
-import { useData } from "@/lib/data/store";
+import { addCommon } from "@/lib/data/actions";
+import { quietly, useData } from "@/lib/data/store";
+import { LIFE_AREAS } from "@/lib/grouping";
 import { Icon } from "./icon";
-import { useUi } from "./ui-context";
 
 /** A dot in the category's color. Its name always sits nearby, so nobody has to tell colors apart. */
 export const Dot = ({ className = "" }: { className?: string }) => <span aria-hidden="true" className={`size-2 shrink-0 rounded-full bg-life-ink ${className}`} />;
@@ -26,15 +27,29 @@ export function CategoryLabel({ id, className = "text-caption" }: { id: string; 
 /** Choose which part of life something belongs to */
 export function CategoryPicker({ value, onChange, children, allowNone = false, align }: { value: string; onChange: (id: string) => void; children?: ReactNode; allowNone?: boolean; align?: "start" | "end" }) {
   const data = useData();
-  const ui = useUi();
   const category = findCategory(data, value);
+  const mine = categoriesOf(data);
+  const common = LIFE_AREAS.filter((area) => !mine.some((one) => one.name === area.name)).map((area) => ({
+    label: area.name,
+    icon: (
+      <span className={`life-${area.color}`}>
+        <span className="block size-2.5 rounded-full bg-life-ink" />
+      </span>
+    ),
+    onSelect: () => {
+      let id = "";
+      // Part of the same step: undoing the choice also takes the new category away
+      quietly((draft) => void (id = addCommon(draft, area.name)));
+      onChange(id);
+    },
+  }));
   return (
     <DropdownMenu
       className="max-w-full min-w-0"
       align={align}
       title="Which part of life is this for?"
       items={[
-        ...categoriesOf(data).map((one) => ({
+        ...mine.map((one) => ({
           label: one.name || "A category without a name",
           icon: (
             <span className={colorOf(data, one.id)}>
@@ -44,7 +59,7 @@ export function CategoryPicker({ value, onChange, children, allowNone = false, a
           checked: one.id === value,
           onSelect: () => onChange(one.id),
         })),
-        ...(categoriesOf(data).length ? [] : [{ label: "Name the parts of your life", description: "In My Life. It takes a minute.", onSelect: () => ui.go("/life") }]),
+        ...(mine.length ? [{ label: "Another part of life", divider: true, submenu: common }] : common),
         ...(allowNone && value ? [{ label: "No category", divider: true, onSelect: () => onChange("") }] : []),
       ]}
       trigger={({ triggerProps }) => (

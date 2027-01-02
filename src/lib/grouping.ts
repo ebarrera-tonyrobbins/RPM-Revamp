@@ -41,15 +41,22 @@ export function splitThoughts(text: string): string[] {
 
 /** Which common part of life a thought sounds like */
 export const areaOf = (text: string) => {
-  // "Book a massage" is about the massage, so a leading "book a" is ignored
-  const clean = text.replace(/^book (a|an|the)\b/i, "");
-  return LIFE_AREAS.find((area) => area.match.test(clean));
+  // Words that only sound like a part of life: "book a massage", "run before work", "in the long run"
+  const clean = text.replace(/^book (a|an|the)\b/i, "").replace(/\b(before|after|from|at) work\b|\bwork on\b|\b(in|for|over) the long run\b/gi, "");
+  const score = (area: LifeArea) => new Set(clean.match(new RegExp(area.match.source, "gi"))?.map((word) => word.toLowerCase())).size;
+  const best = Math.max(...LIFE_AREAS.map(score));
+  if (!best) return undefined;
+  const tied = LIFE_AREAS.filter((area) => score(area) === best);
+  // A budget deck is work, not the household's money
+  return (tied[0].name === "Finances" && tied.find((area) => area.name === "Career")) || tied[0];
 };
 
 export type Suggested = { name: string; ids: string[] };
 export const LOOSE = "Everything else";
 
-/** Sorts thoughts into at most five groups by keyword */
+/** The course expects a full week to come down to seven to ten outcomes, so more groups than that help nobody */
+const MOST = 7;
+/** Sorts thoughts into groups by keyword */
 export function groupByRules(thoughts: { id: string; text: string }[]): Suggested[] {
   const found = new Map<string, string[]>();
   const rest: string[] = [];
@@ -65,8 +72,8 @@ export function groupByRules(thoughts: { id: string; text: string }[]): Suggeste
       found.delete(name);
     }
   const sorted = [...found].sort((a, b) => b[1].length - a[1].length);
-  const groups = sorted.slice(0, 4).map(([name, ids]) => ({ name, ids }));
-  const loose = [...sorted.slice(4).flatMap(([, ids]) => ids), ...rest];
+  const groups = sorted.slice(0, MOST).map(([name, ids]) => ({ name, ids }));
+  const loose = [...sorted.slice(MOST).flatMap(([, ids]) => ids), ...rest];
   return loose.length ? [...groups, { name: LOOSE, ids: loose }] : groups;
 }
 

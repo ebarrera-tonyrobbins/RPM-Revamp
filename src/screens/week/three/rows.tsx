@@ -49,7 +49,7 @@ export function Pick({ block, at, of, grip, drag, onKey, onPlace, onDrop }: Row 
         items={[
           { label: "Move up", disabled: at === 0, onSelect: () => onPlace(at - 1) },
           { label: "Move down", disabled: at === of - 1, onSelect: () => onPlace(at + 1) },
-          { label: "Take it out of the top", description: "It stays in the week", divider: true, onSelect: onDrop },
+          { label: "Take out of the top", description: "It stays in the week", divider: true, onSelect: onDrop },
         ]}
         trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`More for ${name}`} title="More" icon={<Icon name="more" />} />}
       />

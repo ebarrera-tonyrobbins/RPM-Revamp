@@ -17,6 +17,7 @@ import { getData, quietly, update, useData } from "@/lib/data/store";
 import type { Block } from "@/lib/data/types";
 import { duration, fromDay, toDay } from "@/lib/dates";
 import { soundsLikeTask } from "@/lib/grouping";
+import { Ahead } from "./ahead";
 import { BlockTime, onDay } from "./block-time";
 import { More } from "./more";
 import { Sheet } from "@/components/shared/sheet";
@@ -91,6 +92,7 @@ export function ResultSheet({ id, onClose }: ResultSheetProps) {
               <ActionList block={block} />
             </div>
           </section>
+          <Ahead block={block} />
           <BlockTime block={block} />
           <section aria-label="Details" className="flex flex-col">
             <Detail name="By when">

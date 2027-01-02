@@ -40,7 +40,10 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
   const done = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState<Slot>(() => given ?? { id: newId(), kind: "block", blockId: null, title: "", day, start, length: Math.min(60, MIDNIGHT - (start ?? 0)) });
   const [fresh, setFresh] = useState<Pick<Block, "result" | "purpose" | "categoryId"> | null>(null);
-  const saved = data.slots.find((one) => one.id === draft.id);
+  const there = data.slots.find((one) => one.id === draft.id);
+  // Time that waits for a day, opened with a suggestion. Nothing moves until the person says so.
+  const [suggested] = useState(there?.day === null && Boolean(given?.day));
+  const saved = suggested ? undefined : there;
   // Opened for something that's gone by now, for example after Undo
   const [wasSaved] = useState(Boolean(saved));
   const slot = saved ?? draft;
@@ -63,6 +66,7 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
   const add = () => {
     update(
       (state) => {
+        if (suggested) return moveSlot(state, slot.id, { day: slot.day, start: slot.start, length: slot.length });
         const blockId = mine && fresh ? makeResult(state, [], { ...fresh, result: fresh.result.trim() }) : slot.blockId;
         // Hours first, the clock later: time that was waiting for an hour that day gets this one, instead of a second one
         const waiting = mine && slot.start !== null && state.slots.find((one) => one.kind === "block" && one.blockId === blockId && one.day === slot.day && one.start === null);
@@ -80,7 +84,7 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
     if (gone) onClose();
   }, [gone, onClose]);
   if (gone) return null;
-  const title = !saved ? (given?.blockId ? "Give it time" : "What's this time for?") : slot.day === null ? "Waiting for a new day" : mine ? "Block Time" : "Appointment";
+  const title = !saved ? (given?.blockId ? "Give it time" : "What's this time for?") : slot.day === null ? "Waiting for a day" : mine ? "Block Time" : "Appointment";
   return (
     <Dialog
       open
@@ -182,21 +186,21 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
               <Button
                 variant="ghost"
                 onClick={() => {
-                  update((state) => moveSlot(state, slot.id, { day: null }), "It's waiting for a new day");
+                  update((state) => moveSlot(state, slot.id, { day: null }), "It's waiting for a day");
                   onClose();
                 }}
               >
-                Find a new day later
+                Choose a day later
               </Button>
             )}
             <Button
               variant="ghost"
               onClick={() => {
-                update((state) => dropSlot(state, slot.id), mine ? "Block Time removed" : "Appointment removed");
+                update((state) => dropSlot(state, slot.id), mine ? "Let go. The Result is still there." : "Appointment removed");
                 onClose();
               }}
             >
-              Remove
+              {mine ? "Let it go" : "Remove"}
             </Button>
           </div>
         )}

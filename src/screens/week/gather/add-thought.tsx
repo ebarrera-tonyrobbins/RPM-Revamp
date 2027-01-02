@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { Icon } from "@/components/shared/icon";
+import { useDraft } from "@/components/shared/use-draft";
 import { Button } from "@/components/ui/button";
 import { capture } from "@/lib/data/actions";
 import { update } from "@/lib/data/store";
 
 /** One more thought, without leaving the page. Enter keeps it, and the field is ready for the next. Pasted lines each become one. */
 export function AddThought({ first }: { /** Nothing is captured yet */ first: boolean }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useDraft("thought");
   const keep = (lines: string[]) => {
     const texts = lines.map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim()).filter(Boolean);
     if (texts.length) update((draft) => capture(draft, texts));

@@ -36,7 +36,7 @@ export function GroupCard({ group, thoughts, week, onResult, onMore, row, start 
       <header className="arriving flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <h3 className="text-heading font-medium tracking-tight">
-            <InlineText label="Name of this group" placeholder="Name this group" value={group.name} onChange={(next) => edit({ name: next }, `group-${group.id}`)} />
+            <InlineText label="Name of this group" placeholder="What would these give me?" value={group.name} onChange={(next) => edit({ name: next }, `group-${group.id}`)} />
           </h3>
         </div>
         <DropdownMenu
@@ -80,7 +80,9 @@ export function GroupCard({ group, thoughts, week, onResult, onMore, row, start 
       )}
       {thoughts.length > 0 && (
         <div className="arriving mt-3 flex min-h-11 items-center justify-between gap-5 [&>.ui-button]:shrink-0">
-          {group.name !== LOOSE && (
+          {group.name === LOOSE ? (
+            !start && <p className="text-label text-pretty text-muted">Any one of these can become a Result too.</p>
+          ) : (
             <Button size="sm" variant={start?.likely === group.id ? "primary" : "secondary"} aria-label={start ? `${start.label}: ${name}` : `Turn ${name} into a Result`} onClick={onResult}>
               {start?.label ?? "Turn into a Result"}
             </Button>

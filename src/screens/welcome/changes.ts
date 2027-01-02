@@ -1,6 +1,5 @@
-import { capture, dayIn, setThrive } from "@/lib/data/actions";
-import { newCategory } from "@/lib/data/make";
-import { nextColor, slotsOn } from "@/lib/data/select";
+import { addCommon, capture, dayIn, setThrive } from "@/lib/data/actions";
+import { slotsOn } from "@/lib/data/select";
 import type { Category, Data, Day, Thought } from "@/lib/data/types";
 import { addDays, minuteNow, today } from "@/lib/dates";
 import { areaOf, LIFE_AREAS, LOOSE } from "@/lib/grouping";
@@ -34,12 +33,7 @@ export const makeFirstGroups = (category: Category) => async (data: Data, though
 export function giveCategory(draft: Data, groupId: string) {
   const group = draft.groups.find((one) => one.id === groupId);
   if (!group || group.categoryId) return;
-  const area = LIFE_AREAS.find((one) => one.name === group.name);
-  if (!area) return;
-  const taken = draft.categories.some((one) => one.color === area.color);
-  const made = newCategory({ name: area.name, area: area.area, color: taken ? nextColor(draft) : area.color });
-  draft.categories.push(made);
-  group.categoryId = made.id;
+  if (LIFE_AREAS.some((one) => one.name === group.name)) group.categoryId = addCommon(draft, group.name);
 }
 
 /** When there's hardly any evening left, the first plan is for tomorrow */

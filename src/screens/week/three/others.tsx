@@ -29,7 +29,7 @@ export function Outside({ week, name }: { week: Day; /** "this week", in the mid
   const bring = (block: Block) => (hasBoth(block) ? update((draft) => joinWeek(draft, week, block.id), "Part of the week now") : setAsking(block.id));
   return (
     <div>
-      <Fold label={`${outside.length} ${outside.length === 1 ? "Result" : "Results"} not in ${name}`}>
+      <Fold start={!mine.length} label={`${outside.length} ${outside.length === 1 ? "Result" : "Results"} not in ${name}`}>
         <ul className="flex flex-col gap-6 pb-2">
           {outside.map((block) => (
             <li key={block.id}>
@@ -62,7 +62,7 @@ export function More({ block, week, name: when }: { block: Block; week: Day; nam
       aria-label={`More for ${name}`}
       items={[
         !top.includes(block) && { label: "Add to 3 to Thrive", onSelect: () => (full ? say(FULL) : update((draft) => addToTop(draft, week, block.id), "One of your top Results now")) },
-        { label: `Take out of ${when}`, description: "Its Block Time waits for a new day", divider: true, onSelect: () => update((draft) => leaveWeek(draft, week, block.id), `Out of ${when}`) },
+        { label: `Take out of ${when}`, description: "Its Block Time waits for a day", divider: true, onSelect: () => update((draft) => leaveWeek(draft, week, block.id), `Out of ${when}`) },
         { label: "Set it aside", description: "Kept, but out of every plan", onSelect: () => update((draft) => rest(draft, block.id), "Set aside. Its Block Time is free again.") },
       ].filter((one) => one !== false)}
       trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`More for ${name}`} title="More" icon={<Icon name="more" />} />}

@@ -153,25 +153,22 @@ test("it can lose its hour on the shelf, and get one again", async ({ page, isMo
 test("time that waits gets a free hour from a button, or is dragged to one", async ({ page, isMobile }) => {
   await see(page, "?view=week", plans([...usual(), time("waits", "kids", null, null, 120), time("waits2", "sales", null, null)]));
   await page.getByRole("button", { name: "Find time for Laugh with my kids" }).click();
-  await expect(page.getByText("Laugh with my kids moved to today at 3 PM")).toBeVisible();
+  // It only suggests: nothing moves before the person says so
+  expect(await stored(page, "waits")).toEqual([null, null, 120]);
+  await page.getByRole("button", { name: "Set for today at 3 PM" }).click();
   expect(await stored(page, "waits")).toEqual([WED, at(15), 120]);
   const chip = page.getByRole("button", { name: /^Close the big deal, 1h\. Change it/ });
   const nine = (await middle(hour(page, "Wednesday at 9 AM"), 0)).y;
   const from = await middle(chip);
   await drag(page, from, { x: (await middle(hour(page, "Wednesday at 9 AM"))).x, y: nine + 15 }, { touch: isMobile });
   expect(await stored(page, "waits2")).toEqual([WED, at(9), 60]);
-  await expect(page.getByRole("heading", { name: /^Needs a new day/ })).toBeHidden();
+  await expect(page.getByRole("heading", { name: /^Waiting for a day/ })).toBeHidden();
 });
 
-test("time left behind asks for a new day without blame, or stays where it was", async ({ page }) => {
+test("time that has gone by counts as used, and nobody is asked about it", async ({ page }) => {
   await see(page, "?view=week", plans([time("old", "kids", "2027-01-05", at(9)), time("older", "kids", "2027-01-04", at(9))]));
-  await expect(page.getByRole("heading", { name: /^Needs a new day/ }).filter({ visible: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Laugh with my kids, 1h from yesterday, and 1 more. Change it" })).toBeVisible();
-  await expect(page.locator("main")).not.toContainText(/\b(late|overdue|missed)\b/i);
-  await page.getByRole("button", { name: "Leave them" }).filter({ visible: true }).click();
-  await page.reload();
-  await expect(page.locator("h1")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /^Needs a new day/ })).toHaveCount(0);
+  await expect(slot(page, "old").or(page.locator("h1")).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Waiting for a day/ })).toHaveCount(0);
   expect(await stored(page, "old")).toEqual(["2027-01-05", at(9), 60]);
 });
 
@@ -260,7 +257,7 @@ test("the address keeps the view and the day", async ({ page, isMobile }) => {
   await page.getByRole("button", { name: "Next week" }).click();
   await expect(page).toHaveURL(/view=week&day=2027-01-13/);
   await page.reload();
-  await expect(page.locator("h1")).toHaveText(isMobile ? "January" : "January 11 to 17");
+  await expect(page.locator("header").getByText("January 11 to 17")).toBeVisible();
   await expect(page.getByRole("radio", { name: "Week" })).toBeChecked();
   await page.getByRole("button", { name: "Today", exact: true }).click();
   await expect(page).not.toHaveURL(/day=/);
@@ -283,7 +280,7 @@ test("swiping changes the day on a phone", async ({ page, isMobile }) => {
   await send("touchStart", 320);
   for (let x = 300; x >= 120; x -= 20) await send("touchMove", x);
   await send("touchEnd");
-  await expect(page.getByRole("heading", { name: /^Tomorrow, January 7/ })).toBeVisible();
+  await expect(page.locator("header").getByText("Thursday, January 7")).toBeVisible();
 });
 
 test("very early and very late time can be seen and reached", async ({ page }) => {

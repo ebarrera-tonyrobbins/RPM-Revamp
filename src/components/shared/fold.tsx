@@ -4,8 +4,8 @@ import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@/components/shared/icon";
 
 /** One quiet line that opens what's rarely needed */
-export function Fold({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function Fold({ label, start = false, children }: { label: string; /** Already open */ start?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(start);
   const id = useId();
   return (
     <div>

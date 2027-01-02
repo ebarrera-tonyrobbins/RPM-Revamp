@@ -1,5 +1,5 @@
 import { dayIn, freeTime, giveTime, mark, moveSlot, weekIn } from "@/lib/data/actions";
-import { blocksInWeek, blocksOn, dayPlan, findBlock, leftBehind, minutesOf, mustsOf, openBlocks, settled, slotsOf, slotsOn, waitingSlots } from "@/lib/data/select";
+import { blocksInWeek, blocksOn, dayPlan, findBlock, minutesOf, mustsOf, openBlocks, settled, slotsOf, slotsOn, waitingSlots } from "@/lib/data/select";
 import type { Action, Block, Data, Day, Slot, Status } from "@/lib/data/types";
 import { newId } from "@/lib/data/make";
 import { addDays, clock, today } from "@/lib/dates";
@@ -34,7 +34,7 @@ export function usualLength(block?: Block) {
   return musts ? Math.min(Math.max(Math.ceil(musts / 30) * 30, 30), 120) : 60;
 }
 
-/** Puts a Result on a day. Hours first: the clock time comes later. Time from earlier is used before new time is made. */
+/** Puts a Result on a day. Hours first: the clock time comes later. Time that waits for a day is used before new time is made. */
 export function joinDay(draft: Data, blockId: string, day: Day) {
   const plan = dayIn(draft, day);
   if (!plan.blockIds.includes(blockId)) plan.blockIds.push(blockId);
@@ -62,15 +62,8 @@ export function findHour(draft: Data, slotId: string, day: Day, from?: number) {
   return slot.start !== null;
 }
 
-/** Time from earlier that could use a day: what's waiting, and the last time a Result lost, unless it has time ahead or that day is closed */
-export function fromEarlier(data: Data): Slot[] {
-  const now = today();
-  const lost = leftBehind(data, now)
-    .filter((slot) => !data.days[slot.day!]?.closedOn && !slotsOf(data, slot.blockId!).some((one) => one.day === null || one.day >= now))
-    .sort((a, b) => b.day!.localeCompare(a.day!));
-  const waiting = waitingSlots(data).filter((slot) => openBlocks(data).some((block) => block.id === slot.blockId));
-  return [...waiting, ...lost.filter((slot, i) => lost.findIndex((one) => one.blockId === slot.blockId) === i)];
-}
+/** Block Time that waits for a day. Time that has gone by counts as used, so nobody owes it. */
+export const fromEarlier = (data: Data): Slot[] => waitingSlots(data).filter((slot) => openBlocks(data).some((block) => block.id === slot.blockId));
 
 /** The next six days, which all have a name of their own */
 export const nextDays = (from: Day) => Array.from({ length: 6 }, (_, i) => addDays(from, i + 1));

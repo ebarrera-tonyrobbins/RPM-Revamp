@@ -36,7 +36,7 @@ export const slotsOf = (data: Data, blockId: string) =>
   data.slots.filter((slot) => slot.kind === "block" && slot.blockId === blockId).sort((a, b) => (a.day ?? "9").localeCompare(b.day ?? "9") || byTime(a, b));
 /** Block Time that lost its day and waits for a new one */
 export const waitingSlots = (data: Data) => data.slots.filter((slot) => slot.kind === "block" && slot.day === null);
-/** Block Time from days gone by, for Results that weren't reached. It needs a new day. */
+/** Block Time from days gone by, for Results that weren't reached. It counts as used. Only the look back asks whether it happened. */
 export const leftBehind = (data: Data, day: Day) => {
   const open = new Set(openBlocks(data).map((block) => block.id));
   return data.slots.filter((slot) => slot.kind === "block" && slot.day !== null && slot.day < day && open.has(slot.blockId ?? ""));

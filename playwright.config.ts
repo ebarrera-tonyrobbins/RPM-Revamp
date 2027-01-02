@@ -3,6 +3,9 @@ import { defineConfig } from "@playwright/test";
 // Each copy of the project can use its own port: PORT=3211 npm test
 const port = Number(process.env.PORT ?? 3210);
 
+// The tests and the browser agree on what day it is
+process.env.TZ = "America/New_York";
+
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,

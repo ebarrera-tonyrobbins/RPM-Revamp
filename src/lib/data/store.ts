@@ -109,7 +109,8 @@ export function undo() {
   past = past.slice(0, -1);
   lastMerge = { key: "", at: 0 };
   write(before, { canUndo: past.length > 0, notice: null });
-  say("Undone");
+  // More than one step back, also without a keyboard
+  say("Undone", past.length > 0);
 }
 
 /** Swaps everything, for an import, the sample or a fresh start. This can be undone too. */

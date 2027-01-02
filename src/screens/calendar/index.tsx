@@ -1,15 +1,12 @@
 "use client";
 
 import { useMemo, useRef } from "react";
-import { Icon } from "@/components/shared/icon";
 import { isStill } from "@/components/shared/motion";
-import { Page } from "@/components/shared/page";
+import { Around, Page } from "@/components/shared/page";
 import { TimeGrid } from "@/components/shared/time-grid";
 import { DayTotal } from "@/components/shared/time-grid/day-heads";
 import { useMoves } from "@/components/shared/time-grid/use-moves";
 import { useSwipe } from "@/components/shared/use-swipe";
-import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
@@ -63,30 +60,29 @@ export function CalendarScreen() {
   return (
     <Page
       width="wide"
-      title={
-        <>
-          {titleOf(view, day, week, now, size)}
-          {view === "day" && !phone && <DayTotal day={day} className="ml-3 text-label font-normal tracking-normal" />}
-        </>
+      title="Calendar"
+      sub={
+        <span className="flex flex-wrap items-center gap-x-2">
+          <Around before={`Previous ${view}`} after={`Next ${view}`} onStep={(by) => go({ day: step(by) })}>
+            {titleOf(view, day, week, now)}
+          </Around>
+          {view === "day" && <DayTotal day={day} className="-mt-1 max-[359px]:hidden" />}
+          {!here && (
+            <button type="button" onClick={() => go({ day: now })} className="press -mt-1 min-h-11 cursor-pointer rounded-control px-2 font-medium text-ink hover:bg-subtle md:min-h-8">
+              Today
+            </button>
+          )}
+        </span>
       }
       className={`md:[&>header]:pt-7 md:[&>header]:pb-4 ${view === "month" && phone ? "" : "pb-0!"}`}
       actions={
-        <>
-          <div className="max-md:flex-1">
-            <SegmentedControl aria-label="Show" fullWidth={phone} className="max-[359px]:[--ui-seg-fs:12.5px]! max-[359px]:[--ui-seg-px:6px]!" options={[...VIEWS]} value={view} onChange={(next: View) => go({ view: next, day })} />
-          </div>
-          <div className="flex items-center md:ml-1">
-            <IconButton size="sm" label={`Previous ${view}`} icon={<Icon name="left" />} className="max-md:size-11!" onClick={() => go({ day: step(-1) })} />
-            <Button size="sm" variant="ghost" className="max-md:px-1! max-[359px]:-mx-1.5 max-[359px]:px-0! max-[359px]:[--fs:13px]!" disabled={here} onClick={() => go({ day: now })}>
-              Today
-            </Button>
-            <IconButton size="sm" label={`Next ${view}`} icon={<Icon name="right" />} className="max-md:size-11!" onClick={() => go({ day: step(1) })} />
-          </div>
-        </>
+        <div className="max-md:w-full">
+          <SegmentedControl aria-label="Show" fullWidth={phone} options={[...VIEWS]} value={view} onChange={(next: View) => go({ view: next, day })} />
+        </div>
       }
     >
       <div ref={room} className="flex flex-col" style={view === "month" && phone ? undefined : height}>
-        <Waiting now={now} from={days[0] > now ? days[0] : now} moves={moves} onPlaced={(placed) => (view === "month" || !days.includes(placed)) && go({ day: placed })} />
+        <Waiting now={now} from={days[0] > now ? days[0] : now} moves={moves} />
         {empty && !(view === "month" && phone) && (
           <p className="shrink-0 pb-3 text-label text-pretty text-muted">
             Nothing has time this {view === "month" ? "month" : "week"} yet. {phone ? "Tap" : "Click"} {view === "month" ? "a day" : "an empty hour"} to give a Result its time.
@@ -97,7 +93,7 @@ export function CalendarScreen() {
         ) : (
           <>
             {view === "week" && size !== "desktop" && <WeekStrip week={week} shown={days} now={now} onDay={(next) => go({ day: next })} />}
-            {phone && (
+            {phone && view === "week" && (
               <h2 className="flex shrink-0 items-baseline justify-between gap-3 pb-2 text-label font-medium">
                 {dated(day)}
                 <DayTotal day={day} className="font-normal" />

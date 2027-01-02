@@ -13,15 +13,20 @@ import { Three } from "../three";
 import { topOf } from "./changes";
 
 /** The one main thing on This Week: the top Results in big words with their why. Before there are any, the way to plan them. */
-export function Top({ week, name, planPath, past, changing, onChanging }: { week: Day; /** "this week", in the middle of a sentence */ name: string; planPath: string; past: boolean; /** The top Results are being chosen right now */ changing: boolean; onChanging: (on: boolean) => void }) {
+export function Top({ week, next, past, changing, onChanging }: { week: Day; /** The week to plan from here: this one, or the one ahead from planning day on */ next: { week: Day; name: string }; past: boolean; /** The top Results are being chosen right now */ changing: boolean; onChanging: (on: boolean) => void }) {
   const data = useData();
   const ui = useUi();
-  const plan = weekPlan(data, week);
+  const plan = weekPlan(data, next.week);
   const top = topOf(data, week);
-  const planned = plan.plannedOn !== null;
-  const goPlan = !planned && !past && (
-    <Button size="lg" onClick={() => ui.go(planPath)}>
-      {plan.step ? "Keep planning" : `Plan ${name}`}
+  const planned = weekPlan(data, week).plannedOn !== null;
+  const goPlan = plan.plannedOn === null && !past && (
+    <Button size="lg" variant={planned ? "secondary" : "primary"} onClick={() => ui.go(`/week/plan?day=${next.week}`)}>
+      {plan.step ? (next.week === week ? "Keep planning" : `Keep planning ${next.name}`) : `Plan ${next.name}`}
+    </Button>
+  );
+  const look = planned && !past && (
+    <Button variant="ghost" onClick={() => ui.go(`/week/plan?day=${week}`)}>
+      Look at the plan
     </Button>
   );
 
@@ -55,13 +60,14 @@ export function Top({ week, name, planPath, past, changing, onChanging }: { week
                 Change these
               </Button>
             )}
+            {look}
           </div>
         )}
       </Lit>
     );
   if (goPlan)
     return (
-      <Invite small={plan.step ? `You started planning ${name}.` : `${name[0].toUpperCase()}${name.slice(1)} isn't planned yet.`} big={data.vision.trim() || "What would make it a great week?"}>
+      <Invite small={plan.step ? `You started planning ${next.name}.` : `${next.name[0].toUpperCase()}${next.name.slice(1)} isn't planned yet.`} big={data.vision.trim() || "What would make it a great week?"}>
         {goPlan}
       </Invite>
     );
@@ -71,6 +77,7 @@ export function Top({ week, name, planPath, past, changing, onChanging }: { week
       <Button size="lg" onClick={() => onChanging(true)}>
         Choose them
       </Button>
+      {look}
     </Invite>
   );
 }

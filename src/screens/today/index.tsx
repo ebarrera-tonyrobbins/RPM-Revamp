@@ -2,8 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { Icon } from "@/components/shared/icon";
-import { Page } from "@/components/shared/page";
+import { Around, Page } from "@/components/shared/page";
 import { useUi } from "@/components/shared/ui-context";
 import { useMinute, useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
@@ -87,18 +86,8 @@ function DaySwitch({ day, now }: { day: Day; now: Day }) {
   const go = (to: Day) => ui.go(to === now ? "/today" : `/today?day=${to}`);
   const near = Math.abs(daysBetween(now, day)) < 2;
   return (
-    <div className="-mt-1 -ml-3.5 flex items-center md:-ml-2.5">
-      <Step to={addDays(day, -1)} icon="left" onGo={go} />
-      <span className="whitespace-nowrap">{format(day, { weekday: near ? "long" : undefined, month: "long", day: "numeric" })}</span>
-      <Step to={addDays(day, 1)} icon="right" onGo={go} />
-    </div>
-  );
-}
-
-function Step({ to, icon, onGo }: { to: Day; icon: "left" | "right"; onGo: (day: Day) => void }) {
-  return (
-    <button type="button" aria-label={`Go to ${nameOf(to)}`} title={nameOf(to)} onClick={() => onGo(to)} className="press flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-subtle hover:text-ink md:size-8">
-      <Icon name={icon} size={14} />
-    </button>
+    <Around before={`Go to ${nameOf(addDays(day, -1))}`} after={`Go to ${nameOf(addDays(day, 1))}`} onStep={(by) => go(addDays(day, by))}>
+      {format(day, { weekday: near ? "long" : undefined, month: "long", day: "numeric" })}
+    </Around>
   );
 }
