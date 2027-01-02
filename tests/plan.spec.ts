@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { emptyData, newAction, newBlock, newCategory, newWeek } from "@/lib/data/make";
+import { emptyData, newAction, newBlock, newCategory, newThought, newWeek } from "@/lib/data/make";
 import { sampleData } from "@/lib/data/sample";
 import { blocksInWeek } from "@/lib/data/select";
 import type { Data, Slot, WeekPlan } from "@/lib/data/types";
@@ -51,7 +51,7 @@ test("planning a week from start to end, and it's all there after a reload", asy
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: "What didn't happen, and why?" }).fill("The venue. I said yes to too much.");
 
-  await onward(page, "What must move next week?");
+  await onward(page, "What do your projects need next week?");
   await button(page, "Add it: Lock in a venue we're proud of").click();
   await onward(page, "Gather it into Results");
   await onward(page, "Block Time");
@@ -269,16 +269,16 @@ test("time that has passed counts as used, until the person says it didn't happe
   await at(page, SUN);
   const [tue, fri] = [addDays(WEEK, -6), addDays(WEEK, -3)];
   await open(page, PLAN, started((data) => void (data.slots = [time("a", "run", tue, 60, 420), time("b", "run", fri, 90), time("c", "book", fri)])));
-  await expect(page.getByText("2h 30m this week.")).toBeVisible();
+  await expect(page.getByText("It had 2h 30m this week.")).toBeVisible();
   await button(page, "Bring them all").click();
   await expect.poll(async () => (await plan(page)).blockIds).toEqual(["run", "book"]);
   // Coming along doesn't move any time by itself
   expect((await saved(page)).slots.map((slot) => slot.day)).toEqual([tue, fri, fri]);
-  await button(page, "It didn't happen, all or some of it: Feel strong again").click();
+  await button(page, "Some of that didn't happen: 2h 30m for Feel strong again").click();
   await page.locator('[role^="menuitem"]').filter({ hasText: "Friday" }).click();
-  await expect(page.getByText("1h this week. 1h 30m waiting for a day.")).toBeFocused();
+  await expect(page.getByText("It had 1h this week. 1h 30m more is waiting for a day.")).toBeFocused();
   await expect.poll(async () => (await saved(page)).slots.map((slot) => slot.day)).toEqual([tue, null, fri]);
-  await button(page, "It didn't happen: 1h on Friday for Finish the first chapter").click();
+  await button(page, "That time didn't happen: 1h on Friday for Finish the first chapter").click();
   await expect.poll(async () => (await saved(page)).slots.map((slot) => slot.day)).toEqual([tue, null, null]);
   await button(page, "Undo").click();
   await expect.poll(async () => (await saved(page)).slots.map((slot) => slot.day)).toEqual([tue, null, fri]);
@@ -390,3 +390,104 @@ for (const step of ["force", "categories", "back", "projects", "gather", "win", 
     if (step === "ending") await button(page, "See your week").click();
     await fitsAcross(page);
   });
+
+test("a Result they got and forgot to say so joins the celebration, and Undo brings it back", async ({ page }) => {
+  await at(page, SUN);
+  const fri = addDays(WEEK, -3);
+  await open(page, PLAN, started((data) => {
+    data.weeks[WEEK].blockIds = ["book"];
+    data.slots = [time("a", "run", addDays(WEEK, -5)), time("b", "book", fri), time("c", "book", WED)];
+  }));
+  const light = page.getByRole("region", { name: "Worth celebrating" });
+  await button(page, "I got it: Finish the first chapter").focus();
+  await page.keyboard.press("Enter");
+  await expect(light.getByRole("textbox", { name: "A win", exact: true })).toHaveValue("Finish the first chapter");
+  await expect(light.getByText("This story needs out.")).toBeVisible();
+  await expect(button(page, "I got it: Finish the first chapter")).toHaveCount(0);
+  await expect(button(page, /^Feel strong again/)).toBeFocused();
+  await reload(page);
+  const data = await saved(page);
+  // On the last day it had time. It has no part in the week ahead anymore.
+  expect(data.blocks.find((one) => one.id === "book")?.achievedOn).toBe(fri);
+  expect(data.wins.map((win) => [win.blockId, win.day])).toEqual([["book", fri]]);
+  expect(data.weeks[WEEK].blockIds).toEqual([]);
+  expect(data.slots.map((slot) => slot.id)).toEqual(["a", "b"]);
+
+  await button(page, "I got it: Feel strong again").click();
+  await expect(light.getByRole("textbox", { name: "A win", exact: true })).toHaveCount(2);
+  await button(page, "Undo").click();
+  await expect(light.getByRole("textbox", { name: "A win", exact: true })).toHaveCount(1);
+  await expect(button(page, "I got it: Feel strong again")).toBeVisible();
+});
+
+test("one part of life is a start: more can be added while planning, also with a name of their own", async ({ page }) => {
+  const data = started((data) => {
+    data.weeks[WEEK].step = "categories";
+    data.categories = [newCategory({ id: "h", name: "Health", color: "teal" }), newCategory({ id: "old", name: "Friends", color: "gold", archived: true })];
+    data.thoughts = ["Call Emma's teacher", "Soccer practice signup", "Fix the kitchen light"].map((text) => newThought(text));
+  });
+  await open(page, PLAN, data);
+  await expect(page.getByText("Some of your thoughts sound like Family and Home.")).toBeVisible();
+  const common = page.getByRole("list", { name: "Common parts of life" });
+  await expect(common.getByRole("button").first()).toHaveText("Family");
+  await expect(common.getByRole("button", { name: "Health" })).toHaveCount(0);
+  // They put that one away, so it isn't offered again
+  await expect(common.getByRole("button", { name: "Friends" })).toHaveCount(0);
+  const family = common.getByRole("button", { name: "Family" });
+  // The page has settled before anything is measured
+  await page.locator("#main section.settle").first().evaluate((el) => Promise.all(el.getAnimations().map((one) => one.finished)));
+  await family.scrollIntoViewIfNeeded();
+  const before = (await family.boundingBox())!.y;
+  await family.click();
+  await expect(page.getByRole("textbox", { name: "Family: what do I want here?" })).toBeVisible();
+  // What they choose from stays under their finger
+  expect(Math.abs((await common.getByRole("button").first().boundingBox())!.y - before)).toBeLessThan(3);
+  await button(page, "Undo").click();
+  await expect(family).toBeVisible();
+
+  const own = page.getByRole("textbox", { name: "A part of life with a name of your own" });
+  await own.fill("Music");
+  await page.keyboard.press("Enter");
+  await expect(own).toHaveValue("");
+  await own.fill("health");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Health is already here")).toBeVisible();
+  await own.fill("friends");
+  await page.keyboard.press("Enter");
+  await reload(page);
+  expect((await saved(page)).categories.map((one) => [one.name, one.archived])).toEqual([["Health", false], ["Friends", false], ["Music", false]]);
+});
+
+test("someone with their parts of life in place gets one quiet line for another", async ({ page }) => {
+  await open(page, PLAN, withWeek({ step: "categories" }));
+  await expect(page.getByRole("list", { name: "Common parts of life" })).toHaveCount(0);
+  await button(page, "Another part of life").click();
+  const common = page.getByRole("list", { name: "Common parts of life" });
+  await expect(common.getByRole("button", { name: "Home" })).toBeVisible();
+  // They have Keeper of the Family Flame
+  await expect(common.getByRole("button", { name: "Family" })).toHaveCount(0);
+});
+
+test("a week without hours says so, and one button gives what matters most its time", async ({ page }) => {
+  const week = (thrive: string[]) => started((data) => Object.assign(data.weeks[WEEK], { step: "win", blockIds: ["run", "book"], thrive }));
+  await open(page, PLAN, week(["book"]));
+  await button(page, "See the week you made").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("You know what you want.");
+  await expect(page.getByText("One more Result is in the week too. Nothing has hours yet. Monday at 9 AM is free for it.")).toBeVisible();
+  await expect(page.getByText(/has its place|have their place/)).toHaveCount(0);
+  expect((await saved(page)).slots).toEqual([]);
+  await button(page, "Give it 1h, Monday at 9 AM: Finish the first chapter").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("This is your week.");
+  await expect(page.getByText("1h on Monday")).toBeVisible();
+  await expect(page.getByText("One more Result has no hours yet.")).toBeVisible();
+  await expect(button(page, "Go to Next Week")).toBeFocused();
+  expect((await saved(page)).slots).toMatchObject([{ blockId: "book", day: MON, start: 540, length: 60 }]);
+  await button(page, "Undo").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("You know what you want.");
+});
+
+test("the folded driving force keeps its why", async ({ page }) => {
+  await open(page, PLAN, withWeek({ step: "categories" }));
+  const { vision, purpose } = await saved(page);
+  await expect(button(page, `Driving force ${vision} ${purpose}`)).toBeVisible();
+});

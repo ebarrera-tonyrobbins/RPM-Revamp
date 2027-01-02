@@ -323,3 +323,10 @@ test("a first Result gets a part of life right where it's asked", async ({ page 
   await expect(page.getByRole("button", { name: "Category: Health" })).toBeVisible();
   expect((await saved(page)).categories).toMatchObject([{ name: "Health", color: "teal" }]);
 });
+
+test("a top Result keeps its why in the table of hours", async ({ page }) => {
+  await open(page, "/week");
+  const why = "This is what I'm made for. They deserve all of me, not what's left of me.";
+  await expect(page.getByRole("button", { name: `Connect with my kids and have fun with them ${why}` }).first()).toBeVisible();
+  await expect(page.getByText(why)).toHaveCount(2);
+});

@@ -6,14 +6,16 @@ import type { TipId } from "@/lib/learn/tips";
 import { Gather } from "../gather";
 import { Hours } from "../hours";
 import { weekday } from "../hours/moves";
+import { WeekAgain } from "../hours/week-again";
 import { Three } from "../three";
 import { Categories } from "./categories";
+import { thriveOf, timesOf } from "./first-hour";
 import { LookBack } from "./look-back";
 import { openProjects, Projects } from "./projects";
 import { weekWords } from "./which-week";
 import { inWeek, resultsOf } from "./week-results";
 import { ThisFar } from "./this-far";
-import { SetUpToWin, thriveOf, timesOf } from "./win";
+import { SetUpToWin } from "./win";
 
 export type PartId = "force" | "categories" | "back" | "projects" | "gather" | "hours" | "three" | "win";
 export type PartProps = {
@@ -32,6 +34,8 @@ type Part = {
   sub?: (week: Day, data: Data) => string;
   /** The folded line, in the person's own words */
   line: (data: Data, week: Day) => string;
+  /** The why that belongs to it, right under it */
+  why?: (data: Data) => string;
   /** When there are no words of theirs yet */
   none: string;
   show?: (data: Data) => boolean;
@@ -49,6 +53,7 @@ export const PARTS: Part[] = [
     name: "Driving force",
     title: () => "Connect to your driving force",
     line: (data) => data.vision || data.purpose,
+    why: (data) => (data.vision ? data.purpose : ""),
     none: "Still to write",
   },
   {
@@ -78,7 +83,7 @@ export const PARTS: Part[] = [
     id: "projects",
     stage: PLAN,
     name: "Projects",
-    title: (week) => `What must move ${weekWords(week, today())}?`,
+    title: (week) => `What do your projects need ${weekWords(week, today())}?`,
     tip: "project",
     line: (data, week) => list(data.blocks.filter((block) => block.projectId && !block.achievedOn && inWeek(data, week, block.id)).map(nameOfBlock)),
     none: "Nothing this time",
@@ -116,7 +121,12 @@ export const PARTS: Part[] = [
       return `${duration(days.reduce((sum, day) => sum + blockMinutesOn(data, day), 0))} ${days.length === 1 ? `on ${weekday(days[0])}` : `over ${days.length} days`}`;
     },
     none: "No hours yet",
-    View: ({ week }) => <Hours week={week} />,
+    View: ({ week }) => (
+      <>
+        <WeekAgain week={week} />
+        <Hours week={week} />
+      </>
+    ),
   },
   {
     id: "three",

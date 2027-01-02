@@ -13,9 +13,9 @@ import { behind } from "./week-results";
 import { weekWords } from "./which-week";
 
 const sum = (slots: Slot[]) => slots.reduce((all, slot) => all + slot.length, 0);
-const LINK = "min-h-11 cursor-pointer text-left font-medium text-ink underline underline-offset-4 md:min-h-8";
+const LINK = "min-h-11 cursor-pointer text-left underline underline-offset-4 hover:text-ink md:min-h-8";
 
-/** The time a Result had in the week before. It counts as used, unless the person says it didn't happen. Then it waits for a day. */
+/** The time a Result had in the week before. It counts as used, unless the person says that time didn't happen. Then it waits for a day. It's only ever about the hours, never about the Result. */
 export function TimeGone({ block, week }: { block: Block; week: Day }) {
   const data = useData();
   const now = useToday();
@@ -34,23 +34,23 @@ export function TimeGone({ block, week }: { block: Block; week: Day }) {
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-x-2 text-label text-muted">
       <span id={id} className="outline-none tabular-nums">
-        {old.length > 0 && `${duration(sum(old))} ${before}.`} {waiting > 0 && `${duration(waiting)} waiting for a day.`}
+        {old.length > 0 && `It had ${duration(sum(old))} ${before}.`} {waiting > 0 && `${duration(waiting)} ${old.length ? "more " : ""}is waiting for a day.`}
       </span>
       {old.length === 1 && (
-        <button type="button" aria-label={`It didn't happen: ${duration(old[0].length)} on ${weekday(old[0].day!)} for ${name}`} onClick={() => didNot(old)} className={LINK}>
-          It didn&apos;t happen
+        <button type="button" aria-label={`That time didn't happen: ${duration(old[0].length)} on ${weekday(old[0].day!)} for ${name}`} onClick={() => didNot(old)} className={LINK}>
+          That time didn&apos;t happen
         </button>
       )}
       {old.length > 1 && (
         <DropdownMenu
-          title="What didn't happen?"
+          title="Which time didn't happen?"
           items={[
             ...old.map((slot) => ({ label: `${weekday(slot.day!)}${slot.start === null ? "" : ` at ${clock(slot.start)}`}`, description: duration(slot.length), onSelect: () => didNot([slot]) })),
-            { label: "None of it did", divider: true, description: `${duration(sum(old))} waits for a day`, onSelect: () => didNot(old) },
+            { label: "None of it happened", divider: true, description: `${duration(sum(old))} waits for a day`, onSelect: () => didNot(old) },
           ]}
           trigger={({ triggerProps }) => (
-            <button type="button" {...triggerProps} aria-label={`It didn't happen, all or some of it: ${name}`} className={LINK}>
-              It didn&apos;t happen
+            <button type="button" {...triggerProps} aria-label={`Some of that didn't happen: ${duration(sum(old))} for ${name}`} className={LINK}>
+              Some of that didn&apos;t happen
             </button>
           )}
         />

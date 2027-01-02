@@ -81,7 +81,7 @@ export function SlotButton({ slot, look, board, children }: { slot: Slot; look: 
       : gone
         ? [
             {
-              label: "It didn't happen",
+              label: "This time didn't happen",
               description: "Then it waits for a day",
               onSelect: () => {
                 setWaiting(slot);

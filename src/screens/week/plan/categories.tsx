@@ -6,14 +6,13 @@ import { Icon } from "@/components/shared/icon";
 import { InlineText } from "@/components/shared/text";
 import { IconButton } from "@/components/ui/icon-button";
 import { capture } from "@/lib/data/actions";
-import { newCategory } from "@/lib/data/make";
-import { categoriesOf, colorOf, nextColor, weekThoughts } from "@/lib/data/select";
+import { categoriesOf, colorOf, weekThoughts } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Category, Item, Outcome } from "@/lib/data/types";
 import { today } from "@/lib/dates";
-import { LIFE_AREAS } from "@/lib/grouping";
 import { Catch } from "./catch";
 import { focusOn } from "../hours/focus";
+import { MoreCategories } from "./more-categories";
 
 const and = (some: string[]) => new Intl.ListFormat("en-US").format(some);
 const words = (items: Item[]) => items.map((item) => item.text.trim()).filter(Boolean);
@@ -28,7 +27,7 @@ export function Categories() {
   const areas = (["Personal", "Professional"] as const).map((area) => categories.filter((one) => one.area === area)).filter((some) => some.length);
   return (
     <div>
-      {starting && <FirstCategories />}
+      {starting && <MoreCategories first />}
       {areas.map((some) => (
         <section key={some[0].area} aria-label={some[0].area} className="mt-6 first:mt-0">
           {areas.length > 1 && <h3 className="pb-1 text-label text-muted">{some[0].area}</h3>}
@@ -39,6 +38,7 @@ export function Categories() {
           </ul>
         </section>
       ))}
+      {!starting && <MoreCategories />}
     </div>
   );
 }
@@ -99,38 +99,3 @@ const Beside = ({ name, children }: { name: string; children: ReactNode }) => (
     <span className="text-muted">{name}</span> <span className="md:block">{children}</span>
   </p>
 );
-
-/** Nobody has to set up their life before planning a first week. One tap each, and the names can change later. */
-function FirstCategories() {
-  const data = useData();
-  const have = new Set(categoriesOf(data).map((one) => one.name));
-  const left = LIFE_AREAS.filter((area) => !have.has(area.name));
-  if (!left.length) return null;
-  return (
-    <div className="pb-4">
-      <p className="text-body text-pretty text-muted">Which parts of your life matter to you? Pick a few. You can name them your own way later, in My Life.</p>
-      <ul className="mt-4 flex flex-wrap gap-2">
-        {left.map((area, i) => (
-          <li key={area.name}>
-            <button
-              type="button"
-              id={`area-${i}`}
-              onClick={() => {
-                update((draft) => {
-                  const taken = draft.categories.some((one) => one.color === area.color && !one.archived);
-                  draft.categories.push(newCategory({ name: area.name, area: area.area, color: taken ? nextColor(draft) : area.color }));
-                });
-                // The next one takes its place. After the last one, the list of categories is what's there.
-                focusOn(`area-${i}`, `area-${i - 1}`, () => document.querySelector<HTMLElement>("#main h2"));
-              }}
-              className={`life-${area.color} press flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-life-soft px-4 text-body text-life-ink`}
-            >
-              <Icon name="plus" size={12} />
-              {area.name}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
