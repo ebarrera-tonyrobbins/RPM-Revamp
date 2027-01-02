@@ -15,7 +15,7 @@ import { say, update, useData } from "@/lib/data/store";
 import type { Action, Block, Day, Slot } from "@/lib/data/types";
 import { clock, duration, inSentence } from "@/lib/dates";
 import { dayItems, MenuWord } from "./bits";
-import { blockTimeOn, findHour, leaveDay, openActions } from "./day";
+import { blockTimeOn, findHour, joinDay, leaveDay, openActions, usualLength } from "./day";
 
 const SHOWN = 6;
 
@@ -37,7 +37,7 @@ export function PlanRow({ block, day }: { block: Block; day: Day }) {
     );
 
   return (
-    <li data-drop={`result:${block.id}`} data-glide={block.id} className={`${colorOf(data, block.categoryId)} border-b border-line py-5 last:border-0`}>
+    <li data-drop={`result:${block.id}`} data-glide={block.id} className={`${colorOf(data, block.categoryId)} border-b border-line py-5 last:border-0 data-[over=true]:rounded-control data-[over=true]:bg-life-soft data-[over=true]:shadow-[0_0_0_10px_var(--life-soft)] data-[over=true]:outline-none!`}>
       <h3>
         <button type="button" onClick={() => ui.openResult(block.id)} className="press -mx-1.5 max-w-full cursor-pointer rounded-small px-1.5 text-left text-title font-medium text-pretty wrap-anywhere hover:bg-subtle">
           {nameOfBlock(block)}
@@ -47,8 +47,8 @@ export function PlanRow({ block, day }: { block: Block; day: Day }) {
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6">
         {block.categoryId ? <CategoryLabel id={block.categoryId} /> : <CategoryPicker value="" onChange={(id) => edit((found) => (found.categoryId = id))} />}
         <div className="flex flex-wrap items-center gap-x-4">
-          {slots.map((slot) => (
-            <TimeOf key={slot.id} slot={slot} block={block} day={day} />
+          {(slots.length ? slots : [null]).map((slot) => (
+            <TimeOf key={slot?.id ?? "none"} slot={slot} block={block} day={day} />
           ))}
         </div>
       </div>
@@ -119,24 +119,28 @@ function AddAction({ bare, onAdd }: { /** No actions yet, so it asks the questio
   );
 }
 
-/** When a Result has its time. One tap finds a free hour. */
-function TimeOf({ slot, block, day }: { slot: Slot; block: Block; day: Day }) {
+/** When a Result has its time. One tap finds a free hour, and makes the time first if there is none. */
+function TimeOf({ slot, block, day }: { slot: Slot | null; block: Block; day: Day }) {
   const name = nameOfBlock(block);
   const find = (after?: number) => {
     let found = false;
-    update((draft) => void (found = findHour(draft, slot.id, day, after)));
+    update((draft) => {
+      joinDay(draft, block.id, day);
+      found = findHour(draft, slot?.id ?? blockTimeOn(draft, block.id, day)[0].id, day, after);
+    });
     if (!found) say("There's no free time that long. Make it shorter, or choose an hour yourself.");
   };
+  const start = slot?.start ?? null;
+  const length = slot?.length ?? usualLength(block);
   const items = [
-    { label: slot.start === null ? "Find a free time" : "Another free time", onSelect: () => find(slot.start === null ? undefined : slot.start + 15) },
-    { label: "How long", submenu: LENGTHS.filter((minutes) => minutes >= 15).map((minutes) => ({ label: duration(minutes), checked: minutes === slot.length, onSelect: () => update((draft) => moveSlot(draft, slot.id, { length: minutes })) })) },
-    ...(slot.start === null ? [] : [{ label: "Choose the hour later", onSelect: () => update((draft) => moveSlot(draft, slot.id, { start: null })) }]),
+    { label: start === null ? "Find a free time" : "Another free time", onSelect: () => find(start === null ? undefined : start + 15) },
+    ...(slot ? [{ label: "How long", submenu: LENGTHS.filter((minutes) => minutes >= 15).map((minutes) => ({ label: duration(minutes), checked: minutes === length, onSelect: () => update((draft) => moveSlot(draft, slot.id, { length: minutes })) })) }] : []),
+    ...(!slot || start === null ? [] : [{ label: "Choose the hour later", onSelect: () => update((draft) => moveSlot(draft, slot.id, { start: null })) }]),
     { label: `Not ${inSentence(day)}`, divider: true, submenu: dayItems(day, (to) => update((draft) => leaveDay(draft, block.id, day, to), to ? `Moved to ${inSentence(to)}, with its time` : "Its time waits for a new day")) },
   ];
-  const settled = slot.start !== null;
   return (
     <div className="flex items-center gap-2">
-      {!settled && (
+      {start === null && (
         <Button size="sm" variant="secondary" aria-label={`Find a time for ${name}`} onClick={() => find()}>
           Find a time
         </Button>
@@ -146,9 +150,9 @@ function TimeOf({ slot, block, day }: { slot: Slot; block: Block; day: Day }) {
         title={name.length > 60 ? "This time" : name}
         items={items}
         trigger={({ triggerProps }) => (
-          <MenuWord {...triggerProps} aria-label={`${settled ? `${clock(slot.start!)}, ` : ""}${duration(slot.length)} for ${name}. Change`} className="text-ink hover:bg-subtle">
-            {settled && `${clock(slot.start!)}, `}
-            <span className="text-muted">{duration(slot.length)}</span>
+          <MenuWord {...triggerProps} aria-label={`${start === null ? "" : `${clock(start)}, `}${duration(length)} for ${name}. Change`} className="text-ink hover:bg-subtle">
+            {start !== null && `${clock(start)}, `}
+            <span className="text-muted">{duration(length)}</span>
           </MenuWord>
         )}
       />

@@ -31,6 +31,7 @@ export function TodayScreen() {
 /** Each moment of a day has its own face: planning it, following it, closing it, and after */
 function OneDay({ day, now }: { day: Day; now: Day }) {
   const data = useData();
+  const ui = useUi();
   const minute = useMinute();
   const [changing, setChanging] = useState(false);
   const plan = dayPlan(data, day);
@@ -53,7 +54,7 @@ function OneDay({ day, now }: { day: Day; now: Day }) {
   if (plan.closedOn) return <Closed day={day} />;
   if (plan.plannedOn) return <Follow day={day} onPlan={change} />;
   // A day nobody planned still deserves a good ending
-  if (minute >= data.settings.eveningTime) return <Evening day={day} left={blocksOn(data, day).filter((block) => !block.achievedOn)} onPick={change} />;
+  if (minute >= data.settings.eveningTime) return <Evening day={day} left={blocksOn(data, day).filter((block) => !block.achievedOn)} onPick={ui.openResult} next={addDays(day, 1)} />;
   return <Planning day={day} onDone={() => {}} />;
 }
 

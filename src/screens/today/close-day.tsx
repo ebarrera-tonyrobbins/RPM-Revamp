@@ -9,7 +9,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
 import { addWin, dayIn } from "@/lib/data/actions";
 import { blocksOn, colorOf, dayPlan } from "@/lib/data/select";
-import { update, useData } from "@/lib/data/store";
+import { say, update, useData } from "@/lib/data/store";
 import type { Day, Win } from "@/lib/data/types";
 import { inSentence, today } from "@/lib/dates";
 import { Ask } from "./bits";
@@ -32,9 +32,14 @@ export function CloseDay({ day, onClose }: CloseDayProps) {
   const write = (key: "learned" | "who", text: string) => update((draft) => void (extras(dayIn(draft, day))[key] = text), { merge: `${key}-${day}` });
   const add = (kind: Win["kind"]) => (text: string) => update((draft) => addWin(draft, text, kind, { day }));
 
+  const leave = () => {
+    say(`${capital(name)} is closed`, true);
+    onClose();
+  };
+
   if (ending)
     return (
-      <Moment label={`${capital(name)} is closed`} small={`${capital(name)} is closed. Nothing has to follow you to bed.`} action={now ? "Good night" : "Done"} onAction={onClose} onLeave={onClose}>
+      <Moment label={`${capital(name)} is closed`} small={`${capital(name)} is closed. Nothing has to follow you to bed.`} action={now ? "Good night" : "Done"} onAction={leave} onLeave={leave}>
         <p className="settle text-result font-medium tracking-tight text-balance wrap-anywhere md:text-display" style={{ animationDelay: "500ms" }}>
           {wins[0]?.text || (data.settings.name ? `Rest well, ${data.settings.name}.` : "Rest well.")}
         </p>

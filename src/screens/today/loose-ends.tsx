@@ -6,13 +6,14 @@ import { useUi } from "@/components/shared/ui-context";
 import { useDrag } from "@/components/shared/use-drag";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { IconButton } from "@/components/ui/icon-button";
 import { addToResult, dropSlot, makeResult, moveSlot } from "@/lib/data/actions";
 import { checkInsDue, dayThoughts, findBlock, findPerson, nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import type { Block, Day } from "@/lib/data/types";
+import type { Block, Day, Slot } from "@/lib/data/types";
 import { duration, inSentence, today } from "@/lib/dates";
 import { dayItems, MenuWord, QuietLine } from "./bits";
-import { backToWeek, fromEarlier, joinDay } from "./day";
+import { backToWeek, capital, fromEarlier, joinDay } from "./day";
 
 /** Thoughts kept for this day. Each can join a Result, become one, or go back to the week. */
 export function KeptThoughts({ day, results, onPlan = false }: { day: Day; results: Block[]; /** In the plan, capturing is right here too */ onPlan?: boolean }) {
@@ -32,9 +33,11 @@ export function KeptThoughts({ day, results, onPlan = false }: { day: Day; resul
         id="kept"
         action={
           onPlan && (
-            <Button size="sm" variant="ghost" className="-mr-[13px]!" icon={<Icon name="plus" size={14} />} onClick={() => ui.openCapture(day)}>
-              Capture
-            </Button>
+            <div className="-mr-[13px]">
+              <Button size="sm" variant="ghost" icon={<Icon name="plus" size={14} />} onClick={() => ui.openCapture(day)}>
+                Capture
+              </Button>
+            </div>
           )
         }
       >
@@ -81,33 +84,46 @@ function take(thoughts: { id: string; text: string }[], id: string) {
   return at < 0 ? "" : thoughts.splice(at, 1)[0].text;
 }
 
-/** Block Time that lost its day, offered kindly */
-export function Earlier({ day }: { day: Day }) {
+/** What can happen to time from earlier, besides using it on the day being planned */
+export function EarlierMenu({ slot }: { slot: Slot }) {
   const data = useData();
-  const slots = fromEarlier(data);
+  const name = nameOfBlock(findBlock(data, slot.blockId));
+  const move = (to: Day | null) => update((draft) => moveSlot(draft, slot.id, { day: to, start: null }), to ? `Moved to ${inSentence(to)}` : "It waits for a day");
+  return (
+    <DropdownMenu
+      align="end"
+      title={`${duration(slot.length)} from earlier`}
+      items={[...dayItems(today(), move), { label: "Let it go", description: "The Result stays", onSelect: () => update((draft) => dropSlot(draft, slot.id), "Let go. The Result is still there.") }]}
+      trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`Time from earlier for ${name}`} icon={<Icon name="more" />} />}
+    />
+  );
+}
+
+/** Block Time that lost its day, for Results that aren't offered elsewhere on the page */
+export function Earlier({ day, except }: { day: Day; except: string[] }) {
+  const data = useData();
+  const slots = fromEarlier(data).filter((slot) => !except.includes(slot.blockId!));
   if (!slots.length) return null;
   const here = inSentence(day);
   return (
     <section aria-label="From earlier">
       {slots.slice(0, 3).map((slot) => {
-        const name = nameOfBlock(findBlock(data, slot.blockId));
-        const move = (to: Day | null) => update((draft) => (to === day ? joinMoved(draft, slot.id, day) : moveSlot(draft, slot.id, { day: to, start: null })), to ? `Moved to ${inSentence(to)}` : "It waits for a day");
+        const block = findBlock(data, slot.blockId);
+        const name = nameOfBlock(block);
         return (
           <QuietLine
             key={slot.id}
             actions={
               <>
-                <Button size="sm" variant="ghost" aria-label={`${here}: ${name}`} onClick={() => move(day)}>
-                  {here === "today" ? "Today" : here === "tomorrow" ? "Tomorrow" : here}
+                <Button size="sm" variant="ghost" aria-label={`${here}: ${name}`} onClick={() => update((draft) => joinMoved(draft, slot.id, day), `Moved to ${here}`)}>
+                  {capital(here)}
                 </Button>
-                <DropdownMenu align="end" title="Another day" items={[...dayItems(today(), move)]} trigger={({ triggerProps }) => <MenuWord {...triggerProps} className="mx-0! px-3! font-medium text-ink hover:bg-subtle">Another day</MenuWord>} />
-                <Button size="sm" variant="ghost" aria-label={`Let it go: ${name}`} onClick={() => update((draft) => dropSlot(draft, slot.id), "Let go. The Result is still there.")}>
-                  Let it go
-                </Button>
+                <EarlierMenu slot={slot} />
               </>
             }
           >
             From earlier: <span className="text-ink">{name}</span>, {duration(slot.length)}
+            {block?.purpose && <span className="block">{block.purpose}</span>}
           </QuietLine>
         );
       })}

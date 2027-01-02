@@ -47,7 +47,7 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Leave it as it is
+            Not now
           </Button>
           <Button onClick={confirm}>{staying.length ? "Keep only the musts" : "Clear today"}</Button>
         </>

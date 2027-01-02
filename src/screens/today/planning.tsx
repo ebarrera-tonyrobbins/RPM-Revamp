@@ -12,14 +12,14 @@ import { useUi } from "@/components/shared/ui-context";
 import { useMinute } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { dayIn, makeResult } from "@/lib/data/actions";
-import { blockMinutesOn, blocksOn, colorOf, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
+import { blockMinutesOn, blocksOn, colorOf, dayPlan, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { clock, duration, inSentence, today } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
 import { Ask } from "./bits";
-import { canJoin, findHour, joinDay, listOf, mustMinutes } from "./day";
-import { CheckIns, Earlier, KeptThoughts } from "./loose-ends";
+import { canJoin, findHour, fromEarlier, joinDay, listOf, mustMinutes } from "./day";
+import { CheckIns, Earlier, EarlierMenu, KeptThoughts } from "./loose-ends";
 import { Moment } from "./moment";
 import { PlanRow } from "./plan-row";
 
@@ -37,6 +37,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
   const [picturing, setPicturing] = useState(false);
   const results = blocksOn(data, day).filter((block) => !block.achievedOn);
   const others = canJoin(data, day);
+  const earlier = fromEarlier(data);
   const thrive = weekPlan(data, day).thrive;
   const slots = slotsOn(data, day);
   const loose = slots.filter((slot) => slot.kind === "block" && slot.start === null);
@@ -48,7 +49,10 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
   const name = (text: string) => update((draft) => joinDay(draft, makeResult(draft, [], { result: text }), day));
   const findAll = () => {
     let left = 0;
-    update((draft) => void (left = loose.filter((slot) => !findHour(draft, slot.id, day)).length));
+    // The first one they chose gets the first free hour
+    const order = dayPlan(data, day).blockIds;
+    const queue = [...loose].sort((a, b) => order.indexOf(a.blockId!) - order.indexOf(b.blockId!));
+    update((draft) => void (left = queue.filter((slot) => !findHour(draft, slot.id, day)).length));
     if (left) say(left === 1 ? "One didn't fit. It waits at the top of the day." : `${left} didn't fit. They wait at the top of the day.`);
   };
   const finish = () => {
@@ -60,6 +64,42 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
 
   const minutes = blockMinutesOn(data, day);
   const musts = mustMinutes(results);
+  const week = others.length > 0 && (
+    <section aria-labelledby="week">
+      <SectionTitle id="week">
+        {results.length ? "More from this week" : "From this week"} <Tip id="thrive" />
+      </SectionTitle>
+      <ul className="mt-3 flex flex-col gap-5">
+        {(more ? others : others.slice(0, SUGGESTED)).map((block) => {
+          const before = earlier.find((slot) => slot.blockId === block.id);
+          return (
+            <li key={block.id} data-glide={block.id}>
+              <ResultRow
+                block={block}
+                aside={
+                  <>
+                    {before && <EarlierMenu slot={before} />}
+                    <Button size="sm" variant="secondary" icon={<Icon name="plus" size={14} />} aria-label={`Add to ${when}: ${nameOfBlock(block)}`} onClick={() => update((draft) => joinDay(draft, block.id, day))}>
+                      Add
+                    </Button>
+                  </>
+                }
+              >
+                {thrive.includes(block.id) && <span>3 to Thrive</span>}
+                {before && <span>{duration(before.length)} from earlier</span>}
+              </ResultRow>
+            </li>
+          );
+        })}
+      </ul>
+      {!more && others.length > SUGGESTED && (
+        <Button variant="ghost" size="sm" className="mt-4! -ml-3.5!" onClick={() => setMore(true)}>
+          {`${others.length - SUGGESTED} more`}
+        </Button>
+      )}
+    </section>
+  );
+
   return (
     <div ref={page} className="flex flex-col gap-10">
       <Ask
@@ -92,40 +132,16 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
         </section>
       )}
 
+      {/* With nothing chosen yet, choosing is the next thing to do */}
+      {!results.length && week}
+
       <KeptThoughts day={day} results={results} onPlan />
       <div className="empty:hidden">
-        <Earlier day={day} />
+        <Earlier day={day} except={others.map((block) => block.id)} />
         {day === today() && <CheckIns day={day} />}
       </div>
 
-      {others.length > 0 && (
-        <section aria-labelledby="week">
-          <SectionTitle id="week">
-            {results.length ? "More from this week" : "From this week"} <Tip id="thrive" />
-          </SectionTitle>
-          <ul className="mt-3 flex flex-col gap-5">
-            {(more ? others : others.slice(0, SUGGESTED)).map((block) => (
-              <li key={block.id} data-glide={block.id}>
-                <ResultRow
-                  block={block}
-                  aside={
-                    <Button size="sm" variant="secondary" icon={<Icon name="plus" size={14} />} aria-label={`Add to ${when}: ${nameOfBlock(block)}`} onClick={() => update((draft) => joinDay(draft, block.id, day))}>
-                      Add
-                    </Button>
-                  }
-                >
-                  {thrive.includes(block.id) && "3 to Thrive"}
-                </ResultRow>
-              </li>
-            ))}
-          </ul>
-          {!more && others.length > SUGGESTED && (
-            <Button variant="ghost" size="sm" className="mt-4! -ml-3.5!" onClick={() => setMore(true)}>
-              {`${others.length - SUGGESTED} more`}
-            </Button>
-          )}
-        </section>
-      )}
+      {results.length > 0 && week}
 
       {!results.length && !others.length && (
         <section className="flex flex-col items-start gap-4">

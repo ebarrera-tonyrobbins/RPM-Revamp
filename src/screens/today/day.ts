@@ -40,15 +40,15 @@ export function usualLength(block?: Block) {
   return musts ? Math.min(Math.max(Math.ceil(musts / 30) * 30, 30), 120) : 60;
 }
 
-/** Puts a Result on a day. Hours first: the clock time comes later. Time that was waiting for a day is used before new time is made. */
+/** Puts a Result on a day. Hours first: the clock time comes later. Time from earlier is used before new time is made. */
 export function joinDay(draft: Data, blockId: string, day: Day) {
   const plan = dayIn(draft, day);
   if (!plan.blockIds.includes(blockId)) plan.blockIds.push(blockId);
   const week = weekIn(draft, day);
   if (!week.blockIds.includes(blockId)) week.blockIds.push(blockId);
   if (blockTimeOn(draft, blockId, day).length) return;
-  const waiting = waitingSlots(draft).find((slot) => slot.blockId === blockId);
-  if (waiting) moveSlot(draft, waiting.id, { day });
+  const earlier = fromEarlier(draft).find((slot) => slot.blockId === blockId);
+  if (earlier) moveSlot(draft, earlier.id, { day, start: null });
   else giveTime(draft, blockId, day, usualLength(findBlock(draft, blockId)));
 }
 
@@ -204,6 +204,7 @@ export function closeDay(draft: Data, day: Day, chosen: Record<string, Day | nul
     else if (to) giveTime(draft, block.id, to, usualLength(block));
   }
   for (const thought of draft.thoughts) if (thought.day === day) thought.day = null;
+  delete extras(plan).before;
   plan.closedOn = today();
 }
 

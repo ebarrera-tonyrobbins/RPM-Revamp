@@ -89,13 +89,26 @@ export function MustsDone({ day }: { day: Day }) {
 }
 
 /** The evening: celebrate, and let the day go. What's still open stays within reach. */
-export function Evening({ day, left, onPick }: { day: Day; left: Block[]; onPick?: (id: string) => void }) {
+export function Evening({ day, left, onPick, next }: { day: Day; left: Block[]; onPick: (id: string) => void; /** Offers planning this day too */ next?: Day }) {
   const data = useData();
   const ui = useUi();
   const first = data.wins.filter((win) => win.day === day).slice(0, 3);
   return (
     <>
-      <Face label="What was great today?" small={data.settings.name ? `Good evening, ${data.settings.name}.` : "Good evening."} up={0.6} actions={<Button size="lg" onClick={() => ui.openCloseDay(day)}>Close the day</Button>}>
+      <Face label="What was great today?" small={data.settings.name ? `Good evening, ${data.settings.name}.` : "Good evening."} up={0.6}
+        actions={
+          <>
+            <Button size="lg" onClick={() => ui.openCloseDay(day)}>
+              Close the day
+            </Button>
+            {next && (
+              <Button variant="ghost" onClick={() => ui.go(`/today?day=${next}`)}>
+                Plan tomorrow
+              </Button>
+            )}
+          </>
+        }
+      >
         <Big>What was great today?</Big>
         {first.map((win) => (
           <p key={win.id} className="text-body text-pretty wrap-anywhere md:text-title">
@@ -103,7 +116,7 @@ export function Evening({ day, left, onPick }: { day: Day; left: Block[]; onPick
           </p>
         ))}
       </Face>
-      {left.length > 0 && onPick && (
+      {left.length > 0 && (
         <section aria-labelledby="open" className="mt-5">
           <SectionTitle as="h3" id="open">
             Still open

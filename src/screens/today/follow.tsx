@@ -97,11 +97,15 @@ export function Follow({ day, onPlan }: { day: Day; onPlan: () => void }) {
         </section>
       )}
 
-      <div className="mt-4 empty:hidden">
+      <div className={`mt-4 empty:hidden ${resting ? "hidden" : ""}`}>
         {kept > 0 && !open && (
           <QuietLine
             actions={
-              <Button size="sm" variant="ghost" aria-label="See what you kept for today" onClick={() => setOpen(true)}>
+              <Button size="sm" variant="ghost" aria-label="See what you kept for today" onClick={() => {
+                  setOpen(true);
+                  window.scrollTo({ top: 0 });
+                }}
+              >
                 See
               </Button>
             }
@@ -113,7 +117,7 @@ export function Follow({ day, onPlan }: { day: Day; onPlan: () => void }) {
       </div>
 
       {!resting && (
-        <footer className="-mx-[17px] mt-4 flex flex-wrap items-center justify-between gap-2">
+        <footer className="-mx-4 mt-4 flex flex-wrap items-center justify-between gap-2">
           {!rough && left.length > 0 ? (
             <Button variant="ghost" className="text-muted!" onClick={() => setCutting(true)}>
               Make today smaller

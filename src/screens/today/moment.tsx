@@ -23,13 +23,13 @@ export function Moment({ label, small, children, action, onAction, onLeave, colo
     >
       <Atmosphere up={1} />
       <div className="flex h-full max-w-3xl flex-col justify-end md:justify-center md:pl-[8vw]">
-        <div className="min-h-0 overflow-y-auto px-6 pt-[30dvh] md:pt-16">
+        <div className="min-h-0 overflow-y-auto px-6 pt-[30dvh] pb-6 [mask-image:linear-gradient(to_bottom,#000_calc(100%-1.5rem),transparent)] md:pt-16">
           <p className="settle mb-6 max-w-md text-title text-pretty" style={{ animationDelay: "300ms" }}>
             {small}
           </p>
           {children}
         </div>
-        <div className="settle shrink-0 px-6 pt-7 pb-[calc(2.5rem+env(safe-area-inset-bottom))]" style={{ animationDelay: "1400ms" }}>
+        <div className="settle shrink-0 px-6 pt-3 pb-[calc(2.5rem+env(safe-area-inset-bottom))]" style={{ animationDelay: "1400ms" }}>
           <Button size="lg" autoFocus onClick={onAction}>
             {action}
           </Button>
