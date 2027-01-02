@@ -31,7 +31,7 @@ const css = `
 export function AreaParts({ area, drag, grip }: { area: Area; drag: Drag | null; grip: (id: string) => object }) {
   const data = useData();
   /** What's being named, and the name it had before */
-  const [naming, setNaming] = useState<{ id: string; before: string | null } | null>(null);
+  const [naming, setNaming] = useState<{ id: string; before: string | null; /** Emptied, which is never saved */ blank?: boolean } | null>(null);
   const saved = inArea(data, area);
   const fresh = naming && !data.categories.some((one) => one.id === naming.id);
   const parts: Category[] = fresh ? [...saved, newCategory({ id: naming.id, area, color: nextColor(data) })] : saved;
@@ -44,16 +44,19 @@ export function AreaParts({ area, drag, grip }: { area: Area; drag: Drag | null;
     setNaming({ id, before: null });
   };
 
-  const call = (id: string, name: string, color?: LifeColor) => update((draft) => nameIt(draft, id, name, area, color), { merge: `name-${id}` });
+  const call = (id: string, name: string, color?: LifeColor) => {
+    setNaming((now) => now && { ...now, blank: !name.trim() });
+    if (name.trim()) update((draft) => nameIt(draft, id, name, area, color), { merge: `name-${id}` });
+  };
   const leave = (category: Category) => {
     setNaming(null);
-    if (category.name.trim() || fresh) return;
+    if (fresh || (category.name.trim() && !naming?.blank)) return;
     // Emptied isn't a name. A new one goes away again, an old one keeps what it had.
     if (naming?.before) quietly((draft) => edit(draft, category.id, { name: naming.before! }));
-    else quietly((draft) => remove(draft, category.id));
+    else if (naming?.before === null) quietly((draft) => remove(draft, category.id));
   };
   const done = (category: Category) => {
-    if (!category.name.trim()) return;
+    if (!category.name.trim() || naming?.blank) return;
     if (naming?.before === null) return flushSync(start);
     requestAnimationFrame(() => document.getElementById(`part-${category.id}`)?.focus());
   };
@@ -72,7 +75,7 @@ export function AreaParts({ area, drag, grip }: { area: Area; drag: Drag | null;
             <Band key={category.id} id={category.id} color={category.color} drag={drag?.id === category.id ? drag : null} grip={naming ? undefined : grip(category.id)}>
               {naming?.id === category.id ? (
                 <div className="min-w-0 md:col-span-2">
-                  <Naming id={category.id} name={category.name} area={area} onName={(name, color) => call(category.id, name, color)} onDone={() => done(category)} onLeave={() => leave(category)} />
+                  <Naming id={category.id} name={naming.blank ? "" : category.name} area={area} onName={(name, color) => call(category.id, name, color)} onDone={() => done(category)} onLeave={() => leave(category)} />
                 </div>
               ) : (
                 <Part

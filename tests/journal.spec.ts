@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { newDay } from "@/lib/data/make";
 import { addDays, format, today } from "@/lib/dates";
 import { aYear, few } from "./a-year";
 import { fitsAcross, open, saved } from "./helpers";
@@ -190,4 +191,82 @@ test("nothing sticks out, however long the words", async ({ page }) => {
 test("the day itself has an id to go to", async ({ page }) => {
   await open(page, `/journal?day=${addDays(today(), -9)}`);
   await expect(day(page, 9)).toBeInViewport();
+});
+
+/** Only what someone who had a hard month would have: an older moment, and after that only how the days were */
+const hard = () => {
+  const data = few();
+  const moment = { ...data.wins[0], id: "m", day: addDays(today(), -40), kind: "moment" as const, text: "We built a fort in the living room" };
+  return { ...data, wins: [moment], blocks: [], projects: [], days: { [today()]: { ...newDay(), who: "tired" }, [addDays(today(), -2)]: { ...newDay(), who: "tired", learned: "I can ask for help sooner." } } };
+};
+
+test("after a hard month, the last good thing is on the light, and never who they were alone", async ({ page }) => {
+  const data = hard();
+  await open(page, "/journal", data);
+  const light = page.locator(".lit").first();
+  await expect(light).toContainText("We built a fort in the living room");
+  await expect(light).toContainText(format(addDays(today(), -40), { month: "long", day: "numeric" }));
+  // The days since are still there, below it
+  await expect(page.getByRole("button", { name: "Change: Who you were, tired" })).toHaveCount(2);
+
+  const without = async (change: Partial<typeof data>) => {
+    await page.evaluate((text) => localStorage.setItem("rpm-data", text), JSON.stringify({ ...data, ...change }));
+    await page.reload();
+    await expect(page.locator("h1").first()).toBeVisible();
+  };
+  await without({ wins: [] });
+  await expect(light).toContainText("I can ask for help sooner.");
+  await without({ wins: [], days: { [today()]: { ...newDay(), who: "tired" } } });
+  await expect(light).not.toContainText("tired");
+  await expect(light.getByRole("textbox")).toBeVisible();
+});
+
+test("looking back says what they learned, and one word isn't who they were", async ({ page }) => {
+  await open(page, "/journal?back=season", hard());
+  const learned = page.getByRole("region", { name: "What you learned" });
+  await expect(learned).toContainText("I can ask for help sooner.");
+  await expect(page.getByRole("heading", { name: "Who you were" })).toHaveCount(0);
+  await learned.getByRole("button", { name: /I can ask for help/ }).click();
+  await expect(page).toHaveURL(new RegExp(`day=${addDays(today(), -2)}`));
+  await expect(page.getByText("I can ask for help sooner.")).toBeInViewport();
+});
+
+/** The same rich year, ten times */
+const decade = () => {
+  const data = aYear(3);
+  const first = data.wins;
+  data.wins = Array.from({ length: 10 }, (_, i) => first.map((win) => ({ ...win, id: `${win.id}-${i}`, day: addDays(win.day, -365 * i) }))).flat();
+  return data;
+};
+const height = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight);
+
+test("ten years are a few memories from each, and each one opens its year", async ({ page }) => {
+  await open(page, "/journal?back=all", decade());
+  const year = addDays(today(), -365 * 4).slice(0, 4);
+  const one = page.getByRole("region", { name: year, exact: true });
+  await expect(one.getByRole("listitem")).toHaveCount(3);
+  // It was 188,000 on a desktop
+  expect(await height(page)).toBeLessThan(14_000);
+  await one.getByRole("listitem").first().getByRole("button").click();
+  await expect(page).toHaveURL(new RegExp(`back=${year}`));
+  await expect(page.getByRole("button", { name: `Looking back over: ${year}. Change` })).toBeVisible();
+  // It was 20,000
+  expect(await height(page)).toBeLessThan(15_000);
+  // What runs together opens up right there
+  const more = page.getByRole("button", { name: /^\d+ more$/ });
+  const before = await more.count();
+  expect(before).toBeGreaterThan(0);
+  await more.first().click();
+  await expect(more).toHaveCount(before - 1);
+  await expect(page.locator("a:focus")).toHaveCount(1);
+});
+
+test("with only one year, all of it is that year", async ({ page }) => {
+  const data = few();
+  const year = today().slice(0, 4);
+  data.wins = [{ id: "w", day: today(), kind: "win", text: "Only this one", categoryId: "", blockId: null }];
+  data.blocks = [];
+  data.projects = [];
+  await open(page, "/journal?back=all", data);
+  await expect(page.getByRole("button", { name: `Looking back over: ${year}. Change` })).toBeVisible();
 });

@@ -1,19 +1,25 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Icon } from "@/components/shared/icon";
 import { useUi } from "@/components/shared/ui-context";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { makeResult } from "@/lib/data/actions";
-import { blocksInWeek, findBlock, nameOfBlock } from "@/lib/data/select";
+import { blocksInWeek, nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import type { Category } from "@/lib/data/types";
+import type { Category, Data } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
+import { dateOf, entriesOf, type Entry } from "@/screens/journal/entries";
+import { isAside } from "./changes";
 import { openIn, quietLately } from "./parts";
 import { Row } from "./row";
 
 const SHOWN = 5;
+
+const projectsIn = (data: Data, categoryId: string) => data.projects.filter((project) => project.categoryId === categoryId && !project.achievedOn && !isAside(data, project));
+/** Something moves here right now */
+export const hasPlay = (data: Data, categoryId: string) => projectsIn(data, categoryId).length + openIn(data, categoryId).length > 0;
 
 /** What's in play in this part of life: its projects, then its open Results, each with its why */
 export function InPlay({ category }: { category: Category }) {
@@ -22,7 +28,7 @@ export function InPlay({ category }: { category: Category }) {
   const now = useToday();
   const [all, setAll] = useState(false);
   const week = new Set(blocksInWeek(data, now).map((block) => block.id));
-  const projects = data.projects.filter((project) => project.categoryId === category.id && !project.achievedOn);
+  const projects = projectsIn(data, category.id);
   const results = openIn(data, category.id).sort((a, b) => Number(week.has(b.id)) - Number(week.has(a.id)));
   const shown = all || results.length === SHOWN + 1 ? results : results.slice(0, SHOWN);
   const add = () => {
@@ -53,22 +59,25 @@ export function InPlay({ category }: { category: Category }) {
   );
 }
 
-/** What already happened here, from the journal */
+const SAY: Record<Entry["kind"], string> = { win: "Win", moment: "Magic moment", result: "Result" };
+
+/** What already happened here, as the Journal tells it. Each one leads to its day. */
 export function Wins({ category }: { category: Category }) {
   const data = useData();
   const ui = useUi();
-  const wins = data.wins.filter((win) => win.categoryId === category.id).sort((a, b) => b.day.localeCompare(a.day));
-  if (!wins.length) return null;
+  const now = useToday();
+  const entries = useMemo(() => entriesOf(data).filter((entry) => entry.categoryId === category.id), [data, category.id]);
+  if (!entries.length) return null;
   return (
     <Row title="Wins and magic moments" tip="moments">
       <ul className="flex flex-col gap-4">
-        {wins.slice(0, SHOWN).map((win) => (
-          <li key={win.id}>
-            <Thing title={win.text} note={`${win.kind === "win" ? "Win" : "Magic moment"}, ${inSentence(win.day)}`} onOpen={() => (findBlock(data, win.blockId) ? ui.openResult(win.blockId!) : ui.go("/journal"))} />
+        {entries.slice(0, SHOWN).map((entry) => (
+          <li key={entry.id}>
+            <Thing title={entry.text} note={`${SAY[entry.kind]}, ${dateOf(entry.day, now).replace(/^[TY]/, (letter) => letter.toLowerCase())}`} onOpen={() => ui.go(`/journal?day=${entry.day}`)} />
           </li>
         ))}
       </ul>
-      {wins.length > SHOWN && <More onClick={() => ui.go("/journal")}>All of them in the Journal</More>}
+      {entries.length > SHOWN && <More onClick={() => ui.go(`/journal?back=all&part=${category.id}`)}>Look back at all of them</More>}
     </Row>
   );
 }

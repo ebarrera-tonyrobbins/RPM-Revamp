@@ -7,6 +7,7 @@ import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/lib/data/store";
 import { openProjects } from "./data/read";
+import { Aside } from "./list/aside";
 import { Featured } from "./list/featured";
 import { featuredOf, Others } from "./list/others";
 import { Plans } from "./list/plans";
@@ -41,6 +42,7 @@ export function ProjectsScreen() {
           <Others projects={open.filter((project) => project !== first)} />
         </div>
         <Plans />
+        <Aside />
         <Reached />
       </div>
     </Page>

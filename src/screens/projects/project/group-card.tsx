@@ -19,7 +19,7 @@ const SHOWN = 6;
  * Thoughts that belong together, asking the one question that makes them a Result. Answer it right here, then say why.
  * It becomes a key Result when they're done with it: by pressing Enter on the why, the button, or by moving on.
  */
-export function GroupCard({ project, group, others, results, row, onMore, onShaping, onDone }: { project: Project; group: Block; others: Block[]; results: Block[]; row: (idea: Action) => ReactNode; /** Its height is about to change */ onMore: () => void; onShaping: (id: string | null) => void; /** It's a Result now. The cursor goes to the next group. */ onDone: () => void }) {
+export function GroupCard({ project, group, asked, others, results, row, onMore, onShaping, onDone }: { project: Project; group: Block; /** The next one to write in */ asked: boolean; others: Block[]; results: Block[]; row: (idea: Action) => ReactNode; /** Its height is about to change */ onMore: () => void; onShaping: (id: string | null) => void; /** It's a Result now. The cursor goes to the next group. */ onDone: () => void }) {
   const [all, setAll] = useState(false);
   const words = useRef<HTMLDivElement>(null);
   const name = nameOfGroup(group);
@@ -37,7 +37,9 @@ export function GroupCard({ project, group, others, results, row, onMore, onShap
         onBlur={() => window.setTimeout(() => !words.current?.contains(document.activeElement) && words.current && onShaping(null))}
       >
         <div className="flex items-start gap-1">
-          <h3 className="min-w-0 flex-1 text-heading font-medium tracking-tight">
+          {/* A line to write on, with a cursor that waits, like the questions on Today */}
+          <h3 className={`group relative min-w-0 flex-1 border-b pb-1.5 text-heading font-medium tracking-tight transition-colors ${asked ? "border-ink/50 focus-within:border-ink" : "border-transparent"}`}>
+            {asked && !group.result && <span aria-hidden="true" className="absolute top-[calc(0.5lh+2px)] -left-1.5 h-[0.9em] w-0.5 -translate-y-1/2 animate-pulse rounded-full bg-ink group-focus-within:hidden" />}
             <InlineText
               id={`group-${group.id}`}
               label={`What do I want from these? ${name}`}
@@ -61,7 +63,7 @@ export function GroupCard({ project, group, others, results, row, onMore, onShap
         {group.result.trim() && (
           <div className="settle">
             {soundsLikeTask(group.result) && <p className="text-label text-muted">That sounds like something to do. What would it give you?</p>}
-            <div className="mt-1">
+            <div className="mt-2">
               <InlineText id={`why-${group.id}`} label="Purpose: why is it a must?" placeholder="Why is it a must?" value={group.purpose} onChange={why} onDone={onDone} className="text-body" />
             </div>
             <div className="mt-2 mb-1">

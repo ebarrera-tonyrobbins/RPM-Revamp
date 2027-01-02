@@ -10,10 +10,10 @@ import { Day } from "./day";
 import { daysOf } from "./entries";
 import { Example } from "./example";
 import { LookBack } from "./look-back";
-import { Newest, toldFirst } from "./newest";
+import { lightOf, Newest, toldFirst } from "./newest";
 import { hasKept, Write } from "./write";
 
-/** The proof that life is being lived: the newest day on the light, and every other day that had something in it below */
+/** The proof that life is being lived: the last good thing on the light, and every other day that had something in it below */
 export function JournalScreen() {
   const params = useSearchParams();
   const back = params.get("back");
@@ -45,7 +45,7 @@ function Days({ at, writing }: { /** A day to open at */ at: string | null; writ
   useOpenAt(start > 0 ? at : null);
 
   const [newest] = days;
-  const light = !write && newest ? newest : undefined;
+  const light = write ? undefined : lightOf(days);
   return (
     <Page title="Journal">
       {light ? <Newest day={light} now={now} editing={editing} onWrite={() => setWrite(true)} /> : <Write onDone={newest && stopWriting} />}

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { emptyData, newAction, newBlock, newProject } from "@/lib/data/make";
+import { emptyData, newAction, newBlock, newCategory, newProject } from "@/lib/data/make";
 import { sampleData } from "@/lib/data/sample";
 import type { Data } from "@/lib/data/types";
 import { addDays, today } from "@/lib/dates";
@@ -36,7 +36,7 @@ async function drag(page: Page, from: Locator, to: Locator, phone: boolean) {
   const start = (await from.boundingBox())!;
   const end = (await to.boundingBox())!;
   const a = { x: start.x + 20, y: start.y + start.height / 2 };
-  const b = { x: end.x + end.width / 2, y: end.y + Math.min(end.height / 2, 60) };
+  const b = { x: end.x + end.width / 2, y: Math.max(end.y + Math.min(end.height / 2, 60), Math.min(120, end.y + end.height - 20)) };
   if (!phone) {
     await page.mouse.move(a.x, a.y);
     await page.mouse.down();
@@ -128,16 +128,19 @@ test("gathering can be undone, and pasted lines each become a thought", async ({
 test("a thought moves to another group by dragging, by its menu and by the arrow keys", async ({ page, isMobile }) => {
   await open(page, "/projects/wedding", withThoughts());
   await button(page, "Gather these").click();
-  await expect(page.locator("[data-settling]")).toHaveCount(0);
   const groups = page.locator("section[data-drop]:not([data-drop=loose])");
   await expect(groups).toHaveCount(2);
+  await expect(page.locator("[data-settling]")).toHaveCount(0);
   const counts = async () => [await groups.nth(0).getByRole("listitem").count(), await groups.nth(1).getByRole("listitem").count()];
   const before = await counts();
   const kathy = button(page, "Call Kathy. Change the words");
-  await drag(page, kathy, groups.nth(0), isMobile);
-  await expect(groups.nth(0).getByText("Call Kathy")).toBeVisible();
-  expect(await counts()).toEqual([before[0] + 1, before[1]]);
+  await drag(page, kathy, groups.nth(1), isMobile);
+  await expect(groups.nth(1).getByText("Call Kathy")).toBeVisible();
+  expect(await counts()).toEqual([before[0], before[1] + 1]);
   await kathy.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(groups.nth(0).getByText("Call Kathy")).toBeVisible();
+  await expect(kathy).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(groups.nth(1).getByText("Call Kathy")).toBeVisible();
   await expect(kathy).toBeFocused();
@@ -151,6 +154,8 @@ test("a thought moves to another group by dragging, by its menu and by the arrow
 test("a Result is starred, gets time in one tap, and both hold", async ({ page }) => {
   const data = withThoughts([]);
   data.blocks = ["Everyone eats well", "Getting there is easy", "The party never stops"].map((result, i) => newBlock({ id: `k${i}`, projectId: "wedding", result, purpose: "Because it matters." }));
+  // It was asked before which part of life this is for
+  data.seen.push("part-wedding");
   await open(page, "/projects/wedding", data);
   await button(page, "Star them").click();
   await expect(button(page, "Make Everyone eats well a must")).toBeFocused();
@@ -392,4 +397,84 @@ test("with motion off, gathering and reaching still work", async ({ page }) => {
   await button(page, "I got the big Result").click();
   await button(page, "Keep going").click();
   await expect(page.getByText("You got this today.")).toBeVisible();
+});
+
+test("after the why, it asks once which part of life it's for, and one press answers", async ({ page }) => {
+  const data = withThoughts();
+  data.categories = [newCategory({ id: "family", name: "Family" }), newCategory({ id: "body", name: "Health", color: "teal" })];
+  data.projects[0].purpose = "";
+  await open(page, "/projects/wedding", data);
+  const ask = page.getByText("Which part of life is this for?");
+  await expect(ask).toBeHidden();
+  await at(page, "why").click();
+  await page.keyboard.type("A remarkable start");
+  // Not while they're writing
+  await expect(ask).toBeHidden();
+  await page.keyboard.press("Enter");
+  await expect(ask).toBeVisible();
+  const next = page.getByRole("region", { name: "Next" });
+  await next.getByRole("button", { name: "Health" }).click();
+  await expect(ask).toBeHidden();
+  expect((await saved(page)).projects[0].categoryId).toBe("body");
+  await undo(page);
+  await expect(ask).toBeVisible();
+  await next.getByRole("button", { name: "Not now" }).click();
+  await page.reload();
+  await expect(at(page, "why")).toHaveValue("A remarkable start");
+  await expect(ask).toBeHidden();
+});
+
+test("without any parts of life yet, the common ones are offered", async ({ page }) => {
+  await open(page, "/projects/wedding", withThoughts());
+  await page.getByRole("region", { name: "Next" }).getByRole("button", { name: "Relationship" }).click();
+  const data = await saved(page);
+  expect(data.categories.find((one) => one.id === data.projects[0].categoryId)?.name).toBe("Relationship");
+});
+
+test("after gathering, the groups come first, and one of them waits for words", async ({ page }) => {
+  await open(page, "/projects/wedding", withThoughts());
+  await button(page, "Gather these").click();
+  await expect(field(page, /^What do I want from these/)).toHaveCount(2);
+  const places = await page.locator("[data-drop]").evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.drop));
+  expect(places.at(-1)).toBe("loose");
+  await expect(page.locator("[data-drop] h3 .animate-pulse")).toHaveCount(1);
+  // From the loose ones, left is the last group and right the first
+  await button(page, "Call Kathy. Change the words").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator(`[data-drop="${places[1]}"]`).getByText("Call Kathy")).toBeVisible();
+});
+
+test("work that someone else has doesn't ask for time. It says who has it, and leads to the check-in.", async ({ page }) => {
+  const data = withThoughts([]);
+  data.seen.push("part-wedding");
+  data.people = [{ id: "ana", name: "Ana" }];
+  const mine = newAction("Taste the cake", { must: true, minutes: 30 });
+  const hers = newAction("Order the flowers", { must: true, minutes: 90, status: "leveraged" });
+  data.blocks = [newBlock({ id: "k0", projectId: "wedding", result: "Everyone eats well", purpose: "We're all at the table.", actions: [mine, hers] })];
+  data.handoffs = [{ id: "h", personId: "ana", blockId: "k0", actionId: hers.id, why: "", due: null, checkIns: [{ id: "c", day: addDays(today(), 1), done: false }], status: "asked", createdOn: today() }];
+  await open(page, "/projects/wedding", data);
+  const next = page.getByRole("region", { name: "Next" });
+  // Only the half hour that's still theirs, not Ana's hour and a half
+  await expect(next).toContainText("It needs time.");
+  await expect(next.getByRole("button", { name: /, 30m$/ })).toBeVisible();
+
+  data.blocks[0].actions[0].status = "done";
+  await page.evaluate((text) => localStorage.setItem("rpm-data", text), JSON.stringify(data));
+  await page.reload();
+  await expect(next).toContainText("What's left is with Ana. Check in tomorrow.");
+  await expect(button(page, "With Ana")).toBeVisible();
+  await expect(button(page, "Give Everyone eats well time")).toBeHidden();
+  await next.getByRole("button", { name: "See how it's going" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Order the flowers");
+});
+
+test("a kept plan can be copied as plain words", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const data = withThoughts([]);
+  data.plans = [{ id: "plan", name: "The perfect dinner", purpose: "Everybody stays longer.", categoryId: "", createdOn: today(), results: [{ result: "The food is easy", purpose: "I'm at the table too.", must: true, actions: [{ text: "Ask Luis to bring dessert", must: false, minutes: 0 }] }] }];
+  await open(page, "/projects", data);
+  await button(page, "More for The perfect dinner").click();
+  await pick(page, /^Copy this plan/);
+  await expect(page.getByText("Copied. Paste it wherever you like.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("The perfect dinner\nWhy: Everybody stays longer.\n\n1. The food is easy (a must)\n   Why: I'm at the table too.\n   - Ask Luis to bring dessert");
 });

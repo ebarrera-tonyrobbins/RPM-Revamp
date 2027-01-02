@@ -138,7 +138,7 @@ function Count({ total, groups, loose }: { total: number; groups: number; loose:
         {many(total, "thought")}, really {many(groups, "Result")}
         {loose > 0 && `, and ${loose} on ${loose === 1 ? "its" : "their"} own`}
       </p>
-      <p className="text-label text-pretty text-muted">Move anything that belongs elsewhere. Then say what you want from each.</p>
+      <p className="text-label text-pretty text-muted">Say what you want from each, one at a time. Move anything that belongs elsewhere.</p>
     </div>
   );
 }

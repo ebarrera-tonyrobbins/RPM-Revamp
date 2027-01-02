@@ -41,6 +41,15 @@ export type Written = Pick<Block, "categoryId" | "result" | "purpose" | "role" |
 export const LIFE_COLORS = ["coral", "teal", "rose", "gold", "blue", "violet", "sky"] as const;
 export type LifeColor = (typeof LIFE_COLORS)[number];
 
+/** Something they want in a year, or in 90 days. The extra fields aren't there in older data. */
+export type Outcome = Item & {
+  /** The day its year or its 90 days began: when it was written, or when they last said they still want it */
+  from?: Day;
+  /** What it turned into, whatever its words are by now */
+  became?: { kind: "project" | "result"; id: string };
+  gotOn?: Day;
+};
+
 /** A lasting part of life. The seven parts below come from the course's Magnificent 7. */
 export type Category = {
   id: string;
@@ -53,8 +62,8 @@ export type Category = {
   /** The three things to focus on here for the biggest difference */
   thrive: Item[];
   resources: Item[];
-  oneYear: Item[];
-  ninetyDays: Item[];
+  oneYear: Outcome[];
+  ninetyDays: Outcome[];
   archived: boolean;
   importId?: string;
 };
