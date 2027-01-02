@@ -29,8 +29,14 @@ export type Block = {
   /** Set aside. Kept, but out of every plan until it's brought back. */
   resting: boolean;
   createdOn: Day;
+  /** What it was before it started becoming a Result, until it joins a plan. So it can go back to exactly that. */
+  before?: Before;
   importId?: string;
 };
+/** Thoughts on their way to becoming a Result. whole means it was a group, and not one thought out of it. */
+export type Before = { group: Group | null; whole: boolean; at: number; thoughts: Thought[] };
+/** What someone already wrote for a Result before they chose another one first. It waits with the group or the thought. */
+export type Written = Pick<Block, "categoryId" | "result" | "purpose" | "role" | "actions">;
 
 export const LIFE_COLORS = ["coral", "teal", "rose", "gold", "blue", "violet", "sky"] as const;
 export type LifeColor = (typeof LIFE_COLORS)[number];
@@ -84,9 +90,9 @@ export type Slot = {
 };
 
 /** A captured thought. It waits for the week, unless the person picked a day. categoryId is only there when it was captured for a category. */
-export type Thought = { id: string; text: string; day: Day | null; groupId: string | null; categoryId: string; resting: boolean; createdOn: Day; importId?: string };
+export type Thought = { id: string; text: string; day: Day | null; groupId: string | null; categoryId: string; resting: boolean; createdOn: Day; written?: Written; importId?: string };
 /** A temporary cluster of captured thoughts. It goes away when it becomes a Result. */
-export type Group = { id: string; name: string; categoryId: string };
+export type Group = { id: string; name: string; categoryId: string; written?: Written };
 
 export type Win = { id: string; day: Day; kind: "win" | "moment"; text: string; categoryId: string; blockId: string | null; importId?: string };
 

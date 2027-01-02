@@ -8,7 +8,7 @@ import { colorOf, findBlock } from "@/lib/data/select";
 import { getData, say, update, useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { daysBetween, mondayOf, today } from "@/lib/dates";
-import { backToThoughts, hasBoth, joinWeek, type Before } from "./changes";
+import { backToThoughts, hasBoth, joinWeek} from "./changes";
 import { ThreeQuestions } from "./three-questions";
 
 export const weekName = (week: Day) => (daysBetween(mondayOf(today()), mondayOf(week)) === 0 ? "this week" : daysBetween(mondayOf(today()), mondayOf(week)) === 7 ? "next week" : "that week");
@@ -17,7 +17,7 @@ export const weekName = (week: Day) => (daysBetween(mondayOf(today()), mondayOf(
  * A group becomes a Result. The three questions in their order: what do I really want, why is it a must, and the thoughts as the plan.
  * It joins the week once it has its why. Left without a word, it's a group again.
  */
-export function MakeResult({ id, before, week, onClose }: { id: string; before?: Before; week: Day; onClose: () => void }) {
+export function MakeResult({ id, week, onClose }: { id: string; week: Day; onClose: () => void }) {
   const data = useData();
   const field = useId();
   const block = findBlock(data, id);
@@ -29,7 +29,7 @@ export function MakeResult({ id, before, week, onClose }: { id: string; before?:
     onClose();
     if (!now) return;
     if (hasBoth(now)) update((draft) => joinWeek(draft, week, id), `Part of ${weekName(week)} now`);
-    else if (before && !now.result.trim() && !now.purpose.trim()) update((draft) => backToThoughts(draft, id, before));
+    else if (now.before && !now.result.trim() && !now.purpose.trim()) update((draft) => backToThoughts(draft, id));
     else say("Kept with your thoughts. It joins the week once it has its why.");
   };
 

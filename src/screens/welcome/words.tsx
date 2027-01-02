@@ -23,7 +23,7 @@ export const WRITE = "first-words";
 const many = (n: number) => `${n} ${n === 1 ? "thought" : "thoughts"}`;
 
 /** Everything on their mind, in one go. Then their own words come apart, pull together and settle into a few groups. */
-export function Words({ category }: { category: Category }) {
+export function Words({ category, onResult }: { category: Category; onResult: () => void }) {
   const data = useData();
   const now = useToday();
   const section = useRef<HTMLElement>(null);
@@ -41,14 +41,15 @@ export function Words({ category }: { category: Category }) {
     if (!isStill()) await new Promise((after) => window.setTimeout(after, 700));
     await gather(byGroup(getData()!, now).loose);
   };
-  const turn = (from: From) =>
+  const turn = (from: From) => {
     update((draft) => {
       if ("groupId" in from) giveCategory(draft, from.groupId);
-      const { id } = startResult(draft, from);
-      const made = draft.blocks.find((block) => block.id === id)!;
-      made.categoryId ||= category.id;
-      window.scrollTo({ top: 0, behavior: "instant" });
+      const id = startResult(draft, from);
+      draft.blocks.find((block) => block.id === id)!.categoryId ||= category.id;
     });
+    onResult();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
 
   const likely = groups.find(({ group }) => group.categoryId === category.id && group.name !== LOOSE) ?? groups.find(({ group, thoughts }) => group.name !== LOOSE && thoughts.length);
 
@@ -56,38 +57,48 @@ export function Words({ category }: { category: Category }) {
     <div className="settle mx-auto max-w-[62rem] px-5 pt-10 pb-28 md:px-8 md:pt-14">
     <section ref={section} {...marks} aria-label="Everything on your mind" className="gather scroll-mt-4">
       <GatherStyle />
-      {groups.length ? (
+      {all.length ? (
         <>
-          <Count groups={groups} loose={loose.length} className="pt-0!" />
-          <p className="arriving pb-4 text-body text-pretty">Which one would make the biggest difference? Start there. The others wait for you in This Week.</p>
-          <div ref={stage}>
-            <Groups key={round.n} box={stage} groups={groups} loose={loose} week={now} pile={round.pile} onResult={turn} start={{ label: "Start with this one", likely: likely?.group.id }} />
-          </div>
-          <div className="arriving mt-10 md:max-w-[50%]">
-            <AddThought first={false} />
-            {loose.length > 0 && (
-              <Button className="mt-3" size="sm" variant="secondary" onClick={() => gather(loose, { fresh: false })}>
-                {loose.length === 1 ? "Find it a group" : "Gather these too"}
-              </Button>
+          {groups.length ? (
+            <div key="head">
+              <Count groups={groups} loose={loose.length} className="pt-0!" />
+              {groups.length > 1 && <p className="arriving pb-4 text-body text-pretty">Which one would make the biggest difference? Start there. The others wait for you in This Week.</p>}
+            </div>
+          ) : (
+            <h2 key="head" className="pb-5 text-heading font-medium tracking-tight">
+              {many(all.length)}
+            </h2>
+          )}
+          {/* One box for both, because the thoughts travel inside it */}
+          <div key="stage" ref={stage} className={groups.length ? "" : "min-h-60"}>
+            {groups.length ? (
+              <Groups key={round.n} box={stage} groups={groups} loose={loose} week={now} pile={round.pile} onResult={turn} start={{ label: "Start with this one", likely: likely?.group.id }} />
+            ) : (
+              <>
+                <ul aria-label="Your thoughts" className="flex flex-wrap gap-2">
+                  {all.map((thought) => (
+                    <li key={thought.id} data-glide={thought.id} className="landed max-w-full">
+                      <span className="slip block rounded-control bg-surface px-3.5 py-2 text-body wrap-anywhere shadow-card">{thought.text}</span>
+                    </li>
+                  ))}
+                </ul>
+                {/* Only after a reload in the middle of it */}
+                <Button className={`mt-6 ${piling ? "invisible" : "late"}`} onClick={() => gather(loose)}>
+                  Gather these
+                </Button>
+              </>
             )}
           </div>
-        </>
-      ) : all.length ? (
-        <>
-          <h2 className="text-heading font-medium tracking-tight">{many(all.length)}</h2>
-          <div ref={stage} className="mt-5 min-h-60">
-            <ul aria-label="Your thoughts" className="flex flex-wrap gap-2">
-              {all.map((thought) => (
-                <li key={thought.id} data-glide={thought.id} className="landed max-w-full">
-                  <span className="slip block rounded-control bg-surface px-3.5 py-2 text-body wrap-anywhere shadow-card">{thought.text}</span>
-                </li>
-              ))}
-            </ul>
-            {/* Only after a reload in the middle of it */}
-            <Button className={`mt-6 ${piling ? "invisible" : "late"}`} onClick={() => gather(loose)}>
-              Gather these
-            </Button>
-          </div>
+          {groups.length > 0 && (
+            <div key="more" className="arriving mt-10 md:max-w-[50%]">
+              <AddThought first={false} />
+              {loose.length > 0 && (
+                <Button className="mt-3" size="sm" variant="secondary" onClick={() => gather(loose, { fresh: false })}>
+                  {loose.length === 1 ? "Find it a group" : "Gather these too"}
+                </Button>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <>

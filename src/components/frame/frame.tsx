@@ -18,7 +18,6 @@ import { ResultSheet } from "@/screens/result";
 import { SearchDialog } from "@/screens/search";
 import { CloseDay } from "@/screens/today/close-day";
 import { useKeepPlace } from "./use-keep-place";
-import { AccountNote } from "@/screens/welcome/account-note";
 import { Gate } from "./gate";
 import { Corner, PhoneBar, TopBar } from "./nav";
 import { Banners, Notice } from "./notice";
@@ -162,7 +161,6 @@ function Inside({ children }: { children: ReactNode }) {
       </a>
       <Banners />
       {nav && data.sample && <SampleNote />}
-      {nav && <AccountNote />}
       {nav && <TopBar />}
       {away && !first ? <BackAgain onDone={() => setAway(false)} /> : children}
       {nav && <PhoneBar />}

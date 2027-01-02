@@ -13,6 +13,7 @@ import { update, useData } from "@/lib/data/store";
 import type { Block, Day, Slot } from "@/lib/data/types";
 import { clock, duration } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
+import { FirstPlanNote, isFirstPlan } from "../welcome/after";
 import { bigText, Face, QuietLine } from "./bits";
 import { dayResults, endRough, mustMinutes, mustsDone, nextUp, openMusts, span, standing, whatNow, type Now } from "./day";
 import { AllReached, Evening, MustsDone, OpenDay } from "./faces";
@@ -47,15 +48,13 @@ export function Follow({ day, onPlan }: { day: Day; onPlan: () => void }) {
   const resting = evening && !chosen;
   const focus = !resting && "block" in now ? now.block : undefined;
 
+  const whole = <WholeDay day={day} focus={focus?.id} open={open} onOpen={() => setOpen(!open)} onPick={(id) => (left.some((block) => block.id === id) ? pick(id) : ui.openResult(id))} />;
+  // On the very first day, what they want comes before anything about the app
+  const first = isFirstPlan(data);
+
   return (
     <div className="flex flex-col gap-5">
-      <WholeDay
-        day={day}
-        focus={focus?.id}
-        open={open}
-        onOpen={() => setOpen(!open)}
-        onPick={(id) => (left.some((block) => block.id === id) ? pick(id) : ui.openResult(id))}
-      />
+      {!first && whole}
 
       {rough && left.length > 0 && !resting && (
         <div className="-mt-2">
@@ -84,6 +83,8 @@ export function Follow({ day, onPlan }: { day: Day; onPlan: () => void }) {
       ) : (
         <OpenDay onPlan={onPlan} />
       )}
+      {first && <FirstPlanNote />}
+      {first && whole}
 
       {focus && (
         <section aria-labelledby="plan" className="mt-3">

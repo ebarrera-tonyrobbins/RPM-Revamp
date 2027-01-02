@@ -1,7 +1,7 @@
 import { groupToResult, makeResult, removeBlock, weekIn } from "@/lib/data/actions";
 import { newId, newThought } from "@/lib/data/make";
 import { findBlock, openBlocks, weekThoughts } from "@/lib/data/select";
-import type { Block, Data, Day, Group, Thought } from "@/lib/data/types";
+import type { Before, Block, Data, Day, Group, Thought, Written } from "@/lib/data/types";
 import { LOOSE } from "@/lib/grouping";
 import type { Made } from "./make-groups";
 
@@ -36,6 +36,14 @@ export const change = (draft: Data, id: string, next: Partial<Thought>) =>
 export const removeThought = (draft: Data, id: string) =>
   takeOut(draft, [id], () => void (draft.thoughts = draft.thoughts.filter((thought) => thought.id !== id)));
 
+/** One thought that was really two */
+export function splitThought(draft: Data, id: string, before: string, after: string) {
+  const at = draft.thoughts.findIndex((thought) => thought.id === id);
+  if (at < 0) return;
+  draft.thoughts[at].text = before;
+  draft.thoughts.splice(at + 1, 0, { ...draft.thoughts[at], id: newId(), text: after, written: undefined });
+}
+
 export function addGroup(draft: Data, name = "", categoryId = ""): string {
   const group: Group = { id: newId(), name, categoryId };
   const last = draft.groups.findIndex((one) => one.name === LOOSE);
@@ -64,31 +72,42 @@ export function ungroup(draft: Data, id?: string) {
   draft.groups = draft.groups.filter((group) => !gone.has(group.id));
 }
 
-/** What a new Result was before, so it can go back to that */
-export type Before = { group: Group | null; at: number; thoughts: Thought[] };
-
 /** A group, or a single thought, starts becoming a Result. It isn't in the week yet: first it needs its why. */
-export function startResult(draft: Data, from: { groupId: string } | { thoughtId: string }): { id: string; before: Before } {
-  if ("groupId" in from) {
-    const at = draft.groups.findIndex((group) => group.id === from.groupId);
-    const before: Before = { group: { ...draft.groups[at] }, at, thoughts: draft.thoughts.filter((thought) => thought.groupId === from.groupId) };
-    return { id: groupToResult(draft, from.groupId), before };
-  }
-  const thoughts = draft.thoughts.filter((thought) => thought.id === from.thoughtId);
-  const at = draft.groups.findIndex((group) => group.id === thoughts[0]?.groupId);
-  const group = at < 0 ? null : { ...draft.groups[at] };
+export function startResult(draft: Data, from: { groupId: string } | { thoughtId: string }): string {
+  const whole = "groupId" in from;
+  const thoughts = draft.thoughts.filter((thought) => (whole ? thought.groupId === from.groupId : thought.id === from.thoughtId));
+  const groupId = whole ? from.groupId : thoughts[0]?.groupId;
+  const at = draft.groups.findIndex((group) => group.id === groupId);
+  const before: Before = structuredClone({ group: draft.groups[at] ?? null, whole, at, thoughts });
   let id = "";
-  takeOut(draft, [from.thoughtId], () => void (id = makeResult(draft, [from.thoughtId], { categoryId: group?.categoryId ?? "" })));
-  return { id, before: { group, at, thoughts } };
+  if (whole) id = groupToResult(draft, from.groupId);
+  else takeOut(draft, [from.thoughtId], () => void (id = makeResult(draft, [from.thoughtId], { categoryId: before.group?.categoryId ?? "" })));
+  const block = findBlock(draft, id)!;
+  block.before = before;
+  const written = whole ? before.group?.written : thoughts[0]?.written;
+  if (written) resume(block, written);
+  return id;
 }
 
-/** Not a Result after all. Its actions are thoughts again, in the group they came from. */
-export function backToThoughts(draft: Data, blockId: string, before?: Before) {
+/** They were here before. Their words come back, and every action that's still there keeps its star and its minutes. */
+function resume(block: Block, written: Written) {
+  const { actions, ...words } = written;
+  Object.assign(block, words);
+  block.actions = block.actions.map((action) => actions.find((one) => one.text === action.text) ?? action);
+}
+
+/** Not this one, or not now. Its actions are thoughts again, where they came from, and what was written for it waits there too. */
+export function backToThoughts(draft: Data, blockId: string) {
   const block = findBlock(draft, blockId);
   if (!block) return;
-  const group = before?.group;
-  if (group && !draft.groups.some((one) => one.id === group.id)) draft.groups.splice(before.at, 0, group);
-  const back = block.actions.map((action) => before?.thoughts.find((thought) => thought.text === action.text) ?? newThought(action.text, { groupId: group?.id ?? null }));
+  const before = block.before;
+  const { categoryId, result, purpose, role, actions } = block;
+  const written: Written | undefined = result.trim() || purpose.trim() || actions.some((one) => one.must) ? structuredClone({ categoryId, result, purpose, role, actions }) : undefined;
+  let group = before?.group ?? null;
+  if (group && !draft.groups.some((one) => one.id === group!.id)) draft.groups.splice(before!.at, 0, (group = structuredClone(group)));
+  const back = actions.map((action) => before?.thoughts.find((thought) => thought.text === action.text) ?? newThought(action.text, { groupId: group?.id ?? null })).map((thought) => structuredClone(thought));
+  if (before?.whole) draft.groups.forEach((one) => one.id === group?.id && (one.written = written));
+  else if (back.length) back[0].written = written;
   draft.thoughts.unshift(...back);
   removeBlock(draft, blockId);
 }
@@ -96,6 +115,7 @@ export function backToThoughts(draft: Data, blockId: string, before?: Before) {
 export function joinWeek(draft: Data, week: Day, blockId: string) {
   const plan = weekIn(draft, week);
   if (!plan.blockIds.includes(blockId)) plan.blockIds.push(blockId);
+  delete findBlock(draft, blockId)?.before;
 }
 export const hasBoth = (block: Block) => Boolean(block.result.trim() && block.purpose.trim());
 

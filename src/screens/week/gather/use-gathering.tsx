@@ -8,6 +8,12 @@ import type { Data, Thought } from "@/lib/data/types";
 import { settleInto, ungroup } from "./changes";
 import { makeGroups, type Made } from "./make-groups";
 
+/** Below the middle of the screen, or already scrolled past */
+const outOfSight = (el: HTMLElement) => {
+  const { top } = el.getBoundingClientRect();
+  return top > window.innerHeight * 0.3 || top < 0;
+};
+
 type Round = { n: number; pile: { x: number; y: number } | null };
 
 /**
@@ -23,7 +29,7 @@ export function useGathering(section: RefObject<HTMLElement | null>, stage: RefO
   const gather = async (thoughts: Thought[], { again = false, fresh = true } = {}) => {
     if (piling) return;
     setPiling(fresh);
-    if (fresh && section.current!.getBoundingClientRect().top > window.innerHeight * 0.3) section.current!.scrollIntoView({ behavior: isStill() ? "auto" : "smooth" });
+    if (fresh && outOfSight(section.current!)) section.current!.scrollIntoView({ behavior: isStill() ? "auto" : "smooth" });
     try {
       const [made, pile] = await Promise.all([make(getData()!, thoughts), fresh ? intoPile(stage.current) : null]);
       // In one go, so the groups start where the pile is
@@ -39,6 +45,8 @@ export function useGathering(section: RefObject<HTMLElement | null>, stage: RefO
         if (fresh) setRound(({ n }) => ({ n: n + 1, pile }));
       });
       window.setTimeout(() => setRound(({ n }) => ({ n, pile: null })), 1400);
+      // The button they pressed is gone. What they got is the next thing to read.
+      if (fresh && (document.activeElement === document.body || !document.activeElement?.isConnected)) section.current?.querySelector<HTMLElement>("[data-count]")?.focus({ preventScroll: true });
     } catch {
       say("That didn't work. Your thoughts are still here.");
     } finally {
@@ -59,7 +67,7 @@ const css = `
 .gather:is([data-piling], [data-settling]) .row { border-color: transparent; }
 .gather:is([data-piling], [data-settling]) .extra { opacity: 0; }
 [data-piling] .arriving { opacity: 0; transition: opacity 0.2s; }
-[data-settling] .arriving { animation: arriving 0.5s 0.75s var(--rpm-ease) backwards; }
+[data-settling] .arriving { animation: arriving 0.5s 0.25s var(--rpm-ease) backwards; }
 @keyframes arriving { from { opacity: 0; } }
 `;
 

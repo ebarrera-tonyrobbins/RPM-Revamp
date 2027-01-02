@@ -15,8 +15,12 @@ export async function makeGroups(data: Data, thoughts: Thought[]): Promise<Made[
     .map((category) => ({ name: category.name, categoryId: category.id, ids: thoughts.filter((thought) => thought.categoryId === category.id).map((thought) => thought.id) }))
     .filter((group) => group.ids.length > 1);
   const taken = new Set(own.flatMap((group) => group.ids));
-  const rest = groupByRules(thoughts.filter((thought) => !taken.has(thought.id))).map((group) => ({ ...group, categoryId: likeCategory(data, group.name) }));
-  return [...own, ...rest];
+  const rest = groupByRules(thoughts.filter((thought) => !taken.has(thought.id))).map((group) => {
+    // The person's own name for it, like "Work" and not "Career"
+    const category = categoriesOf(data).find((one) => one.id === likeCategory(data, group.name));
+    return { ids: group.ids, name: category?.name || group.name, categoryId: category?.id ?? "" };
+  });
+  return [...own.map((group) => ({ ...group, ids: [...group.ids, ...rest.filter((one) => one.categoryId === group.categoryId).flatMap((one) => one.ids)] })), ...rest.filter((one) => !one.categoryId || !own.some((group) => group.categoryId === one.categoryId))];
 }
 
 /** Other everyday names for the common parts of life */

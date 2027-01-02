@@ -15,6 +15,7 @@ export function InlineText({
   className = "",
   autoFocus,
   onDone,
+  onSplit,
   stay,
   id,
 }: {
@@ -26,6 +27,8 @@ export function InlineText({
   autoFocus?: boolean;
   /** Enter was pressed */
   onDone?: () => void;
+  /** Enter was pressed with words on both sides of the cursor */
+  onSplit?: (before: string, after: string) => void;
   /** Enter keeps the cursor here, for adding one thing after another */
   stay?: boolean;
   id?: string;
@@ -44,6 +47,9 @@ export function InlineText({
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.nativeEvent.isComposing) {
             e.preventDefault();
+            const { selectionStart, selectionEnd } = e.currentTarget;
+            const [before, after] = [value.slice(0, selectionStart).trim(), value.slice(selectionEnd).trim()];
+            if (onSplit && before && after) return onSplit(before, after);
             if (!stay) e.currentTarget.blur();
             onDone?.();
           }

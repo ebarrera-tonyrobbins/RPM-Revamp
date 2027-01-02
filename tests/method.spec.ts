@@ -75,6 +75,12 @@ test("a rant becomes separate thoughts in a few groups", () => {
   const thoughts = splitThoughts("call mom, book the dentist and pay the mortgage. run on Saturday");
   expect(thoughts.length).toBeGreaterThanOrEqual(3);
   expect(splitThoughts("Call Dr. Smith. Pay rent")).toEqual(["Call Dr. Smith", "Pay rent"]);
+  // A paragraph the way people really talk, in separate thoughts
+  expect(splitThoughts("I have to get mom to her appointment and the car is making that noise again and my boss wants the numbers by Friday but I haven't slept in weeks")).toEqual(["Get mom to her appointment", "The car is making that noise again", "My boss wants the numbers by Friday", "I haven't slept in weeks"]);
+  expect(splitThoughts("So tired")).toEqual(["So tired"]);
+  // The course's own list becomes the course's own three: body, family and company (Day 5, track 5)
+  const day = ["Go running", "Meet with the director of marketing", "Call my wife", "Prepare for the stockholders meeting", "Lift weights", "Call my daughter", "Schedule a massage"];
+  expect(groupByRules(day.map((text, i) => ({ id: String(i), text }))).map((one) => [one.name, one.ids.length])).toEqual([["Health", 3], ["Career", 2], ["Family", 2]]);
   const groups = groupByRules(thoughts.map((text, i) => ({ id: String(i), text })));
   expect(groups.flatMap((group) => group.ids)).toHaveLength(thoughts.length);
 });

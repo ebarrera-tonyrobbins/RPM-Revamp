@@ -1,11 +1,19 @@
+import { newCategory } from "@/lib/data/make";
 import { addCommon, capture, dayIn, setThrive } from "@/lib/data/actions";
-import { slotsOn } from "@/lib/data/select";
+import { findBlock, slotsOn } from "@/lib/data/select";
 import type { Category, Data, Day, Thought } from "@/lib/data/types";
 import { addDays, minuteNow, today } from "@/lib/dates";
 import { areaOf, LIFE_AREAS, LOOSE } from "@/lib/grouping";
 import { pieces } from "../capture/draft";
-import { findHour, joinDay } from "../today/day";
+import { joinDay } from "../today/day";
 import { likeCategory, makeGroups, type Made } from "../week/gather/make-groups";
+
+/** The part of life it's about. Another choice later keeps what they already wrote there. */
+export function pickPart(draft: Data, name: string, part?: Pick<Category, "area" | "color">) {
+  const look = { name, area: part?.area ?? "Personal", color: part?.color ?? "violet" };
+  if (draft.categories[0]) Object.assign(draft.categories[0], look);
+  else draft.categories.push(newCategory(look));
+}
 
 /** What they wrote becomes separate thoughts */
 export function split(draft: Data) {
@@ -16,6 +24,13 @@ export function split(draft: Data) {
 export function leave(draft: Data) {
   split(draft);
   draft.welcomed = true;
+  if (draft.categories[0]?.vision.trim() || draft.thoughts.length || draft.blocks.length) draft.seen.push(LEFT);
+}
+/** In data.seen while a first visit waits to be picked up again */
+export const LEFT = "left-early";
+export function pickUp(draft: Data) {
+  draft.welcomed = false;
+  draft.seen = draft.seen.filter((one) => one !== LEFT);
 }
 
 /** The same groups as everywhere. When nothing clearly belongs together, what sounds like the part of life they picked starts one. */
@@ -36,14 +51,26 @@ export function giveCategory(draft: Data, groupId: string) {
   if (LIFE_AREAS.some((one) => one.name === group.name)) group.categoryId = addCommon(draft, group.name);
 }
 
-/** When there's hardly any evening left, the first plan is for tomorrow */
-export const firstDay = (data: Data): Day => (minuteNow() > data.settings.eveningTime - 30 ? addDays(today(), 1) : today());
+export type When = { day: Day; start: number | null };
+const HOUR = 60;
+const half = (minute: number) => Math.ceil(minute / 30) * 30;
 
-/** The first Result gets its day and its hour, and the app opens */
-export function begin(draft: Data, blockId: string, day: Day) {
+/** Times worth offering for the first plan. The first is the one we'd choose: never in the next hour, never before their morning, and tomorrow when the evening is near. */
+export function firstTimes(data: Data, minute = minuteNow()): When[] {
+  const now = today();
+  const { morningTime, eveningTime } = data.settings;
+  const soon = Math.max(half(minute + HOUR), morningTime + 2 * HOUR);
+  const left = [soon, soon + 2 * HOUR, soon + 4 * HOUR].filter((start) => start + HOUR <= eveningTime + 30);
+  const tomorrow = addDays(now, 1);
+  return [...left.map((start) => ({ day: now, start })), { day: tomorrow, start: 9 * HOUR }, { day: tomorrow, start: 18 * HOUR }, { day: left.length ? now : tomorrow, start: null }];
+}
+
+/** The first Result gets the day and the hour they said yes to, and the app opens */
+export function begin(draft: Data, blockId: string, { day, start }: When) {
   joinDay(draft, blockId, day);
   const slot = slotsOn(draft, day).find((one) => one.blockId === blockId);
-  if (slot) findHour(draft, slot.id, day, day === today() ? minuteNow() : undefined);
+  if (slot) slot.start = start;
+  delete findBlock(draft, blockId)?.before;
   dayIn(draft, day).plannedOn = today();
   setThrive(draft, day, blockId, true);
   draft.welcomed = true;

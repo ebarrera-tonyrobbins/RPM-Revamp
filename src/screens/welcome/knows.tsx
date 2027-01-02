@@ -11,7 +11,7 @@ import { newCategory } from "@/lib/data/make";
 import { categoriesOf, nextColor } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import { LIFE_COLORS, type Category, type Data } from "@/lib/data/types";
-import { LIFE_AREAS } from "@/lib/grouping";
+import { areaOf, LIFE_AREAS } from "@/lib/grouping";
 
 /** For people who already live with RPM: no lesson. Their plans, their categories, and straight to the week. */
 export function Knows() {
@@ -66,7 +66,7 @@ function Categories({ mine }: { mine: Category[] }) {
     draft.categories.push(newCategory({ ...next, color: free ? next.color : nextColor(draft) }));
   };
   const keep = () => {
-    if (name.trim()) update((draft) => add(draft, { name: name.trim() }));
+    if (name.trim()) update((draft) => add(draft, { name: name.trim(), color: areaOf(name)?.color }));
     setName("");
   };
   return (

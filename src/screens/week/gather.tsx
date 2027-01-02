@@ -13,7 +13,7 @@ import { update, useData } from "@/lib/data/store";
 import type { Day, Thought } from "@/lib/data/types";
 import { LOOSE } from "@/lib/grouping";
 import { AddThought } from "./gather/add-thought";
-import { backToThoughts, byGroup, startResult, unfinished, ungroup, type Before } from "./gather/changes";
+import { backToThoughts, byGroup, startResult, unfinished, ungroup } from "./gather/changes";
 import { Groups, type From } from "./gather/groups";
 import { MakeResult, weekName } from "./gather/make-result";
 import { NewResult } from "./gather/new-result";
@@ -33,13 +33,13 @@ export function Gather({ week, adds = true }: { /** Any day in the week, usually
   const stage = useRef<HTMLDivElement>(null);
   const [all, setAll] = useState(false);
   const { piling, round, gather, marks } = useGathering(section, stage);
-  const [making, setMaking] = useState<{ id: string; before?: Before } | null>(null);
+  const [making, setMaking] = useState<string | null>(null);
   const { all: thoughts, loose, groups } = byGroup(data, now);
-  const open = unfinished(data).filter((block) => block.id !== making?.id);
+  const open = unfinished(data).filter((block) => block.id !== making);
   const grouped = groups.length > 0;
 
   const turn = (from: From) => {
-    let made: { id: string; before: Before } | null = null;
+    let made = "";
     update((draft) => void (made = startResult(draft, from)));
     setMaking(made);
   };
@@ -83,7 +83,7 @@ export function Gather({ week, adds = true }: { /** Any day in the week, usually
             <li key={block.id}>
               <ResultRow
                 block={block}
-                onOpen={() => setMaking({ id: block.id })}
+                onOpen={() => setMaking(block.id)}
                 aside={
                   <IconButton
                     size="sm"
@@ -125,25 +125,36 @@ export function Gather({ week, adds = true }: { /** Any day in the week, usually
           <NewResult week={week} name={weekName(week)} />
         </div>
       )}
-      {making && <MakeResult key={making.id} id={making.id} before={making.before} week={week} onClose={() => setMaking(null)} />}
+      {making && <MakeResult key={making} id={making} week={week} onClose={() => setMaking(null)} />}
     </section>
   );
 }
 
-/** "14 thoughts, really 4 things", in the person's own numbers and never prettier than it is */
+/** "14 thoughts, really 4 things", in the person's own numbers and never prettier than it is. It's focused when the thoughts have settled. */
 export function Count({ groups, loose, className = "" }: { className?: string; groups: { group: { name: string }; thoughts: Thought[] }[]; loose: number }) {
   const full = groups.filter((one) => one.thoughts.length);
   const things = full.filter((one) => one.group.name !== LOOSE).length;
   const own = full.filter((one) => one.group.name === LOOSE).reduce((sum, one) => sum + one.thoughts.length, loose);
   const total = full.reduce((sum, one) => sum + one.thoughts.length, loose);
+  // One thought, or one group, needs no sum
+  const plain = things === 1 && !own;
   if (!things) return null;
   return (
     <div className={`arriving pt-7 pb-3 ${className}`}>
-      <p className="text-heading tracking-tight text-pretty">
-        {many(total, "thought")}, really {many(things, "thing")}
-        {own > 0 && `, and ${own} on ${own === 1 ? "its" : "their"} own`}
+      <p data-count tabIndex={-1} className="text-heading tracking-tight text-pretty outline-none">
+        {plain
+          ? total === 1
+            ? "Start here."
+            : `${many(total, "thought")}, really one thing.`
+          : own > total / 3
+            ? `${many(total, "thought")}. ${things === 1 ? "One thing stands" : `${things} things stand`} out.`
+            : `${many(total, "thought")}, really ${many(things, "thing")}${own > 0 ? `, and ${own} on ${own === 1 ? "its" : "their"} own` : ""}`}
       </p>
-      <p className="text-label text-pretty text-muted">Simple rules sorted them by part of life. Move anything that belongs elsewhere.</p>
+      {total > 1 && (
+        <p className="flex flex-wrap items-center text-label text-pretty text-muted">
+          Anything in the wrong place? Move it. <Tip id="sorted" />
+        </p>
+      )}
     </div>
   );
 }

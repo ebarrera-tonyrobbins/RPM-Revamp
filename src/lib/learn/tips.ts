@@ -10,6 +10,11 @@ export const TIPS = {
     text: ["A thought you keep in your head goes round and round. Put it here and let it go.", "Most thoughts wait for your weekly plan. Only pick a day when it has to be that day."],
     source: "Time of Your Life, Day 6 track 2 and Day 8 track 5",
   },
+  sorted: {
+    title: "How these were sorted",
+    text: ["Simple rules looked for words like “school” or “invoice” and put thoughts about the same part of life together. They don't understand what you mean. You do.", "Drag a thought to another group, or use its menu."],
+    source: "Our own rules, not part of the course",
+  },
   group: {
     title: "Fewer things than it felt like",
     text: ["Your mind holds three things easily. After that, everything feels like too much.", "Ask which of these belong together, because they lead to the same Result."],

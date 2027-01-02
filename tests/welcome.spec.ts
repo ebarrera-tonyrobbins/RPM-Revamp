@@ -32,6 +32,7 @@ test("from one word to a first plan, with Enter and typing alone in between", as
   await field(page, /^Purpose:/).fill("He leaves for college soon");
   await press(page, "Make Plan spring break with the kids a must");
   await expect(page.getByText(/^That's RPM: a Result, its Purpose/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Today at 10:30 AM. Change" })).toBeVisible();
   await press(page, "Put it in today");
 
   await expect(page).toHaveURL(/\/today$/);
@@ -41,8 +42,8 @@ test("from one word to a first plan, with Enter and typing alone in between", as
   expect(data.categories[0]).toMatchObject({ name: "Family", vision: "My kids feel that I'm here", purpose: "They grow up fast", color: "coral" });
   expect(data.blocks[0]).toMatchObject({ categoryId: data.categories[0].id, purpose: "He leaves for college soon" });
   expect(data.slots[0]).toMatchObject({ blockId: data.blocks[0].id, day: today() });
-  const now = await page.evaluate(() => new Date().getHours() * 60 + new Date().getMinutes());
-  expect(data.slots[0].start).toBeGreaterThanOrEqual(now);
+  // The hour they saw before they said yes, never one that starts in a few minutes
+  expect(data.slots[0].start).toBe(10 * 60 + 30);
   expect(data.thoughts).toHaveLength(3);
   // An account comes up once, after there's something to keep
   await press(page, "Not now");
@@ -59,6 +60,77 @@ test("late in the evening the first plan is for tomorrow", async ({ page }) => {
   await press(page, "Put it in tomorrow");
   await expect(page).toHaveURL(new RegExp(`day=${addDays(today(), 1)}`));
   await expect(page.getByText("A trip").first()).toBeVisible();
+});
+
+test("the thoughts really travel into their groups", async ({ page }) => {
+  await start(page);
+  await toGroups(page);
+  await expect(page.locator("[data-settling]")).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().filter((one) => one.id === "settle").length)).toBeGreaterThan(4);
+  // By keyboard, what they got is the next thing to read
+  await expect(page.locator("[data-count]")).toBeFocused();
+});
+
+test("choosing another one first keeps the Result, its why and its stars", async ({ page }) => {
+  await start(page);
+  await toGroups(page);
+  await press(page, "Start with this one: Health");
+  await expect(page.getByText("Family: My kids feel that I'm here")).toBeHidden();
+  await field(page, /^Result:/).fill("Fit enough to keep up with Ben");
+  await field(page, /^Purpose:/).fill("He's fast now");
+  await press(page, "Make Run before work a must");
+  await press(page, "Choose another one");
+  await expect(page.getByRole("button", { name: "Start with this one: Health" })).toBeVisible();
+  await page.reload();
+  await press(page, "Start with this one: Health");
+  await expect(field(page, /^Result:/)).toHaveValue("Fit enough to keep up with Ben");
+  await expect(field(page, /^Purpose:/)).toHaveValue("He's fast now");
+  await expect(page.getByRole("button", { name: "A must: Run before work. Make it optional" })).toBeVisible();
+});
+
+test("Back undoes one step and never leaves with their words", async ({ page }) => {
+  await start(page);
+  await toGroups(page);
+  await press(page, "Start with this one: Family");
+  await field(page, /^Result:/).fill("A trip");
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Start with this one: Family" })).toBeVisible();
+  await page.goBack();
+  await expect(field(page, "What do you want here?")).toHaveValue("My kids feel that I'm here");
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: /^Right now I want more/ })).toBeVisible();
+  // Another word changes the part of life, and what they wrote stays
+  await press(page, "love");
+  await expect(field(page, "What do you want here?")).toHaveValue("My kids feel that I'm here");
+  expect((await saved(page)).categories).toMatchObject([{ name: "Love", color: "rose" }]);
+});
+
+test("the part of life can change after writing", async ({ page }) => {
+  await start(page);
+  await press(page, "work");
+  await page.keyboard.type("Proud of what I make");
+  await press(page, "Part of life: Work. Change");
+  await page.getByRole("menuitemradio", { name: "Mind" }).click();
+  await expect.poll(async () => (await saved(page)).categories).toMatchObject([{ name: "Mind", color: "violet", vision: "Proud of what I make" }]);
+});
+
+test("someone who left early finds their own words on Today", async ({ page }) => {
+  await start(page);
+  await press(page, "love");
+  await page.keyboard.type("Laugh together again");
+  await press(page, "Leave for now");
+  await expect(page.getByRole("heading", { name: "Laugh together again" })).toBeVisible();
+  await press(page, "Pick up where you left off");
+  await expect(field(page, "What do you want here?")).toHaveValue("Laugh together again");
+});
+
+test("a long list lands at its beginning, with any single thought as a start", async ({ page }) => {
+  await start(page);
+  await toGroups(page, Array.from({ length: 36 }, (_, i) => `${["Call the school about", "Run with", "Zebra", "Invoice for"][i % 4]} number ${i}`).join("\n"));
+  await expect(page.locator("[data-settling]")).toHaveCount(0);
+  await expect(page.locator("[data-count]")).toBeInViewport();
+  await press(page, "Turn into a Result: Zebra number 2");
+  await expect(field(page, /^Result:/)).toBeVisible();
 });
 
 test("a reload keeps every word, at every step", async ({ page }) => {
@@ -114,6 +186,7 @@ test("changing their mind about the word, or naming their own", async ({ page })
   await start(page);
   await press(page, "money");
   await press(page, "Pick something else");
+  await expect(page.getByRole("heading", { name: /^Right now I want more/ })).toBeVisible();
   await press(page, "name your own");
   await expect(field(page, "This part of your life")).toBeFocused();
   await page.keyboard.type("My garden");

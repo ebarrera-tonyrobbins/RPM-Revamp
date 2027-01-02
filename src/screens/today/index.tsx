@@ -10,6 +10,7 @@ import { blocksOn, dayPlan } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { addDays, daysBetween, format, fromDay, inSentence, nameOf, toDay } from "@/lib/dates";
+import { FirstPlanNote, isFirstPlan, leftEarly, PickUp } from "../welcome/after";
 import { WholeDay } from "./whole-day";
 import { Closed, Evening, Past, Ready } from "./faces";
 import { Follow } from "./follow";
@@ -36,7 +37,7 @@ export function TodayScreen() {
       title={nameOf(day)}
       sub={<DaySwitch day={day} now={now} />}
       actions={
-        planned && (
+        planned && !isFirstPlan(data) && (
           <Button size="sm" variant="secondary" onClick={() => change(changing !== day)}>
             {changing === day ? `Back to ${inSentence(day)}` : "Change the plan"}
           </Button>
@@ -57,11 +58,13 @@ function OneDay({ day, now, changing, onChanging }: { day: Day; now: Day; changi
   const change = () => onChanging(true);
 
   if (day < now) return <Past day={day} />;
+  if (day === now && !plan.plannedOn && leftEarly(data)) return <PickUp />;
   if (changing && !plan.closedOn) return <Planning day={day} onDone={() => onChanging(false)} />;
   if (day > now)
     return plan.plannedOn ? (
       <div className="flex flex-col gap-5">
         <Ready day={day} onPlan={change} />
+        <FirstPlanNote />
         <WholeDayAhead day={day} />
       </div>
     ) : (

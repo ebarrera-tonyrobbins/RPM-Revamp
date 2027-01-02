@@ -10,7 +10,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import { quietly, update } from "@/lib/data/store";
 import type { Day, Thought } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
-import { change, removeThought } from "./changes";
+import { change, removeThought, splitThought } from "./changes";
+import { keepFocus } from "./motion";
 import { PickDay } from "./pick-day";
 import { ThoughtMenu } from "./thought-menu";
 
@@ -59,6 +60,11 @@ export function ThoughtRow({
     quietly((draft) => void draft.thoughts.forEach((one) => one.id === thought.id && (one.text = before.current)));
     update((draft) => removeThought(draft, thought.id), "Thought deleted");
   };
+  const split = (before: string, after: string) => {
+    setMode("read");
+    update((draft) => splitThought(draft, thought.id, before, after), "Now two thoughts");
+    keepFocus(id);
+  };
   const keys = (e: KeyboardEvent) => {
     const by = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
     if (!by || !onStep) return;
@@ -88,7 +94,7 @@ export function ThoughtRow({
             field.setSelectionRange?.(field.value.length, field.value.length);
           }}
         >
-          <InlineText autoFocus label="Thought" placeholder="Nothing here" value={thought.text} onChange={type} className="text-body" />
+          <InlineText autoFocus label="Thought" placeholder="Nothing here" value={thought.text} onChange={type} onSplit={split} className="text-body" />
         </div>
       ) : mode === "day" ? (
         <div className="min-w-0 flex-1">
@@ -105,7 +111,7 @@ export function ThoughtRow({
             onKeyDown={keys}
             className={`slip press -mx-2 block w-fit max-w-[calc(100%+1rem)] cursor-[inherit] rounded-control px-2 py-1.5 text-left text-body max-md:py-2 ${drag ? "" : "hover:bg-subtle"}`}
           >
-            <span className="line-clamp-3 wrap-anywhere">{thought.text}</span>
+            <span className="line-clamp-6 wrap-anywhere">{thought.text}</span>
             {thought.categoryId && !thought.groupId && <CategoryLabel id={thought.categoryId} className="mt-0.5 text-caption" />}
             {thought.day && thought.day < now && <span className="block text-caption text-muted">Was for {inSentence(thought.day)}</span>}
           </button>

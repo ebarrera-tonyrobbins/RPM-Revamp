@@ -85,7 +85,7 @@ test("a thought can be deleted, set aside and given a day, and each can be undon
 test("thoughts gather into a few groups, and Undo brings the list back", async ({ page }) => {
   await open(page, "/week");
   await page.getByRole("button", { name: "Gather these" }).click();
-  await expect(page.getByText("7 thoughts, really 2 things, and 3 on their own")).toBeVisible();
+  await expect(page.getByText("7 thoughts, really 2 things, and 2 on their own")).toBeVisible();
   await expect(group(page, "Home").getByRole("listitem")).toHaveCount(2);
   await expect(page.locator("[data-settling]")).toHaveCount(0);
   const size = page.viewportSize()!;

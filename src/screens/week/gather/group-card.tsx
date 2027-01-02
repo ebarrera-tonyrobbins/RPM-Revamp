@@ -81,13 +81,16 @@ export function GroupCard({ group, thoughts, week, onResult, onMore, row, start 
       {thoughts.length > 0 && (
         <div className="arriving mt-3 flex min-h-11 items-center justify-between gap-5 [&>.ui-button]:shrink-0">
           {group.name === LOOSE ? (
-            !start && <p className="text-label text-pretty text-muted">Any one of these can become a Result too.</p>
+            <p className="text-label text-pretty text-muted">
+              {start ? "Or start with one of these: press its " : "Any one of these can become a Result too: press its "}
+              <Icon name="target" size={14} className="inline align-[-2px]" />
+            </p>
           ) : (
             <Button size="sm" variant={start?.likely === group.id ? "primary" : "secondary"} aria-label={start ? `${start.label}: ${name}` : `Turn ${name} into a Result`} onClick={onResult}>
               {start?.label ?? "Turn into a Result"}
             </Button>
           )}
-          {CHOICES.groupsShowCategory && findCategory(data, group.categoryId) && (
+          {CHOICES.groupsShowCategory && (findCategory(data, group.categoryId)?.name ?? name) !== name && (
             <div className="flex min-w-0 flex-1 justify-end">
               <CategoryPicker allowNone align="end" value={group.categoryId} onChange={(categoryId) => edit({ categoryId })}>
                 <CategoryLabel id={group.categoryId} />

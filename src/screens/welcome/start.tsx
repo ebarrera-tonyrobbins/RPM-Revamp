@@ -3,14 +3,14 @@
 import { Fragment } from "react";
 import { flushSync } from "react-dom";
 import { useUi } from "@/components/shared/ui-context";
-import { newCategory } from "@/lib/data/make";
 import { sampleData } from "@/lib/data/sample";
 import { quietly, replaceAll } from "@/lib/data/store";
+import { pickPart } from "./changes";
 import { PARTS } from "./parts";
 import { WANT } from "./want";
 
 /** One sentence, and one word to choose. The page takes that word's color. */
-export function Start() {
+export function Start({ onPick }: { onPick: () => void }) {
   const ui = useUi();
   const pick = (name: string, at: { clientX: number; clientY: number }, part?: (typeof PARTS)[number]) => {
     // The color opens from where they pressed. By keyboard it opens from the middle.
@@ -18,7 +18,10 @@ export function Start() {
     root.setProperty("--from-x", `${at.clientX || window.innerWidth / 2}px`);
     root.setProperty("--from-y", `${at.clientY || window.innerHeight / 3}px`);
     // In the same moment as the tap, or a phone won't open its keyboard
-    flushSync(() => quietly((draft) => void draft.categories.push(newCategory({ name, area: part?.area, color: part?.color ?? "violet" }))));
+    flushSync(() => {
+      quietly((draft) => pickPart(draft, name, part));
+      onPick();
+    });
     window.scrollTo({ top: 0 });
     document.getElementById(part ? WANT : `${WANT}-name`)?.focus({ preventScroll: true });
   };
