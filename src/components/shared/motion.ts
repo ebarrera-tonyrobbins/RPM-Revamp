@@ -1,42 +1,105 @@
 "use client";
 
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+import type { Drag } from "./use-drag";
 
+/*
+ * Things settling into place. Give each moving element data-glide="its id".
+ * A change halfway picks up from where things are on the screen, and something dropped lands from under the pointer.
+ */
 /** True when the person wants things to stay still, in their system or in settings */
 export const isStill = () => document.documentElement.dataset.motion === "still" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+type Spot = { x: number; y: number };
 
-/**
- * Things glide from where they were to where they are now. Give each moving element data-glide="its id".
- * from="pile": the first time, everything starts as one pile in the middle and settles into place.
- */
-export function useGlide(box: RefObject<HTMLElement | null>, change: unknown, from: "nothing" | "pile" = "nothing") {
-  const places = useRef(new Map<string, DOMRect>());
+const movers = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>("[data-glide]")];
+const ours = (el: Element) => el.getAnimations().filter((one) => one.id === "settle");
+const spotOf = (el: Element, root: DOMRect): Spot => {
+  const at = el.getBoundingClientRect();
+  return { x: at.x - root.x, y: at.y - root.y };
+};
+/** The part of a row that looks like something you can pick up: its words */
+const slipOf = (el: HTMLElement) => el.querySelector<HTMLElement>(".slip") ?? el;
+/** Always the same place in the pile for the same thought, so it can leave the list and arrive in a group without a jump */
+const nth = (id: string) => [...id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 7);
+
+/** How far a row has to move so its words lie in the pile */
+function inPile(el: HTMLElement, root: DOMRect, pile: Spot) {
+  const slip = slipOf(el).getBoundingClientRect();
+  const n = nth(el.dataset.glide!);
+  const x = pile.x - (slip.x - root.x + slip.width / 2) + ((n % 5) - 2) * 5;
+  const y = pile.y - (slip.y - root.y + slip.height / 2) + ((n % 7) - 3) * 9;
+  // It turns around its own middle, which isn't the middle of the row
+  return { transform: `translate(${x}px, ${y}px) rotate(${((n % 9) - 4) * 0.5}deg)`, transformOrigin: `${slip.x - el.getBoundingClientRect().x + slip.width / 2}px 50%` };
+}
+
+/** Pulls everything in a box together. Says where the pile is, inside that box, or null when things stay still. */
+export async function intoPile(root: HTMLElement | null): Promise<Spot | null> {
+  if (!root || isStill()) return null;
+  const box = root.getBoundingClientRect();
+  const pile = { x: box.width / 2, y: 96 };
+  const moves = movers(root).map((el, i) => {
+    const end = inPile(el, box, pile);
+    const options = { id: "settle", duration: 440, delay: Math.min(i * 14, 240), easing: "cubic-bezier(0.55, 0, 0.15, 1)", fill: "both" as const };
+    return el.animate([{ transform: "none", transformOrigin: end.transformOrigin }, end], options).finished;
+  });
+  // A tab in the background pauses motion. The groups shouldn't wait for that.
+  await Promise.race([Promise.allSettled(moves), new Promise((done) => window.setTimeout(done, 900))]);
+  return pile;
+}
+
+export { useSettle as useGlide };
+
+/** Everything with data-glide goes from where it was to where it is now. With a pile, it starts there the first time. */
+export function useSettle(box: RefObject<HTMLElement | null>, change: string, pile: Spot | null = null) {
+  const places = useRef<Map<string, Spot> | null>(null);
+  const began = useRef(0);
+  const dropped = useRef<(Spot & { id: string }) | null>(null);
+  const start = useRef(pile);
+
   useLayoutEffect(() => {
     const root = box.current;
     if (!root) return;
-    const first = places.current.size === 0;
     const still = isStill();
-    const middle = root.getBoundingClientRect();
-    const next = new Map<string, DOMRect>();
-    root.querySelectorAll<HTMLElement>("[data-glide]").forEach((el, i) => {
-      const at = el.getBoundingClientRect();
-      // Kept relative to the box, so scrolling in between doesn't count as moving
-      const place = new DOMRect(at.x - middle.x, at.y - middle.y, at.width, at.height);
-      next.set(el.dataset.glide!, place);
-      if (still) return;
-      const pile = first && from === "pile";
-      const old = pile ? new DOMRect((middle.width - at.width) / 2, 40 + (i % 8) * 14, at.width, at.height) : places.current.get(el.dataset.glide!);
-      if (!old || (Math.abs(old.x - place.x) < 1 && Math.abs(old.y - place.y) < 1)) return;
-      const start = `translate(${old.x - place.x}px, ${old.y - place.y}px)`;
-      el.animate(pile ? [{ transform: start }, { transform: start, offset: 0.25 }, { transform: "none" }] : [{ transform: start }, { transform: "none" }], {
-        duration: pile ? 1100 : 340,
-        delay: pile ? i * 35 : 0,
-        easing: EASE,
-        fill: "backwards",
-      });
-    });
+    const rect = root.getBoundingClientRect();
+    if (!places.current) began.current = performance.now();
+    // In development React runs this twice in a row the first time
+    const first = performance.now() - began.current < 60;
+    const all = movers(root);
+    const seen = all.map((el) => (ours(el).length ? spotOf(el, rect) : places.current?.get(el.dataset.glide!)));
+    all.forEach((el) => [el, slipOf(el)].forEach((one) => ours(one).forEach((motion) => motion.cancel())));
+    const next = new Map(all.map((el) => [el.dataset.glide!, spotOf(el, rect)]));
     places.current = next;
-  }, [box, change, from]);
+    if (still) return;
+    const gap = Math.min(40, 700 / all.length);
+    all.forEach((el, i) => {
+      if (first && start.current) {
+        const time = { id: "settle", delay: 160 + i * gap, duration: 780, easing: EASE, fill: "backwards" as const };
+        const from = inPile(el, rect, start.current);
+        el.animate([from, { transform: "none", transformOrigin: from.transformOrigin }], time);
+        const held = { backgroundColor: "var(--aui-surface)", boxShadow: "var(--aui-shadow-card)" };
+        slipOf(el).animate([held, { ...held, offset: 0.55 }, {}], { ...time, easing: "linear" });
+        return;
+      }
+      const to = next.get(el.dataset.glide!)!;
+      const from = seen[i];
+      if (!from || Math.hypot(from.x - to.x, from.y - to.y) < 1) return;
+      el.animate([{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` }, { transform: "none" }], { id: "settle", duration: 340, easing: EASE });
+    });
+  }, [box, change]);
+
+  // Runs after every change, because letting go in the same place also has to glide back
+  useLayoutEffect(() => {
+    const was = dropped.current;
+    dropped.current = null;
+    const el = was && box.current?.querySelector<HTMLElement>(`[data-glide="${CSS.escape(was.id)}"]`);
+    if (!el || isStill()) return;
+    ours(el).forEach((one) => one.cancel());
+    const now = el.getBoundingClientRect();
+    el.animate([{ transform: `translate(${was.x - now.x}px, ${was.y - now.y}px)`, zIndex: 50 }, { transform: "none", zIndex: 50 }], { id: "settle", duration: 300, easing: EASE });
+  });
+  /** Call it first thing in onDrop */
+  return useCallback((drag: Drag) => void (dropped.current = { id: drag.id, x: drag.x - drag.grabX, y: drag.y - drag.grabY }), []);
 }
+

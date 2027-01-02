@@ -19,7 +19,7 @@ import { backToThoughts, byGroup, settleInto, startResult, unfinished, ungroup, 
 import { Groups, type From } from "./gather/groups";
 import { makeGroups } from "./gather/make-groups";
 import { MakeResult } from "./gather/make-result";
-import { intoPile } from "./gather/motion";
+import { intoPile } from "@/components/shared/motion";
 import { ThoughtRow } from "./gather/thought-row";
 
 /** From how many thoughts on it helps to gather them */

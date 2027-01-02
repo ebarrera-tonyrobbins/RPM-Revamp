@@ -20,6 +20,7 @@ export type Drag = {
 /**
  * Drag with a mouse right away, or by touch after a short press, so swiping still scrolls.
  * Spread handle(id) on what can be dragged. Mark places to drop with data-drop="name". Escape cancels.
+ * When what's dragged sits inside a place to drop, put handle() on the whole row, or the lifted row counts as the place.
  * Always offer the same move without dragging: a menu, a button or arrow keys.
  */
 export function useDrag({ onDrop, onMove }: { onDrop: (drag: Drag) => void; onMove?: (drag: Drag) => void }) {

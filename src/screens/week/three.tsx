@@ -9,7 +9,7 @@ import { blocksInWeek } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { CHOICES } from "@/lib/product-choices";
-import { useSettle } from "./gather/motion";
+import { useSettle } from "@/components/shared/motion";
 import { addToTop, placeAt, topOf } from "./three/changes";
 import { FULL } from "./three/others";
 import { Choice, Pick } from "./three/rows";

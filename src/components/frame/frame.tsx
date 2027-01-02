@@ -29,6 +29,13 @@ type Over =
 /** These can open on top of another one, and lead back to it */
 type Above = { kind: "time"; day: Day; start: number | null; slot?: Slot } | { kind: "handoff"; blockId: string; actionId?: string | null; handoffId?: string };
 
+/** Takes the opened Result out of the address and keeps the rest, like the day */
+const dropResult = () => {
+  const now = new URLSearchParams(window.location.search);
+  now.delete("result");
+  window.history.replaceState(null, "", now.size ? `?${now}` : window.location.pathname);
+};
+
 /** The website's own frame: navigation, and the things that open over any page. Tony AI can bring a different one. */
 export function Frame({ children }: { children: ReactNode }) {
   return (
@@ -60,13 +67,13 @@ function Inside({ children }: { children: ReactNode }) {
     if (openedHere.current > 0) {
       openedHere.current--;
       window.history.back();
-    } else window.history.replaceState(null, "", window.location.pathname);
+    } else dropResult();
   }, []);
   useEffect(() => {
     openedHere.current = 0;
   }, [path]);
   useEffect(() => {
-    if (openId && !block) window.history.replaceState(null, "", window.location.pathname);
+    if (openId && !block) dropResult();
   }, [openId, block]);
 
   const welcomed = data.welcomed;

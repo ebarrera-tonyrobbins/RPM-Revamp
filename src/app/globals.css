@@ -290,6 +290,12 @@ body.dragging {
   .phone-end {
     padding-bottom: calc(7rem + env(safe-area-inset-bottom));
   }
+  /* The light stays in the top corner, however long the words get */
+  .lit-card .atmosphere {
+    bottom: auto;
+    height: min(100%, 22rem);
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
   .ui-button.ui-button.ui-button {
     --radius: 999px;
   }

@@ -55,7 +55,7 @@ Plain words, short sentences, as you'd say them to a friend. Sentence case in bu
 | The day in one line | `<DayRibbon>` |
 | Category name, or choosing one | `<CategoryLabel>`, `<CategoryPicker>` |
 | One-minute answers | `<Tip id>` from `@/lib/learn/tips` |
-| Drag, swipe, talk, glide | `useDrag`, `useSwipe`, `useDictation`, `useGlide` |
+| Drag, swipe, talk, glide | `useDrag`, `useSwipe`, `useDictation`, `useSettle` (and `intoPile`) |
 | Empty places | `<EmptyNote>`: what goes here, and one way to start |
 | Buttons, fields, dialogs, menus and so on | `@/components/ui/*` (affectUI, MIT items only). Don't edit these files. |
 

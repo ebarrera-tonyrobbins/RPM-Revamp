@@ -8,7 +8,7 @@ import { Atmosphere } from "./atmosphere";
  */
 export function Lit({ up, full, children, className = "", as: Tag = "section", ...rest }: { up: number; full?: boolean; children: ReactNode; className?: string; as?: "section" | "div" | "header" | "article"; "aria-label"?: string }) {
   return (
-    <Tag className={`lit rounded-card ${className}`} {...rest}>
+    <Tag className={`lit lit-card rounded-card ${className}`} {...rest}>
       <Atmosphere up={up} full={full} />
       {children}
     </Tag>

@@ -12,9 +12,6 @@ import { inSentence } from "@/lib/dates";
 import { Three } from "../three";
 import { topOf } from "./changes";
 
-/** On a phone the light stays in the top right corner, however long the words get */
-const CORNER = "max-md:[&>canvas]:h-80! max-md:[&>canvas]:[mask-image:linear-gradient(black_55%,transparent)]";
-
 /** The one main thing on This Week: the top Results in big words with their why. Before there are any, the way to plan them. */
 export function Top({ week, name, planPath, past, changing, onChanging }: { week: Day; /** "this week", in the middle of a sentence */ name: string; planPath: string; past: boolean; /** The top Results are being chosen right now */ changing: boolean; onChanging: (on: boolean) => void }) {
   const data = useData();
@@ -41,7 +38,7 @@ export function Top({ week, name, planPath, past, changing, onChanging }: { week
     );
   if (top.length)
     return (
-      <Lit up={top.reduce((sum, block) => sum + closeness(block), 0) / top.length} className={`${CORNER} px-5 pt-5 pb-5 md:px-10 md:pt-8 md:pb-8`} aria-label="3 to Thrive">
+      <Lit up={top.reduce((sum, block) => sum + closeness(block), 0) / top.length} className="px-5 pt-5 pb-5 md:px-10 md:pt-8 md:pb-8" aria-label="3 to Thrive">
         <h2 className="flex items-center gap-1 text-label">
           3 to Thrive <Tip id="thrive" />
         </h2>
@@ -107,7 +104,7 @@ function TopResult({ block, number }: { block: Block; number: number }) {
 /** What comes next, before there are top Results. A plan starts from the life they want, so there their own vision is what they read. */
 function Invite({ small, big, children }: { small: string; big: string; children: ReactNode }) {
   return (
-    <Lit up={0.3} className={`${CORNER} px-5 pt-5 pb-6 md:px-10 md:pt-8 md:pb-9`} aria-label={small}>
+    <Lit up={0.3} className="px-5 pt-5 pb-6 md:px-10 md:pt-8 md:pb-9" aria-label={small}>
       <p className="text-label">{small}</p>
       <h2 className="mt-24 line-clamp-6 text-result font-medium tracking-tight text-pretty wrap-anywhere md:mt-5 md:max-w-[62%]">{big}</h2>
       <div className="mt-8">{children}</div>

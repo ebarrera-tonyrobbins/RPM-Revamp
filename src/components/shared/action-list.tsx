@@ -13,7 +13,7 @@ import { update, useData } from "@/lib/data/store";
 import type { Action, Block, Status } from "@/lib/data/types";
 import { duration } from "@/lib/dates";
 import { Icon, Star } from "./icon";
-import { useGlide } from "./motion";
+import { useSettle } from "./motion";
 import { InlineText } from "./text";
 import { useUi } from "./ui-context";
 import { useDrag } from "./use-drag";
@@ -159,7 +159,7 @@ export function ActionList({ block, mustsOnly = false, canAdd = true }: { block:
     },
   });
   const shown = mustsOnly ? block.actions.filter((action) => action.must) : block.actions;
-  useGlide(list, shown.map((action) => action.id).join());
+  useSettle(list, shown.map((action) => action.id).join());
 
   const add = (e: FormEvent) => {
     e.preventDefault();

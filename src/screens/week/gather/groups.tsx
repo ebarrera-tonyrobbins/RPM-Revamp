@@ -7,7 +7,8 @@ import { update } from "@/lib/data/store";
 import type { Day, Group, Thought } from "@/lib/data/types";
 import { addGroup, change } from "./changes";
 import { GroupCard } from "./group-card";
-import { keepFocus, useSettle } from "./motion";
+import { useSettle } from "@/components/shared/motion";
+import { keepFocus } from "./motion";
 import { nameOfGroup } from "./thought-menu";
 import { ThoughtRow } from "./thought-row";
 

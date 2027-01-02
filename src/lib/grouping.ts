@@ -16,7 +16,7 @@ export const LIFE_AREAS: LifeArea[] = [
   { name: "Home", area: "Personal", color: "violet", match: /\b(laundry|clean|cleaning|dishes|groceries|grocery|cook|dinner|house|home|fix|garden|garage|car|trash|repair|kitchen|plumber|paint|declutter|dry cleaning)\b/i },
   { name: "Finances", area: "Personal", color: "gold", match: /\b(tax|taxes|bank|budget|insurance|savings?|invest|debt|loan|credit|bills?|rent|mortgage|accountant|refund)\b/i },
   { name: "Career", area: "Professional", color: "blue", match: /\b(work|boss|client|clients|customers?|meeting|emails?|report|deck|presentation|project|sales|team|interview|deadline|office|invoice|proposal|hire|review|pitch|resume|contract|manager)\b/i },
-  { name: "Me", area: "Personal", color: "sky", match: /\b(massage|read|book|rest|relax|journal|meditate|pray|haircut|nap|music|hobby|vacation|guitar|paint|learn|class|course|flights?|trip|travel)\b/i },
+  { name: "Me", area: "Personal", color: "sky", match: /\b(massage|read|book|rest|relax|journal|meditate|pray|haircut|nap|music|hobby|vacation|guitar|paint|learn|(?<!-)class|course|flights?|trip|travel)\b/i },
 ];
 
 /** A spoken or typed rant, split into separate thoughts */
@@ -58,6 +58,12 @@ export function groupByRules(thoughts: { id: string; text: string }[]): Suggeste
     if (name) found.set(name, [...(found.get(name) ?? []), id]);
     else rest.push(id);
   }
+  // One thought isn't a group
+  for (const [name, ids] of found)
+    if (ids.length < 2) {
+      rest.push(...ids);
+      found.delete(name);
+    }
   const sorted = [...found].sort((a, b) => b[1].length - a[1].length);
   const groups = sorted.slice(0, 4).map(([name, ids]) => ({ name, ids }));
   const loose = [...sorted.slice(4).flatMap(([, ids]) => ids), ...rest];
