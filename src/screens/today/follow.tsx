@@ -14,7 +14,7 @@ import type { Block, Day, Slot } from "@/lib/data/types";
 import { clock, duration } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
 import { bigText, Face, QuietLine } from "./bits";
-import { dayResults, endRough, mustMinutes, nextUp, openMusts, span, standing, whatNow, type Now } from "./day";
+import { dayResults, endRough, mustMinutes, mustsDone, nextUp, openMusts, span, standing, whatNow, type Now } from "./day";
 import { AllReached, Evening, MustsDone, OpenDay } from "./faces";
 import { CheckIns } from "./loose-ends";
 import { MoveTime } from "./move";
@@ -55,7 +55,6 @@ export function Follow({ day, onPlan }: { day: Day; onPlan: () => void }) {
         open={open}
         onOpen={() => setOpen(!open)}
         onPick={(id) => (left.some((block) => block.id === id) ? pick(id) : ui.openResult(id))}
-        onPlan={onPlan}
       />
 
       {rough && left.length > 0 && !resting && (
@@ -152,6 +151,7 @@ function Focus({ now, day, others, onPick }: { now: Exclude<Now, { kind: "nothin
   const gotIt = useGotIt();
   const { block, slot, kind } = now;
   const name = nameOfBlock(block);
+  const done = mustsDone(block);
   return (
     <div className={colorOf(data, block.categoryId)} key={block.id}>
       <Face
@@ -165,11 +165,14 @@ function Focus({ now, day, others, onPick }: { now: Exclude<Now, { kind: "nothin
         }
         actions={
           <>
-            <Button size="lg" onClick={() => gotIt(block.id)}>
-              I got it
+            {/* Before its time starts there's nothing to have got yet, so it stays quiet */}
+            <Button size="lg" className={kind === "passed" ? "" : "max-md:w-full"} variant={kind === "next" && !done ? "secondary" : "primary"} onClick={() => gotIt(block.id)}>
+              I got this Result
             </Button>
-            {slot && <MoveTime block={block} slot={slot} day={day} passed={kind === "passed"} />}
-            {others.length > 0 && <Another blocks={others} onPick={onPick} day={day} />}
+            <div className={`flex flex-wrap items-center gap-2 ${kind === "passed" ? "contents!" : "max-md:-ml-3.5"}`}>
+              {slot && <MoveTime block={block} slot={slot} day={day} passed={kind === "passed"} />}
+              {others.length > 0 && <Another blocks={others} onPick={onPick} day={day} />}
+            </div>
           </>
         }
       >
@@ -186,6 +189,11 @@ function Focus({ now, day, others, onPick }: { now: Exclude<Now, { kind: "nothin
           )}
         </p>
         {block.role && <p className="text-label">You, as {block.role}</p>}
+        {done && (
+          <p role="status" className="settle text-body font-medium">
+            Your musts are done. Did you get it?
+          </p>
+        )}
       </Face>
     </div>
   );

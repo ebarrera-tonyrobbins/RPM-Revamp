@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Lit } from "@/components/shared/lit";
 import { InlineText } from "@/components/shared/text";
 import { Icon } from "@/components/shared/icon";
 import { useDictation } from "@/components/shared/use-dictation";
 import { Button } from "@/components/ui/button";
-import type { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import type { Day } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
@@ -38,19 +38,52 @@ export function useKept(key: string) {
   return [text, keep] as const;
 }
 
-/** A question on the light, answered right where it's asked, by typing or talking */
-export function Ask({ name, small, question, up, answers, foot, next, className }: { /** Keeps what's typed apart from other questions */ name: string; small?: ReactNode; question: string; up?: number; /** The first one is what Enter does */ answers: { label: string; add: (text: string) => void }[]; foot?: ReactNode; /** The next step, once the question is answered */ next?: ReactNode; className?: string }) {
+/** A keyboard is at hand, so a cursor can wait somewhere without covering half a phone */
+const hasKeyboard = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+export const focusOn = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
+
+type AskProps = {
+  /** Keeps what's typed apart from other questions */
+  name: string;
+  small?: ReactNode;
+  question: string;
+  /** The same question in a few words, once there are answers. Then the answers are what's big. */
+  more?: string;
+  up?: number;
+  /** The first one is what Enter does */
+  answers: { label: string; add: (text: string) => void }[];
+  foot?: ReactNode;
+  /** The next step, once the question is answered */
+  next?: ReactNode;
+  /** With a keyboard, the cursor is there from the start */
+  ready?: boolean;
+  className?: string;
+};
+
+/** A question on the light, answered right where it's asked, by typing or talking. The cursor stays for the next answer. */
+export function Ask({ name, small, question, more, up, answers, foot, next, ready = false, className = "" }: AskProps) {
+  const id = useId();
   const [text, setText] = useKept(name);
   const talk = useDictation((heard) => setText(text ? `${text} ${heard}` : capital(heard)));
+  const [first] = useState(ready);
+  useEffect(() => {
+    if (first && hasKeyboard()) document.getElementById(id)?.focus({ preventScroll: true });
+  }, [first, id]);
   const give = (add: (text: string) => void) => {
     if (!text.trim()) return;
     add(text.trim());
     setText("");
+    if (hasKeyboard()) focusOn(id);
   };
+  const size = more ? "text-title font-medium" : bigText(text || question);
   return (
-    <Face small={small} up={up} label={question} className={className} actions={!text.trim() && next}>
-      <div className="flex items-start gap-1 border-b border-white/25 pb-2 [--aui-placeholder:#fff]">
-        <InlineText label={question} placeholder={question} value={text} onChange={setText} onDone={() => give(answers[0].add)} className={`flex-1 ${bigText(text || question)}`} />
+    <Face small={small} up={up} label={question} className={`${more ? "min-h-[10rem]! pt-16! md:min-h-0! md:pt-8!" : ""} ${className}`} actions={!text.trim() && next}>
+      {/* A line to write on, not a field: the cursor and the brighter line show where you are */}
+      <div className={`flex gap-1 border-b border-white/45 pb-2 transition-[border-color,box-shadow] duration-150 focus-within:border-white focus-within:shadow-[0_1px_0_#fff] [&_.inline-text]:bg-transparent! [&_.inline-text]:shadow-none! ${more ? "items-center" : "items-start"}`}>
+        <div className={`group relative min-w-0 flex-1 ${size}`}>
+          {!text && <span aria-hidden="true" className="absolute top-[calc(0.5lh+2px)] -left-1.5 h-[0.9em] w-0.5 -translate-y-1/2 animate-pulse rounded-full bg-white group-focus-within:hidden" />}
+          <InlineText id={id} stay label={question} placeholder={more ?? question} value={text} onChange={setText} onDone={() => give(answers[0].add)} />
+        </div>
         {talk.can && <IconButton variant="ghost" className="shrink-0" aria-pressed={talk.on} label={talk.on ? "Stop listening" : "Say it instead"} icon={<Icon name={talk.on ? "stop" : "mic"} size={18} />} onClick={talk.toggle} />}
       </div>
       {(talk.on || talk.problem) && (
@@ -86,8 +119,42 @@ export function QuietLine({ children, actions }: { children: ReactNode; actions:
 /** Days to move something to, and a way to let it wait */
 export const dayItems = (from: Day, pick: (day: Day | null) => void, now?: Day | null): DropdownMenuItem[] => [
   ...nextDays(from).map((day) => ({ label: capital(inSentence(day)), checked: now === undefined ? undefined : now === day, onSelect: () => pick(day) })),
-  { label: "Let it wait for a day", checked: now === undefined ? undefined : now === null, divider: true, onSelect: () => pick(null) },
+  { label: "Decide the day later", checked: now === undefined ? undefined : now === null, divider: true, onSelect: () => pick(null) },
 ];
+
+/** One of a few plain choices. on is what happens if nobody chooses, or what was chosen. */
+export function Pill({ on, children, ...rest }: { on?: boolean } & React.ComponentPropsWithoutRef<"button">) {
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={`press inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-[22px] px-3.5 py-1.5 text-left text-label wrap-anywhere md:min-h-9 md:rounded-[18px] md:px-3 ${on ? "bg-life-soft font-medium text-ink" : "text-muted shadow-[inset_0_0_0_1px_var(--aui-border)] hover:text-ink"}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Did they get it? That, or where it goes instead. */
+export function GotIt({ name, where, items, onGot, children }: { name: string; where: string; items: DropdownMenuItem[]; onGot: () => void; children?: ReactNode }) {
+  return (
+    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+      <Pill aria-label={`I got it: ${name}`} onClick={onGot}>
+        <span className="font-medium text-ink">I got it</span>
+      </Pill>
+      <DropdownMenu
+        title="With its whole plan"
+        items={items}
+        trigger={({ triggerProps }) => (
+          <Pill on {...triggerProps} aria-label={`${where}: ${name}. Change`}>
+            {where} <Icon name="down" size={12} />
+          </Pill>
+        )}
+      />
+      {children}
+    </div>
+  );
+}
 
 /** Words that open a menu */
 export function MenuWord({ children, className = "", ...rest }: { children: ReactNode; className?: string } & React.ComponentPropsWithoutRef<"button">) {
