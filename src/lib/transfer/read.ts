@@ -57,7 +57,7 @@ export function readText(raw: string, name = ""): Found | Trouble {
   if (/^<(!doctype|html|\?xml)/i.test(text))
     return { title: "This is a page to read", text: "It can't be brought back in. If you saved it from this app, choose the file that ends in .json instead. If you got it from a website, you may have been signed out while it downloaded." };
   const json = /^[[{]/.test(text);
-  if (!json && /\.json$/i.test(name)) return { title: "This file is damaged", text: "It should start with a curly bracket, and it doesn't. Make the file again, and don't open or change it in between." };
+  if (!json && /\.json$/i.test(name)) return { title: "This file is damaged", text: "Its beginning is missing. Make the file again, and bring in the new one without opening it in between." };
   try {
     const found = json ? readJson(JSON.parse(text)) : readTable(text);
     const any = [found.categories, found.projects, found.blocks, found.thoughts, found.wins, found.people, found.slots].some((list) => list.length) || found.vision || found.purpose;

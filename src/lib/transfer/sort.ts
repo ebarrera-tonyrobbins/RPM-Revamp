@@ -77,7 +77,8 @@ export function sortOut(data: Data, found: Found, now: Day = today()): Sorted {
     const file = contentOf(kind, item);
     const here = find(kind, together ?? item.id) ?? (importId ? find(kind, importId) : undefined);
     if (!here) return { fate: known && !together ? "away" : "new", here: null, said: file };
-    if (together) return { fate: "same", here: here.id, said: file };
+    // In the old app handing something off is part of its Result, so a change to that is already told there
+    if (together || (kind === "handoffs" && !own)) return { fate: "same", here: here.id, said: file };
     const isWin = kind === "blocks" && !("actions" in here);
     const now = isWin ? contentOf("wins", here as Of<"wins">) : contentOf(kind, here as Of<K>);
     if (!known) return { fate: !own || now === file ? "same" : "both", here: here.id, said: file };
@@ -122,14 +123,18 @@ export function sortOut(data: Data, found: Found, now: Day = today()): Sorted {
   // The ones without a color of their own keep the one they have here, or get one nobody has
   const colored: Data = { ...base, categories: [...base.categories] };
   const plainly = categories.filter((one) => !own && !factOf(found, "categories", one.item.id).color);
-  for (const one of categories) if (one.fate === "new" && !plainly.includes(one)) colored.categories.push(one.item);
+  for (const one of categories) if (one.fate === "new" && !plainly.includes(one)) colored.categories.push({ ...one.item, archived: false });
   for (const { item, here } of plainly) {
     item.color = base.categories.find((one) => one.id === here)?.color ?? nextColor(colored);
-    colored.categories.push(item);
+    colored.categories.push({ ...item, archived: false });
   }
   const lists = Object.fromEntries((Object.keys(SECTIONS) as Kind[]).map((kind) => [kind, kind === "categories" ? categories : list(kind, found[kind] as never)])) as unknown as Sorted["lists"];
   const lost = (one: One<"blocks"> | One<"projects">) => !one.item.categoryId && (one.place === "open" || one.place === "aside");
-  if (!own && (lists.blocks.some(lost) || lists.projects.some(lost))) lists.categories.push(...list("categories", [newCategory({ id: NO_CATEGORY, name: "Not sorted yet", color: nextColor(colored) })]));
+  if (!own && (lists.blocks.some(lost) || lists.projects.some(lost))) {
+    // It's ours and not in the file, so the file never says anything new about it
+    const [one] = list("categories", [newCategory({ id: NO_CATEGORY, name: "Not sorted yet", color: nextColor(colored) })]);
+    lists.categories.push({ ...one, fate: one.here ? "same" : one.fate });
+  }
 
   const days = [...found.blocks.flatMap((one) => [factOf(found, "blocks", one.id).last, one.achievedOn, factOf(found, "blocks", one.id).last && one.createdOn]), ...found.wins.map((one) => one.day)].filter((day): day is Day => Boolean(day)).sort();
   return { found, base, fresh: isFresh(base), lists, first: days[0] ?? null };

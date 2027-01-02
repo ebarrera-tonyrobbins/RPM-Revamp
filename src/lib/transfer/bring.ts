@@ -343,7 +343,7 @@ export function bringIn(sorted: Sorted, choices: Choices, source: string, now: D
     const actionId = one.item.actionId && (steps.get(`${one.item.blockId}/${one.item.actionId}`) ?? (own ? one.item.actionId : null));
     // The Result was already here, and its actions are its own by now
     if (one.item.actionId && !actionId) continue;
-    const made = () => ({ ...one.item, id: freeId("handoffs", one.item.id), personId, blockId, actionId });
+    const made = () => ({ ...one.item, id: freeId("handoffs", one.item.id), personId, blockId, actionId, ...(!own && { importId: one.item.id }) });
     if (!settledAlready(one, made)) add(one, made());
   }
   for (const one of lists.plans) {
