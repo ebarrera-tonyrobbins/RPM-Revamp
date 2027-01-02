@@ -21,7 +21,7 @@ export const NARROW = "grid grid-cols-7 gap-x-1";
 const sum = (slots: Slot[]) => slots.reduce((all, slot) => all + slot.length, 0);
 
 /** One Result across the week. Wide: its name, then its days. On a phone: its name, with seven round days for the thumb under it. */
-export function ResultHours({ block, board, wide, more }: { block: Block; board: Board; wide: boolean; more?: ReactNode }) {
+export function ResultHours({ block, board, wide, brief, more }: { block: Block; board: Board; wide: boolean; brief?: boolean; more?: ReactNode }) {
   const data = useData();
   const ui = useUi();
   const now = useToday();
@@ -34,8 +34,8 @@ export function ResultHours({ block, board, wide, more }: { block: Block; board:
   const name = (
     <button type="button" onClick={() => ui.openResult(block.id)} className="press -my-1 -ml-2 block min-w-0 flex-1 cursor-pointer rounded-control px-2 py-1 text-left hover:bg-subtle">
       <span className={`line-clamp-2 text-body font-medium text-pretty wrap-anywhere ${block.achievedOn ? "text-muted" : ""}`}>{nameOfBlock(block)}</span>
-      <span className="mt-0.5 line-clamp-3 text-label wrap-anywhere text-muted">{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>
-      {musts > 0 && !block.achievedOn && <span className="mt-0.5 block text-label text-muted">The musts take about {duration(musts)}.</span>}
+      {!brief && <span className="mt-0.5 line-clamp-3 text-label wrap-anywhere text-muted">{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>}
+      {musts > 0 && !brief && !block.achievedOn && <span className="mt-0.5 block text-label text-muted">The musts take about {duration(musts)}.</span>}
     </button>
   );
   const under = (

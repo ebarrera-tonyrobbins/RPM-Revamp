@@ -22,14 +22,14 @@ import { DayShape, useScale } from "./hours/week-shape";
 export function Hours({
   week,
   more,
-  only,
+  brief,
 }: {
   /** Any day in the week, usually its Monday */
   week: Day;
   /** A menu beside each Result, where this is the week's own list of them */
   more?: (block: Block) => ReactNode;
-  /** Which of the week's Results get a row. The days above still add up all of them. */
-  only?: (block: Block) => boolean;
+  /** Results that are already on the page in full, right above. They only need their name here. */
+  brief?: (block: Block) => boolean;
 }) {
   const data = useData();
   const ui = useUi();
@@ -104,8 +104,8 @@ export function Hours({
         ))}
       </div>
       <ul>
-        {blocks.filter((block) => only?.(block) ?? true).map((block) => (
-          <ResultHours key={block.id} block={block} board={board} wide={wide} more={more?.(block)} />
+        {blocks.map((block) => (
+          <ResultHours key={block.id} block={block} board={board} wide={wide} brief={brief?.(block)} more={more?.(block)} />
         ))}
         <Appointments board={board} wide={wide} />
       </ul>

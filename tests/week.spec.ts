@@ -93,7 +93,7 @@ test("thoughts gather into a few groups, and Undo brings the list back", async (
   await page.setViewportSize(size);
   const data = await saved(page);
   expect(data.groups.length).toBeLessThanOrEqual(5);
-  expect(data.groups.find((one) => one.name === "Family")?.categoryId).toBe("family");
+  expect(data.groups.find((one) => one.name === "Keeper of the Family Flame")?.categoryId).toBe("family");
   expect(data.groups.find((one) => one.name === "Home")?.categoryId).toBe("");
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("list", { name: "Captured" }).getByRole("listitem")).toHaveCount(7);

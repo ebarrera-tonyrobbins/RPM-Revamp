@@ -16,6 +16,7 @@ import { Gather } from "./gather";
 import { NewResult } from "./gather/new-result";
 import { Hours } from "./hours";
 import { suggestWeek } from "./plan/which-week";
+import { topOf } from "./three/changes";
 import { More, Outside } from "./three/others";
 import { SetAside } from "./three/set-aside";
 import { Top } from "./three/top";
@@ -78,7 +79,7 @@ export function WeekScreen() {
             <>
               <SectionTitle>Results for {name}</SectionTitle>
               <div className="mt-2">
-                <Hours week={week} more={(block) => !past && !choosing && !block.achievedOn && <More block={block} week={week} name={name} />} />
+                <Hours week={week} brief={(block) => !choosing && topOf(data, week).includes(block)} more={(block) => !past && !choosing && !block.achievedOn && <More block={block} week={week} name={name} />} />
               </div>
               {!past && <NewResult week={week} name={name} />}
             </>
