@@ -38,7 +38,7 @@ export function DayShape({ day, scale: { most, room }, over, compact = false }: 
       </div>
       <div className={`mt-2 text-caption whitespace-nowrap ${day === now ? "font-medium" : "text-muted"}`}>
         {format(day, { weekday: "short" })}
-        <span className={`tabular-nums ${compact ? "sr-only" : ""}`}> {format(day, { day: "numeric" })}</span>
+        <span className={`tabular-nums max-[400px]:sr-only ${compact ? "sr-only" : ""}`}> {format(day, { day: "numeric" })}</span>
       </div>
       <div className={`h-5 text-label font-medium tabular-nums ${day < now ? "text-muted" : ""}`}>
         {total > 0 && (

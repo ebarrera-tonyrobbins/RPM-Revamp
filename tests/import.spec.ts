@@ -346,10 +346,13 @@ test("everything saved here comes back exactly as it was", async ({ page }) => {
   Object.assign(mine.handoffs[0], { message: "Ana,\ncould you?", thanks: "Thank you, Ana.", keepsTime: true });
   mine.handoffs.push({ ...mine.handoffs[0], id: "whole", blockId: "john", actionId: null, keepsTime: undefined, freed: [{ id: "was", kind: "block", blockId: "john", title: "", day: today(), start: 1080, length: 90 }] });
   delete mine.handoffs.at(-1)!.keepsTime;
+  Object.assign(mine.categories[0].oneYear[0], { from: addDays(today(), -40), became: { kind: "project", id: mine.projects[0].id } });
+  Object.assign(mine.categories[0].ninetyDays[0], { from: addDays(today(), -60), gotOn: today() });
+  mine.projects[0].resting = true;
   const file = exportAll(mine);
   expect(file).toMatchObject({ name: `rpm-plans-${today()}.json`, type: "application/json" });
   // The lines inside a category get new ids. Everything else is the same, letter by letter.
-  const plain = (data: Data) => ({ ...data, imports: null, lastSeen: null, knowsRpm: null, categories: data.categories.map((one) => JSON.parse(JSON.stringify(one, (key, value) => (Array.isArray(value) ? value.map((item) => item.text ?? item) : value)))) });
+  const plain = (data: Data) => ({ ...data, imports: null, lastSeen: null, knowsRpm: null, categories: data.categories.map((one) => JSON.parse(JSON.stringify(one, (key, value) => (Array.isArray(value) ? value.map((item) => ({ ...item, id: undefined })) : value)))) });
   const back = into(own(), file.text).data;
   expect(plain(back)).toEqual(plain(mine));
   // And a second time around

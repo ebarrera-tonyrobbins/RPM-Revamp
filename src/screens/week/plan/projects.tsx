@@ -5,7 +5,7 @@ import { Icon } from "@/components/shared/icon";
 import { useUi } from "@/components/shared/ui-context";
 import { Button } from "@/components/ui/button";
 import { makeResult } from "@/lib/data/actions";
-import { colorOf, nameOfBlock, projectBlocks } from "@/lib/data/select";
+import { colorOf, isAside, nameOfBlock, projectBlocks } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Data, Project } from "@/lib/data/types";
 import { format } from "@/lib/dates";
@@ -13,7 +13,7 @@ import { JoinButton } from "./join-button";
 import type { PartProps } from "./parts";
 import { join } from "./week-results";
 
-export const openProjects = (data: Data) => data.projects.filter((project) => !project.achievedOn && project.result.trim());
+export const openProjects = (data: Data) => data.projects.filter((project) => !project.achievedOn && !isAside(data, project) && project.result.trim());
 
 /** Each project with its why, and the smaller Results that could move it this week */
 export function Projects({ week }: PartProps) {

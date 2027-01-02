@@ -9,7 +9,7 @@ import { capture } from "@/lib/data/actions";
 import { newCategory } from "@/lib/data/make";
 import { categoriesOf, colorOf, nextColor, weekThoughts } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import type { Category, Item } from "@/lib/data/types";
+import type { Category, Item, Outcome } from "@/lib/data/types";
 import { today } from "@/lib/dates";
 import { LIFE_AREAS } from "@/lib/grouping";
 import { Catch } from "./catch";
@@ -17,6 +17,8 @@ import { focusOn } from "../hours/focus";
 
 const and = (some: string[]) => new Intl.ListFormat("en-US").format(some);
 const words = (items: Item[]) => items.map((item) => item.text.trim()).filter(Boolean);
+/** What they already got isn't ahead of them anymore */
+const ahead = (outcomes: Outcome[]) => outcomes.filter((one) => !one.gotOn);
 
 /** Stage 2. Every part of life in the person's own words, with one open line for whatever comes to mind. */
 export function Categories() {
@@ -44,8 +46,8 @@ export function Categories() {
 function OneCategory({ category }: { category: Category }) {
   const data = useData();
   const roles = words(category.roles);
-  const year = words(category.oneYear);
-  const quarter = words(category.ninetyDays);
+  const year = words(ahead(category.oneYear));
+  const quarter = words(ahead(category.ninetyDays));
   const line = `catch-${category.id}`;
   const mine = weekThoughts(data, today()).filter((thought) => thought.categoryId === category.id).reverse();
   const keep = (text: string) => update((draft) => capture(draft, [text], null, category.id));

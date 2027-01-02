@@ -1,8 +1,7 @@
-import { closeness, projectBlocks } from "@/lib/data/select";
+import { closeness, isAside, projectBlocks } from "@/lib/data/select";
 import type { Action, Block, Data, Day, Handoff, Project, Slot } from "@/lib/data/types";
 import { format, minuteNow } from "@/lib/dates";
 import { isBack, outNow } from "@/screens/leverage/handoffs";
-import { isAside } from "@/screens/life/changes";
 
 /*
  * Questions about a project. It keeps three kinds of things:

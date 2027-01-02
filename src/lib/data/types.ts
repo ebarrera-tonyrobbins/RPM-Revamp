@@ -78,6 +78,8 @@ export type Project = {
   achievedOn: Day | null;
   /** What came out of their head for it and has no place yet. It becomes part of its smaller Results. */
   ideas: Action[];
+  /** Set aside, out of the way without being reached */
+  resting?: boolean;
   importId?: string;
 };
 

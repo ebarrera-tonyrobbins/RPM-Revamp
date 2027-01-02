@@ -18,7 +18,7 @@ export function JournalScreen() {
   const params = useSearchParams();
   const back = params.get("back");
   if (back) return <LookBack key={`${back}-${params.get("part")}`} span={back} part={params.get("part") ?? ""} />;
-  return <Days at={params.get("day")} writing={params.has("write")} />;
+  return <Days key={params.get("day") ?? ""} at={params.get("day")} writing={params.has("write")} />;
 }
 
 const STEP = 14;

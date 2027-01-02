@@ -198,7 +198,7 @@ test("changing their mind about the word, or naming their own", async ({ page })
 test("people who know RPM check their categories and go straight to the week", async ({ page }) => {
   await start(page);
   await press(page, "I already know RPM");
-  await press(page, "Family");
+  await page.getByRole("button", { name: "Family", exact: true }).click();
   await page.getByRole("button", { name: "Career" }).click();
   await field(page, "Category").first().fill("Keeper of the Flame");
   await field(page, "Add a category").fill("Magnificent Mind");

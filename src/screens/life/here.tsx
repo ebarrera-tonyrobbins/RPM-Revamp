@@ -6,12 +6,11 @@ import { useUi } from "@/components/shared/ui-context";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { makeResult } from "@/lib/data/actions";
-import { blocksInWeek, nameOfBlock } from "@/lib/data/select";
+import { blocksInWeek, isAside, nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Category, Data } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
 import { dateOf, entriesOf, type Entry } from "@/screens/journal/entries";
-import { isAside } from "./changes";
 import { openIn, quietLately } from "./parts";
 import { Row } from "./row";
 

@@ -77,6 +77,9 @@ export const projectBlocks = (data: Data, project: Project) => data.blocks.filte
 export const isFree = (data: Data, day: Day, start: number, length: number, except?: string) =>
   slotsOn(data, day).every((slot) => slot.id === except || slot.start === null || start + length <= slot.start || start >= slot.start + slot.length);
 
+/** A project that was set aside. Working on one of its Results again is enough to bring it back. */
+export const isAside = (data: Data, project: Project) => Boolean(project.resting) && !projectBlocks(data, project).some((block) => !block.achievedOn && !block.resting);
+
 /** Someone who has a whole Result right now, or was asked to take it */
 export const handedOver = (data: Data, blockId: string) => data.handoffs.find((one) => one.blockId === blockId && one.actionId === null && one.status !== "done");
 /** "With Ana", or "Asking Ana" until she said yes */

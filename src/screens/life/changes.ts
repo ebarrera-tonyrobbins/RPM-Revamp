@@ -1,5 +1,5 @@
 import { removeBlock, rest } from "@/lib/data/actions";
-import { categoriesOf, findCategory, projectBlocks } from "@/lib/data/select";
+import { categoriesOf, findCategory, isAside, projectBlocks } from "@/lib/data/select";
 import type { Block, Category, Data, Project } from "@/lib/data/types";
 import { openIn } from "./parts";
 
@@ -9,12 +9,9 @@ const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLow
 
 /* ---- Away, and back ---- */
 
-/** Says that something was set aside together with its part of life, so it can come back with it. Kept with what was seen, because projects have no place for it yet. */
+/** Says that something was set aside together with its part of life, so it can come back with it. */
 const withKey = (categoryId: string, id: string) => `with-${categoryId}-${id}`;
 const wentWith = (data: Data, categoryId: string, id: string) => data.seen.includes(withKey(categoryId, id));
-
-/** A project that was set aside with its part of life. Working on it again is enough to bring it back. */
-export const isAside = (data: Data, project: Project) => wentWith(data, project.categoryId, project.id) && !projectBlocks(data, project).some((block) => !block.achievedOn && !block.resting);
 
 /** What would keep running if the part of life were put away */
 export const runningIn = (data: Data, categoryId: string): { results: Block[]; projects: Project[] } => ({
@@ -30,6 +27,7 @@ export function putAway(draft: Data, id: string, everything: boolean) {
   if (!everything) return;
   draft.seen.push(...[...results, ...projects].map((one) => withKey(id, one.id)));
   results.forEach((block) => rest(draft, block.id));
+  for (const project of draft.projects) if (projects.some((one) => one.id === project.id)) project.resting = true;
 }
 
 /** What was set aside with it comes back too. Anything set aside on its own stays there. */
@@ -38,10 +36,13 @@ export function bringBack(draft: Data, id: string) {
   if (!found) return;
   found.archived = false;
   for (const block of draft.blocks) if (block.resting && wentWith(draft, id, block.id)) block.resting = false;
+  for (const project of draft.projects) if (wentWith(draft, id, project.id)) project.resting = false;
   draft.seen = draft.seen.filter((key) => !key.startsWith(withKey(id, "")));
 }
 export const bringProjectBack = (draft: Data, project: Project) => {
   for (const block of projectBlocks(draft, project)) if (wentWith(draft, project.categoryId, block.id)) block.resting = false;
+  const found = draft.projects.find((one) => one.id === project.id);
+  if (found) found.resting = false;
   draft.seen = draft.seen.filter((key) => key !== withKey(project.categoryId, project.id));
 };
 

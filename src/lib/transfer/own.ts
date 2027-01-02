@@ -49,6 +49,20 @@ export function addOwn(found: Found, file: Raw) {
     one.freed = rows(row.freed).map(slotFrom);
     if (isRow(row.before)) one.before = before(row.before);
   }
+  const categories = from(file.categories);
+  for (const one of found.categories) {
+    const more = rows(categories.get(one.id)?.outcomes);
+    for (const item of [...one.oneYear, ...one.ninetyDays]) {
+      const at = more.findIndex((row) => asText(row.text) === item.text);
+      if (at < 0) continue;
+      const [{ from: since, gotOn, became }] = more.splice(at, 1);
+      if (asDay(since)) item.from = asDay(since)!;
+      if (asDay(gotOn)) item.gotOn = asDay(gotOn)!;
+      if (isRow(became) && (became.kind === "project" || became.kind === "result")) item.became = { kind: became.kind, id: asText(became.id) };
+    }
+  }
+  const projects = from(file.projects);
+  for (const one of found.projects) if (projects.get(one.id)?.resting === true) one.resting = true;
   const thoughts = from(file.captured);
   for (const one of found.thoughts) {
     const row = thoughts.get(one.id) ?? {};

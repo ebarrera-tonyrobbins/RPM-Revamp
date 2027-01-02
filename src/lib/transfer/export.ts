@@ -1,4 +1,4 @@
-import type { Data, Slot } from "../data/types";
+import type { Category, Data, Slot } from "../data/types";
 import { today } from "../dates";
 import { FORMAT, FORMAT_VERSION, SECTIONS, THIS_APP, type Kind, type Made } from "./format";
 
@@ -12,9 +12,12 @@ const thin = (row: object): Row => Object.fromEntries(Object.entries(row).filter
 const texts = (items: { text: string }[]) => items.map((item) => item.text);
 const time = (slot: Slot): Row => thin({ ...slot, start: slot.start === null ? null : hour(slot.start) });
 
+/** What only this app knows about what they want in a year or in 90 days: since when, what it became, and when they got it */
+const outcomes = (one: Category) => [...one.oneYear, ...one.ninetyDays].filter((item) => item.from || item.gotOn || item.became).map(({ text, from, gotOn, became }) => thin({ text, from, gotOn, became }));
+
 /** The few fields a file writes in its own way */
 const WRITE: { [K in Kind]?: (one: Data[K][number]) => object } = {
-  categories: (one) => ({ ...one, roles: texts(one.roles), thrive: texts(one.thrive), resources: texts(one.resources), oneYear: texts(one.oneYear), ninetyDays: texts(one.ninetyDays) }),
+  categories: (one) => ({ ...one, roles: texts(one.roles), thrive: texts(one.thrive), resources: texts(one.resources), oneYear: texts(one.oneYear), ninetyDays: texts(one.ninetyDays), outcomes: outcomes(one) }),
   projects: (one) => ({ ...one, ideas: one.ideas.map(thin) }),
   blocks: ({ resting, ...one }) => ({ ...one, setAside: resting, actions: one.actions.map((action) => thin({ ...action, status: action.status === "open" ? "" : action.status })), freed: one.freed.map(time) }),
   thoughts: ({ resting, ...one }) => ({ ...one, setAside: resting }),

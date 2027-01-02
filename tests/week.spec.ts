@@ -9,7 +9,7 @@ import { fitsAcross, open, saved } from "./helpers";
 const monday = mondayOf(today());
 const thought = (page: Page, text: string) => page.getByRole("button", { name: `${text}. Change the words` });
 const group = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
-const field = (page: Page, name: RegExp) => page.getByRole("textbox", { name });
+const field = (page: Page, name: RegExp | string) => page.getByRole("textbox", { name });
 const plan = async (page: Page, week = monday) => (await saved(page)).weeks[week];
 
 /** The sample, with two groups already made */

@@ -451,7 +451,7 @@ test("work that someone else has doesn't ask for time. It says who has it, and l
   const mine = newAction("Taste the cake", { must: true, minutes: 30 });
   const hers = newAction("Order the flowers", { must: true, minutes: 90, status: "leveraged" });
   data.blocks = [newBlock({ id: "k0", projectId: "wedding", result: "Everyone eats well", purpose: "We're all at the table.", actions: [mine, hers] })];
-  data.handoffs = [{ id: "h", personId: "ana", blockId: "k0", actionId: hers.id, why: "", due: null, checkIns: [{ id: "c", day: addDays(today(), 1), done: false }], status: "asked", createdOn: today() }];
+  data.handoffs = [{ id: "h", personId: "ana", blockId: "k0", actionId: hers.id, why: "", due: null, checkIns: [{ id: "c", day: addDays(today(), 1), done: false }], status: "agreed", createdOn: today() }];
   await open(page, "/projects/wedding", data);
   const next = page.getByRole("region", { name: "Next" });
   // Only the half hour that's still theirs, not Ana's hour and a half
