@@ -1,0 +1,70 @@
+# Build plan: the first complete draft
+
+One working draft of the whole product, on branch `build/full-draft`. Started January 1, 2027. A new session can pick up from here: read this file, then the newest entry in the log at the end.
+
+**Status words:** not started, building, in review, done. "Done" means it passed the checks at the bottom.
+
+## What existed at the start (PR 5)
+
+| Area | What was there | What was missing |
+|---|---|---|
+| Today | One Result with its why and plan, a day calendar, a musts filter, a one-step close of the day | Morning planning, picture it done, a real rough-day mode, settling each open action, a day that was never planned |
+| This Week | Captured list, grouping by keyword, 3 to Thrive, hours by day, week calendar | The guided weekly plan, drag to group, month view, last week's wins and misses |
+| Results | Result, Purpose, role, actions, musts, minutes, Block Time | Check-ins and hand-off, who it's for, reorder, keyboard and touch dragging |
+| Projects | List and detail with smaller Results | Musts among its Results, reusable plans, finishing a project |
+| My Life | Vision, purpose, categories with five fields | 3 to Thrive and resources per category, several outcomes, archive, color choice |
+| Journal | Wins and magic moments | Looking back over a season or year |
+| First visit | Six steps, one question per screen | Still feels like a form. No path for people who know RPM. |
+| Everywhere | Capture by typing, one-step undo | Dictation, search, Learn RPM, settings, AI, import, dark mode, browser tests |
+
+## Decisions made while planning
+
+- **No side panels.** Today, This Week and Projects each had a fixed left column, which is the sidebar layout Esteban rejected. Every page becomes one main column. What used to sit in the side panel is one tap away.
+- **One light per screen.** The colored light behind a Result stays, but only behind the one thing that matters most on that screen. Everything else is quiet.
+- **No paper tickets.** The notched tickets and the tear-off stub go. They lean toward the paper look that was rejected.
+- **Real addresses.** Pages move from `#today` to `/today`, so Back, links and reload work the way people expect.
+- **Screens don't know about the frame.** Screens live in `src/screens/`, the navigation around them in `src/components/frame/`. Tony AI can supply its own frame later.
+
+## Who owns which files
+
+| Files | Owner |
+|---|---|
+| `src/lib/**`, `src/styles/**`, `src/app/**`, `src/components/ui/**`, `src/components/shared/**`, `src/components/frame/**`, `docs/**`, `package.json` | Lead only. A builder who needs a change here asks. |
+| `src/screens/<area>/**`, `tests/<area>*.spec.ts` | The builder of that area |
+
+## Stages
+
+| # | Stage | Parts | Status |
+|---|---|---|---|
+| 0 | Foundation | Data shapes, data layer, tokens with dark mode, shared components, frame, addresses, browser tests | building |
+| 1 | Daily loop | Capture, Result opened in full, Today, morning planning, rough day, close the day | not started |
+| 2 | Weekly loop | Everything captured, grouping, guided weekly plan, 3 to Thrive, calendar with day, week and month | not started |
+| 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | not started |
+| 4 | Life and proof | My Life, Projects, Leverage, Journal | not started |
+| 5 | AI | Server route, every step with a by-hand version | not started |
+| 6 | Around it | Import, settings, Learn RPM, search | not started |
+| 7 | Polish | Motion, dark mode, accessibility, empty, error, offline, back after a month | not started |
+
+## Open questions and their defaults
+
+Each default is one value in `src/lib/product-choices.ts`.
+
+| Question | Default |
+|---|---|
+| What does Today show during the day? | One Result at a time, with the whole day one tap away |
+| Do groups show their category? | Yes, a small label |
+| How do people who know RPM get in? | Their own path, straight to planning the week |
+| Are Projects a main page from the start? | Yes |
+| When do people create an account? | After their first Result |
+
+## A stage is done when
+
+- It works from start to finish at 1440, 768, 390 and 320 pixels wide, by mouse, touch and keyboard.
+- Someone has looked at the real screens.
+- Type check, lint and build pass, and the main flows have browser tests.
+- Text is easy to read against its background, and nothing typed is lost on reload.
+- A separate reviewer has checked the method against the course files and used the screens as a first-time user.
+
+## Log
+
+- **January 1, 2027:** Plan written. Foundation started.

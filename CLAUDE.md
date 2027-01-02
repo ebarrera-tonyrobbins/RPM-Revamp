@@ -8,9 +8,11 @@
 This is a long-running effort with no fixed end date. It's separate from the RPM-in-Tony-AI integration (repo `RPM-TonyAI`). Nothing here is an approved brief. Scope is still being decided.
 
 ## Current focus
-- **Frontend only, for now.** Use mock data. Shape it like the real RPM data model will likely be (categories, blocks, Results, Purpose, actions, Block Time, completion marks) so a real database can replace it later. No backend, auth, or API work yet.
+- **The whole product, as one working first draft** (Esteban, January 1, 2027). The plan and the status of every part are in [docs/build-plan.md](docs/build-plan.md). Read it before starting work.
+- **No accounts, database or live calendar yet.** Everything saves in the browser, behind one data layer (`src/lib/data/`) that a real database can replace. Account and calendar screens exist and say they aren't connected. Use invented sample data only.
+- **AI is real but optional, and local only.** It runs through a server route with `ANTHROPIC_API_KEY` from `.env.local`. Without a key the app uses simple built-in rules and says so. Don't deploy the AI route publicly until there are accounts and spending limits.
 - **Responsive from the start.** One app that works on desktop and mobile. Design and check each screen at both sizes.
-- **Build order follows the user's journey from the beginning.** Start with first run and setup (including categories), then capture, chunking, blocks, the calendar and Block Time, and the weekly review. Don't jump ahead.
+- **Build order:** the daily loop, the weekly loop, the first visit, then My Life, Projects, Leverage and Journal, then AI, then import, settings, Learn RPM and search, then polish. Each stage works from start to finish before the next one depends on it.
 
 ## Stack (proposed default, not final)
 - **Next.js** (App Router) with **TypeScript**, deployed on **Vercel**.
