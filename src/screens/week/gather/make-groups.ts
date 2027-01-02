@@ -1,15 +1,41 @@
+import { aiGroups } from "@/lib/ai/groups";
 import { categoriesOf } from "@/lib/data/select";
 import type { Category, Data, Thought } from "@/lib/data/types";
-import { areaOf, groupByRules, LIFE_AREAS } from "@/lib/grouping";
+import { areaOf, groupByRules, LIFE_AREAS, LOOSE, MOST } from "@/lib/grouping";
 
 /** A group before it's saved. ids are the thoughts that belong together. */
-export type Made = { name: string; ids: string[]; categoryId: string };
+export type Made = { name: string; ids: string[]; categoryId: string; /** Claude made it */ ai?: boolean; /** A common part of life they have no category for yet */ area?: string };
 
-/**
- * Makes groups out of thoughts. This is the one place to swap when AI does it: same thoughts in, same groups out.
- * It can take its time, and if it throws, nothing has changed yet.
- */
-export async function makeGroups(data: Data, thoughts: Thought[]): Promise<Made[]> {
+/** Makes groups out of thoughts. Claude does it when it's on, and the simple rules do when it isn't, when it's slow, or when nobody wants to wait. */
+export async function makeGroups(data: Data, thoughts: Thought[], signal?: AbortSignal): Promise<Made[]> {
+  return (await byMeaning(data, thoughts, signal)) ?? byRules(data, thoughts);
+}
+
+async function byMeaning(data: Data, thoughts: Thought[], signal?: AbortSignal): Promise<Made[] | null> {
+  const categories = categoriesOf(data).filter((category) => category.name.trim());
+  const there = data.groups.filter((group) => group.name !== LOOSE).map((group) => ({ name: group.name || "No name yet", thoughts: data.thoughts.filter((thought) => thought.groupId === group.id) }));
+  // Gathering everything again starts from nothing. Only a few new ones can join what's there.
+  const joining = thoughts.every((thought) => !thought.groupId) ? there : [];
+  const groups = await aiGroups(
+    {
+      thoughts: thoughts.map((thought) => thought.text),
+      categories: categories.map((category) => ({ name: category.name, about: [category.vision, ...category.thrive.map((one) => one.text)].filter(Boolean).join(" ").slice(0, 1500) })),
+      there: joining.map((group) => ({ name: group.name, thoughts: group.thoughts.map((thought) => thought.text) })),
+    },
+    { signal, most: MOST },
+  );
+  if (!groups) return null;
+  const made = groups.map(({ name, joins, category, area, thoughts: at }): Made => {
+    const ids = at.map((i) => thoughts[i].id);
+    return joins === null ? { name, ids, categoryId: category === null ? "" : categories[category].id, ai: true, area } : { name: joining[joins].name, ids, categoryId: "" };
+  });
+  const taken = new Set(made.flatMap((group) => group.ids));
+  const rest = thoughts.filter((thought) => !taken.has(thought.id)).map((thought) => thought.id);
+  return rest.length ? [...made, { name: LOOSE, ids: rest, categoryId: "" }] : made;
+}
+
+/** The simple rules: thoughts about the same part of life go together */
+export function byRules(data: Data, thoughts: Thought[]): Made[] {
   // Two or more captured for the same category already belong together
   const own = categoriesOf(data)
     .map((category) => ({ name: category.name, categoryId: category.id, ids: thoughts.filter((thought) => thought.categoryId === category.id).map((thought) => thought.id) }))

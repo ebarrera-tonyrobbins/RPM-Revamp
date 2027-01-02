@@ -2,6 +2,7 @@
 
 import { useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
+import { useWait } from "@/components/shared/ai";
 import { intoPile, isStill } from "@/components/shared/motion";
 import { getData, say, update } from "@/lib/data/store";
 import type { Data, Thought } from "@/lib/data/types";
@@ -20,8 +21,9 @@ type Round = { n: number; pile: { x: number; y: number } | null };
  * Thoughts pull into a pile, and the pile settles into groups. section is what scrolls into view, stage is where the thoughts move.
  * Put GatherStyle and the two data attributes on the section.
  */
-export function useGathering(section: RefObject<HTMLElement | null>, stage: RefObject<HTMLElement | null>, make: (data: Data, thoughts: Thought[]) => Promise<Made[]> = makeGroups) {
+export function useGathering(section: RefObject<HTMLElement | null>, stage: RefObject<HTMLElement | null>, make: (data: Data, thoughts: Thought[], signal?: AbortSignal) => Promise<Made[]> = makeGroups) {
   const [piling, setPiling] = useState(false);
+  const { slow, during, skip } = useWait();
   /** Each time everything is gathered, the groups start over. pile is where their thoughts come from, while they settle. */
   const [round, setRound] = useState<Round>({ n: 0, pile: null });
 
@@ -31,7 +33,7 @@ export function useGathering(section: RefObject<HTMLElement | null>, stage: RefO
     setPiling(fresh);
     if (fresh && outOfSight(section.current!)) section.current!.scrollIntoView({ behavior: isStill() ? "auto" : "smooth" });
     try {
-      const [made, pile] = await Promise.all([make(getData()!, thoughts), fresh ? intoPile(stage.current) : null]);
+      const [made, pile] = await Promise.all([during((signal) => make(getData()!, thoughts, signal)), fresh ? intoPile(stage.current) : null]);
       // In one go, so the groups start where the pile is
       flushSync(() => {
         update(
@@ -53,7 +55,7 @@ export function useGathering(section: RefObject<HTMLElement | null>, stage: RefO
       setPiling(false);
     }
   };
-  return { piling, round, gather, marks: { "data-piling": piling || undefined, "data-settling": round.pile ? true : undefined } };
+  return { piling, round, gather, /** Claude is taking a moment. skip goes on with the simple rules. */ slow, skip, marks: { "data-piling": piling || undefined, "data-settling": round.pile ? true : undefined } };
 }
 
 /*
@@ -66,6 +68,11 @@ const css = `
 .gather:is([data-piling], [data-settling]) { margin-inline: -12px; padding-inline: 12px; overflow-x: clip; }
 .gather:is([data-piling], [data-settling]) .row { border-color: transparent; }
 .gather:is([data-piling], [data-settling]) .extra { opacity: 0; }
+html:not([data-motion="still"]) [data-piling] .slip { animation: waiting 1.8s 0.9s ease-in-out infinite alternate; }
+[data-piling] li:nth-child(3n) .slip { animation-delay: 1.3s; }
+[data-piling] li:nth-child(3n + 1) .slip { animation-delay: 1.7s; }
+@keyframes waiting { to { transform: translateY(-5px) rotate(0.6deg); } }
+@media (prefers-reduced-motion: reduce) { [data-piling] .slip { animation: none !important; } }
 [data-piling] .arriving { opacity: 0; transition: opacity 0.2s; }
 [data-settling] .arriving { animation: arriving 0.5s 0.25s var(--rpm-ease) backwards; }
 @keyframes arriving { from { opacity: 0; } }

@@ -16,8 +16,8 @@ export function pickPart(draft: Data, name: string, part?: Pick<Category, "area"
 }
 
 /** What they wrote becomes separate thoughts */
-export function split(draft: Data) {
-  capture(draft, pieces(draft.words));
+export function split(draft: Data, thoughts = pieces(draft.words)) {
+  capture(draft, thoughts);
   draft.words = "";
 }
 /** Out, at any moment. What they wrote goes where the app keeps such things. */
@@ -34,8 +34,8 @@ export function pickUp(draft: Data) {
 }
 
 /** The same groups as everywhere. When nothing clearly belongs together, what sounds like the part of life they picked starts one. */
-export const makeFirstGroups = (category: Category) => async (data: Data, thoughts: Thought[]): Promise<Made[]> => {
-  const made = await makeGroups(data, thoughts);
+export const makeFirstGroups = (category: Category) => async (data: Data, thoughts: Thought[], signal?: AbortSignal): Promise<Made[]> => {
+  const made = await makeGroups(data, thoughts, signal);
   const first = (group: Made) => Number(group.categoryId === category.id);
   if (made.some((group) => group.name !== LOOSE)) return [...made].sort((a, b) => Number(a.name === LOOSE) - Number(b.name === LOOSE) || first(b) - first(a));
   const near = thoughts.filter((thought) => likeCategory(data, areaOf(thought.text)?.name ?? "") === category.id);
@@ -48,7 +48,8 @@ export const makeFirstGroups = (category: Category) => async (data: Data, though
 export function giveCategory(draft: Data, groupId: string) {
   const group = draft.groups.find((one) => one.id === groupId);
   if (!group || group.categoryId) return;
-  if (LIFE_AREAS.some((one) => one.name === group.name)) group.categoryId = addCommon(draft, group.name);
+  const area = group.area || group.name;
+  if (LIFE_AREAS.some((one) => one.name === area)) group.categoryId = addCommon(draft, area);
 }
 
 export type When = { day: Day; start: number | null };

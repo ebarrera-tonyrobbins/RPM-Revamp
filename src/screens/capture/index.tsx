@@ -8,6 +8,7 @@ import { useDictation } from "@/components/shared/use-dictation";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
+import { splitByMeaning } from "@/lib/ai/split";
 import { capture } from "@/lib/data/actions";
 import { item } from "@/lib/data/make";
 import { quietly, update, useData } from "@/lib/data/store";
@@ -22,6 +23,8 @@ export type CaptureSheetProps = { day?: string; onClose: () => void };
 /** One quiet line under the writing, with at most one thing to do about it */
 type Note = { text: string; label?: string; run?: () => void };
 const SEEN = "dictation";
+/** All of them are still there, with the same words */
+const untouched = (now: Item[], rows: Item[]) => rows.every((row) => now.some((one) => one.id === row.id && one.text === row.text));
 const count = (n: number) => `${n} ${n === 1 ? "thought" : "thoughts"}`;
 
 /** Empties a full head. Each line becomes a thought above the cursor, and the cursor is always ready for the next one. */
@@ -51,22 +54,39 @@ export function CaptureSheet({ day: opened, onClose }: CaptureSheetProps) {
     field.current?.scrollIntoView({ block: "nearest" });
   }, [rows.length, writing, room?.height]);
 
+  const latest = useRef(rows);
+  useEffect(() => void (latest.current = rows), [rows]);
+  const gone = useRef<AbortController | null>(null);
+  useEffect(() => {
+    const here = (gone.current = new AbortController());
+    return () => here.abort();
+  }, []);
+  /** Other rows in the same place, unless they were changed in the meantime */
+  const swap = (from: Item[], to: Item[]) => setRows((now) => (untouched(now, from) ? now.flatMap((row) => (row.id === from[0].id ? to : from.some((one) => one.id === row.id) ? [] : [row])) : now));
+
   /** What's written becomes rows, and the cursor is free again */
   function settle(whole: string) {
     const made = pieces(whole).map(item);
     if (!made.length) return;
     setRows((before) => [...before, ...made]);
     const split = made.length > 1 && !whole.trim().includes("\n");
-    const ids = made.map((row) => row.id);
     setNote(
       split
         ? {
             text: `That became ${count(made.length)}.`,
             label: "Keep it as one",
-            run: () => setRows((now) => now.flatMap((row) => (row.id === ids[0] ? [{ ...row, text: whole.trim() }] : ids.includes(row.id) ? [] : [row]))),
+            run: () => swap(made, [item(whole.trim())]),
           }
         : null,
     );
+    // The simple split is there right away. If Claude reads it differently, that's only used while nobody has touched these.
+    splitByMeaning(whole, gone.current?.signal).then((thoughts) => {
+      if (!thoughts || thoughts.join("\n") === made.map((row) => row.text).join("\n")) return;
+      const better = thoughts.map(item);
+      if (!untouched(latest.current, made)) return;
+      swap(made, better);
+      setNote({ text: `Claude read that as ${count(better.length)}.`, label: "Put it back", run: () => swap(better, made) });
+    });
   }
   const type = (value: string) => {
     const done = value.includes("\n") || (pasted.current && !text && pieces(value).length > 1);

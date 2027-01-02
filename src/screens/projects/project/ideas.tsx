@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { AiInvite, Reading, useWait } from "@/components/shared/ai";
 import { Icon } from "@/components/shared/icon";
 import { intoPile, isStill } from "@/components/shared/motion";
 import { SectionTitle } from "@/components/shared/text";
@@ -36,6 +37,7 @@ export function Ideas({ project, shaping, onShaping, main, children }: { project
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [piling, setPiling] = useState(false);
+  const { slow, during, skip } = useWait();
   /** Loose thoughts that were already looked at, so there's no point in offering it again */
   const [tried, setTried] = useState<string[]>([]);
   /** Each time thoughts are gathered, the groups start over. pile is where the thoughts come from while they settle. */
@@ -51,7 +53,7 @@ export function Ideas({ project, shaping, onShaping, main, children }: { project
     if (fresh && section.current!.getBoundingClientRect().top > window.innerHeight * 0.3) section.current!.scrollIntoView({ behavior: isStill() ? "auto" : "smooth" });
     try {
       const now = partsOf(getData()!, project, shaping);
-      const [made, pile] = await Promise.all([makeGroups(again ? [...now.ideas, ...now.groups.flatMap((group) => group.actions)] : now.ideas, again ? [] : now.groups), fresh ? intoPile(stage.current) : null]);
+      const [made, pile] = await Promise.all([during((signal) => makeGroups(again ? [...now.ideas, ...now.groups.flatMap((group) => group.actions)] : now.ideas, again ? [] : now.groups, project, signal)), fresh ? intoPile(stage.current) : null]);
       const placed = new Set([...made.groups.flat(), ...made.joins.flatMap((one) => one.ids)]);
       if (!placed.size) say("Nothing here clearly belongs together. Start a group and move thoughts into it.");
       // In one go, so the groups start where the pile is
@@ -116,12 +118,14 @@ export function Ideas({ project, shaping, onShaping, main, children }: { project
       </SectionTitle>
       {main && !total && <p className="text-label text-pretty text-muted">Empty your head. Every thought, in any order. They become a few Results in a moment.</p>}
 
+      {ideas.length >= ENOUGH && !groups.length && <AiInvite className="pt-1" />}
       <AddIdea projectId={project.id} first={!total} />
       <div ref={stage}>
         {groups.length > 0 && <Count total={total} groups={groups.length} loose={ideas.length} />}
         <Groups key={round.n} box={stage} project={project} ideas={ideas} groups={groups} shaping={shaping} onShaping={onShaping} pile={round.pile} />
       </div>
       {children}
+      {slow && <Reading onSkip={skip} />}
     </section>
   );
 }

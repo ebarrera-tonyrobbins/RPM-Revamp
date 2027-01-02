@@ -1,4 +1,5 @@
-import type { Action, Block } from "@/lib/data/types";
+import { aiGroups } from "@/lib/ai/groups";
+import type { Action, Block, Project } from "@/lib/data/types";
 import { groupByRules, LOOSE } from "@/lib/grouping";
 
 /*
@@ -29,9 +30,19 @@ export type Made = { groups: string[][]; joins: { to: string; ids: string[] }[] 
 
 /**
  * At most five groups of two or more. Whatever fits nowhere isn't in any of them.
- * This is the one place to swap when AI does it. If it throws, nothing has changed yet.
+ * Claude does it when it's on, and the simple rules do when it isn't, when it's slow, or when nobody wants to wait.
  */
-export async function makeGroups(ideas: Action[], there: Block[] = []): Promise<Made> {
+export async function makeGroups(ideas: Action[], there: Block[], project: Project, signal?: AbortSignal): Promise<Made> {
+  const found = await aiGroups(
+    { thoughts: ideas.map((idea) => idea.text), there: there.map((group) => ({ name: group.result || "No name yet", thoughts: group.actions.map((action) => action.text) })), project: [project.result, project.purpose].filter(Boolean).join(". ").slice(0, 2000) || "A project without a name yet" },
+    { signal, most: MOST },
+  );
+  if (!found) return byRules(ideas, there);
+  const idsOf = (at: number[]) => at.map((i) => ideas[i].id);
+  return { groups: found.filter((one) => one.joins === null).map((one) => idsOf(one.thoughts)), joins: found.filter((one) => one.joins !== null).map((one) => ({ to: there[one.joins!].id, ids: idsOf(one.thoughts) })) };
+}
+
+export function byRules(ideas: Action[], there: Block[] = []): Made {
   let rest = ideas;
   const joins: Made["joins"] = [];
   for (const group of there) {

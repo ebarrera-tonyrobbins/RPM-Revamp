@@ -15,6 +15,11 @@ export const TIPS = {
     text: ["Simple rules looked for words like “school” or “invoice” and put thoughts about the same part of life together. They don't understand what you mean. You do.", "Drag a thought to another group, or use its menu."],
     source: "Our own rules, not part of the course",
   },
+  sortedByAi: {
+    title: "How these were sorted",
+    text: ["Claude, an AI, read your thoughts and put together what seems to lead to the same Result. It can be wrong. You know what you mean.", "Drag a thought to another group, or use its menu. You can turn AI off in Settings."],
+    source: "Our own product choice, not part of the course",
+  },
   group: {
     title: "Fewer things than it felt like",
     text: ["Your mind holds three things easily. After that, everything feels like too much.", "Ask which of these belong together, because they lead to the same Result."],

@@ -7,12 +7,13 @@ import { useMinute } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { blocksOn, colorOf, mustsOf, nameOfBlock } from "@/lib/data/select";
+import { blocksOn, colorOf, mustsOf, nameOfBlock, weekPlan } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Data, Day } from "@/lib/data/types";
 import { clock, duration, inSentence } from "@/lib/dates";
 import { dayItems, GotIt, MenuWord, Pill } from "./bits";
 import { blockTimeOn, mustMinutes, mustsDone, openActions, openMusts, startRough } from "./day";
+import { WhatFits } from "./what-fits";
 import { useGotIt } from "./whole-day";
 
 /** The day, cut to its musts. It shows what will change before anything does. */
@@ -35,6 +36,12 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
   const room = data.settings.eveningTime - minute;
   const send = (id: string, to: Day | null) => setChosen({ ...chosen, [id]: to });
   const keep = (id: string) => setChosen(Object.fromEntries(Object.entries(chosen).filter(([key]) => key !== id)));
+
+  // 3 to Thrive first, then the order of the day
+  const { thrive } = weekPlan(data, day);
+  const first = (block: Block) => (thrive.includes(block.id) ? thrive.indexOf(block.id) : thrive.length);
+  const musts = open.filter((block) => openMusts(block).length).sort((a, b) => first(a) - first(b));
+  const keepOnly = (ids: string[]) => setChosen({ ...Object.fromEntries(Object.entries(chosen).filter(([id]) => !musts.some((block) => block.id === id))), ...Object.fromEntries(musts.filter((block) => !ids.includes(block.id)).map((block) => [block.id, null])) });
 
   const confirm = () => {
     update((draft) => startRough(draft, day, minute, away), staying.length ? "Only your musts today" : "Today is clear");
@@ -67,6 +74,7 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
             {need > room && room > 0 ? `There's ${duration(room)} left before the evening, so something here could move.` : "The rest can wait. Your Results stay the same."} <Tip id="roughDay" />
           </p>
         </div>
+        <WhatFits blocks={musts} room={room} onKeep={keepOnly} />
 
         {asked.length > 0 && (
           <section>

@@ -73,7 +73,7 @@ export const emptyData = (): Data => ({
     eveningTime: 20 * 60 + 30,
     coaching: "full",
     reminders: { week: false, morning: false, evening: false, checkIns: false },
-    ai: true,
+    ai: false,
     motion: "system",
     theme: "system",
   },

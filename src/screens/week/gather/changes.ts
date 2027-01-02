@@ -44,8 +44,8 @@ export function splitThought(draft: Data, id: string, before: string, after: str
   draft.thoughts.splice(at + 1, 0, { ...draft.thoughts[at], id: newId(), text: after, written: undefined });
 }
 
-export function addGroup(draft: Data, name = "", categoryId = ""): string {
-  const group: Group = { id: newId(), name, categoryId };
+export function addGroup(draft: Data, name = "", categoryId = "", extra: Pick<Group, "ai" | "area"> = {}): string {
+  const group: Group = { id: newId(), name, categoryId, ...extra };
   const last = draft.groups.findIndex((one) => one.name === LOOSE);
   if (last < 0 || name === LOOSE) draft.groups.push(group);
   else draft.groups.splice(last, 0, group);
@@ -54,9 +54,9 @@ export function addGroup(draft: Data, name = "", categoryId = ""): string {
 
 /** Puts thoughts in their groups. Groups that are already there are used again, so nothing someone changed is lost. */
 export function settleInto(draft: Data, made: Made[]) {
-  for (const { name, ids, categoryId } of made) {
+  for (const { name, ids, categoryId, ai, area } of made) {
     const same = (wanted: string) => draft.groups.find((group) => group.name === wanted)?.id;
-    const id = same(name) ?? (draft.groups.length < MOST ? addGroup(draft, name, categoryId) : (same(LOOSE) ?? addGroup(draft, LOOSE)));
+    const id = same(name) ?? (draft.groups.length < MOST ? addGroup(draft, name, categoryId, { ...(ai && { ai }), ...(area && { area }) }) : (same(LOOSE) ?? addGroup(draft, LOOSE)));
     draft.thoughts.forEach((thought) => ids.includes(thought.id) && (thought.groupId = id));
   }
 }

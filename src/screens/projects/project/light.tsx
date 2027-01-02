@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ResultHelp, WhyHelp } from "@/components/shared/ai-help";
 import { CategoryPicker } from "@/components/shared/category";
 import { Lit } from "@/components/shared/lit";
 import { InlineText } from "@/components/shared/text";
@@ -8,7 +9,6 @@ import { Tip } from "@/components/shared/tip";
 import { Button } from "@/components/ui/button";
 import { update, useData } from "@/lib/data/store";
 import type { Project } from "@/lib/data/types";
-import { soundsLikeTask } from "@/lib/grouping";
 import { onDay } from "@/screens/result/block-time";
 import { arrivalOf, changeCategory, keepPlan, reopenProject } from "../data/changes";
 import { lightOf, planId, type Step } from "../data/read";
@@ -59,7 +59,7 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
             onDone={() => !project.purpose.trim() && document.getElementById(`project-why-${project.id}`)?.focus()}
           />
         </h2>
-        {!writing && !reached && soundsLikeTask(project.result) && <p className="mt-1 text-label">That sounds like something to do. What would it give you?</p>}
+        {!reached && <ResultHelp about={{ ...project, actions: project.ideas }} writing={writing} onUse={(result) => edit({ result })} />}
         <div className={`mt-3 flex items-start gap-1 ${project.purpose ? "" : "border-b border-white/30 pb-1.5"}`}>
           <div className="min-w-0 flex-1">
             <InlineText
@@ -74,6 +74,7 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
           </div>
           {!project.purpose && <Tip id="purpose" />}
         </div>
+        {!reached && <WhyHelp about={{ ...project, actions: project.ideas }} onUse={(purpose) => edit({ purpose })} />}
         {reached ? (
           <section aria-label="Next" className="mt-6 border-t border-white/25 pt-4 md:mt-7">
             <p className="text-title font-medium">You got this {onDay(reached)}.</p>

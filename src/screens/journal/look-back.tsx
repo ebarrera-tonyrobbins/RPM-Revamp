@@ -13,6 +13,7 @@ import { colorOf, findCategory } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import { bigText, MenuWord } from "../today/bits";
 import { chaptersOf, dateOf, entriesOf, opener, spansOf, whoOf, type Chapter, type Entry } from "./entries";
+import { InCommon } from "./in-common";
 import { Press, Words } from "./words";
 
 /** With this few, every one of them deserves large words */
@@ -112,6 +113,7 @@ export function LookBack({ span: spanId, part }: { span: string; part: string })
               <p className="mt-2 text-result font-medium tracking-tight text-pretty wrap-anywhere">{who.join(", ")}</p>
             </section>
           )}
+          <InCommon key={`${span.id} ${part}`} entries={entries} onSee={see} />
           <footer className="mt-24 flex flex-col items-start gap-3 md:mt-32">
             <p className="text-heading font-medium tracking-tight">Did something else come back to you?</p>
             <Button size="lg" variant="secondary" onClick={() => ui.go("/journal?write")}>

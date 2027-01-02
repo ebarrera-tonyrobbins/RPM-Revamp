@@ -68,7 +68,7 @@ export type Suggested = { name: string; ids: string[] };
 export const LOOSE = "Everything else";
 
 /** The course expects a full week to come down to seven to ten outcomes, so more groups than that help nobody */
-const MOST = 7;
+export const MOST = 7;
 /** Parts of life close enough to share a Result. The course's own example puts a call to a wife and one to a daughter in one Result (Day 5, track 5). */
 const NEAR = [
   ["Relationship", "Family"],

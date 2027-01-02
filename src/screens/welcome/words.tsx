@@ -2,12 +2,14 @@
 
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { AiInvite, Reading, useWait } from "@/components/shared/ai";
 import { Icon } from "@/components/shared/icon";
 import { isStill } from "@/components/shared/motion";
 import { TalkLine, useTalk } from "@/components/shared/talk";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { splitByMeaning } from "@/lib/ai/split";
 import { getData, quietly, update, useData } from "@/lib/data/store";
 import type { Category } from "@/lib/data/types";
 import { LOOSE } from "@/lib/grouping";
@@ -28,15 +30,21 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
   const now = useToday();
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const { piling, round, gather, marks } = useGathering(section, stage, makeFirstGroups(category));
+  const { piling, round, gather, slow, skip, marks } = useGathering(section, stage, makeFirstGroups(category));
   const { all, loose, groups } = byGroup(data, now);
   const [open, setOpen] = useState(false);
   const talk = useTalk((heard) => quietly((draft) => void (draft.words = [draft.words.trimEnd(), ...pieces(heard)].filter(Boolean).join("\n"))));
   const count = pieces(data.words).length;
 
+  const reading = useWait();
+  const [busy, setBusy] = useState(false);
   const done = async () => {
+    if (busy) return;
     talk.stop();
-    flushSync(() => update(split));
+    setBusy(true);
+    const thoughts = await reading.during((signal) => splitByMeaning(getData()!.words, signal));
+    setBusy(false);
+    flushSync(() => update((draft) => split(draft, thoughts ?? undefined)));
     // A moment to see their own words come apart
     if (!isStill()) await new Promise((after) => window.setTimeout(after, 700));
     await gather(byGroup(getData()!, now).loose);
@@ -111,7 +119,7 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
               aria-label="Everything on your mind"
               placeholder={talk.on ? "I'm listening" : "Call the school, book the dentist, that thing at work…"}
               value={talk.saying ? `${data.words}${data.words ? "\n" : ""}${talk.saying}` : data.words}
-              readOnly={talk.on}
+              readOnly={talk.on || busy}
               onFocus={() => setOpen(true)}
               onChange={(e) => quietly((draft) => void (draft.words = e.target.value))}
               onKeyDown={(e) => {
@@ -124,7 +132,7 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
           </div>
           <TalkLine talk={talk} className="mt-3 text-muted" />
           <div className="sticky bottom-0 z-10 mt-2 flex flex-wrap items-center gap-3 bg-page/95 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-            <Button size="lg" disabled={!count} onClick={done}>
+            <Button size="lg" disabled={!count || busy} onClick={done}>
               That&apos;s everything
             </Button>
             <IconButton variant={talk.on ? "primary" : "secondary"} aria-pressed={talk.on} label={talk.on ? "Stop listening" : "Say it instead"} title={talk.on ? "Stop listening" : "Say it instead"} disabled={!talk.can} icon={<Icon name={talk.on ? "stop" : "mic"} size={18} />} onClick={talk.toggle} />
@@ -132,8 +140,11 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
               {count > 0 ? `That's ${many(count)} so far` : talk.can ? "Write it, or say it" : ""}
             </p>
           </div>
+          <AiInvite className="mt-4" />
         </>
       )}
+      {slow && <Reading onSkip={skip} />}
+      {reading.slow && <Reading text="Claude is reading what you wrote" onSkip={reading.skip} />}
     </section>
     </div>
   );

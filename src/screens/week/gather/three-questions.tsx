@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ActionHelp, ResultHelp, WhyHelp } from "@/components/shared/ai-help";
 import { ActionList } from "@/components/shared/action-list";
 import { CategoryPicker } from "@/components/shared/category";
 import { Lit } from "@/components/shared/lit";
@@ -9,7 +10,6 @@ import { Tip } from "@/components/shared/tip";
 import { closeness, findBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block } from "@/lib/data/types";
-import { soundsLikeTask } from "@/lib/grouping";
 
 /** What makes a Result, in the order the course asks it: what do I really want, why is it a must, and what could get me there */
 export function ThreeQuestions({
@@ -58,11 +58,7 @@ export function ThreeQuestions({
               onDone={() => document.getElementById(`${field}-why`)?.focus()}
             />
           </h2>
-          {soundsLikeTask(block.result) ? (
-            <p className="settle mt-1 text-label">That sounds like something to do. What would it give you?</p>
-          ) : (
-            left && block.result.trim() && block.result.trim().split(/\s+/).length < 4 && <p className="settle mt-1 text-label">How would you know you got it?</p>
-          )}
+          <ResultHelp about={block} writing={!left} short="How would you know you got it?" onUse={(result) => edit({ result })} />
           <div className="mt-6">
             <Question id={`${field}-why`} tip="purpose">
               Why is it a must?
@@ -73,6 +69,7 @@ export function ThreeQuestions({
                 The same reason: <span className="font-medium underline underline-offset-4">{reason.trim()}</span>
               </button>
             )}
+            <WhyHelp about={block} onUse={(purpose) => edit({ purpose })} />
           </div>
         </div>
       </Lit>
@@ -83,6 +80,7 @@ export function ThreeQuestions({
         <p className="text-label text-pretty text-muted">Star the few that matter most.</p>
         <div className="mt-2">
           <ActionList block={block} />
+          <ActionHelp about={block} />
         </div>
       </section>
     </>

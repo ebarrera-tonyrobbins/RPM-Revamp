@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
+import { ActionHelp, ResultHelp, WhyHelp } from "@/components/shared/ai-help";
 import { ActionList } from "@/components/shared/action-list";
 import { CategoryPicker } from "@/components/shared/category";
 import { Icon } from "@/components/shared/icon";
@@ -16,7 +17,6 @@ import { closeness, colorOf, findBlock, findPerson, minutesOf, mustsOf, nameOfBl
 import { getData, quietly, update, useData } from "@/lib/data/store";
 import type { Block } from "@/lib/data/types";
 import { duration, fromDay, toDay } from "@/lib/dates";
-import { soundsLikeTask } from "@/lib/grouping";
 import { Ahead } from "./ahead";
 import { BlockTime, onDay } from "./block-time";
 import { More } from "./more";
@@ -66,13 +66,14 @@ export function ResultSheet({ id, onClose }: ResultSheetProps) {
             <div className="mb-1 flex min-w-0">
               <CategoryPicker value={block.categoryId} onChange={(categoryId) => set({ categoryId })} allowNone />
             </div>
-            <TheResult id={field} block={block} onChange={(result) => set({ result }, "result")} />
+            <TheResult id={field} block={block} onChange={(result) => set({ result }, "result")} onUse={(result) => set({ result })} />
             <div className="mt-3 flex items-start gap-1">
               <div className="min-w-0 flex-1">
                 <InlineText label="Purpose: why is it a must?" placeholder="Why is it a must?" value={block.purpose} onChange={(purpose) => set({ purpose }, "purpose")} className="text-title" />
               </div>
               {!block.purpose && <Tip id="purpose" />}
             </div>
+            {!block.achievedOn && <WhyHelp about={block} onUse={(purpose) => set({ purpose })} />}
             <div className="mt-5 flex items-start gap-1 text-label">
               {block.role && <span className="shrink-0 py-0.5">I&apos;m being</span>}
               <div className={`min-w-0 flex-1 ${block.role ? "pl-1.5" : ""}`}>
@@ -90,6 +91,7 @@ export function ResultSheet({ id, onClose }: ResultSheetProps) {
             <HowLong block={block} />
             <div className="mt-2">
               <ActionList block={block} />
+              {!block.achievedOn && <ActionHelp about={block} />}
             </div>
           </section>
           <Ahead block={block} />
@@ -129,11 +131,8 @@ export function ResultSheet({ id, onClose }: ResultSheetProps) {
 }
 
 /** The biggest words in the sheet. If they sound like an errand, it asks kindly what the errand would give. */
-function TheResult({ id, block, onChange }: { id: string; block: Block; onChange: (result: string) => void }) {
-  const { seen } = useData();
+function TheResult({ id, block, onChange, onUse }: { id: string; block: Block; onChange: (result: string) => void; onUse: (result: string) => void }) {
   const [writing, setWriting] = useState(!block.result);
-  const key = `task-${block.id}`;
-  const ask = !writing && !block.achievedOn && soundsLikeTask(block.result) && !seen.includes(key);
   return (
     <div>
       <div className="flex items-start gap-1">
@@ -142,12 +141,7 @@ function TheResult({ id, block, onChange }: { id: string; block: Block; onChange
         </h2>
         {!block.result && <Tip id="result" />}
       </div>
-      {ask && (
-        <p className="settle mt-2 flex items-start gap-2 text-label">
-          <span className="py-1.5">That sounds like something to do. What would it give you?</span>
-          <IconButton size="sm" label="Keep it as it is" icon={<Icon name="close" size={14} />} onClick={() => quietly((draft) => void draft.seen.push(key))} />
-        </p>
-      )}
+      {!block.achievedOn && <ResultHelp about={block} writing={writing} onUse={onUse} />}
     </div>
   );
 }

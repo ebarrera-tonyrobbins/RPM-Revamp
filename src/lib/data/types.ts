@@ -92,7 +92,16 @@ export type Slot = {
 /** A captured thought. It waits for the week, unless the person picked a day. categoryId is only there when it was captured for a category. */
 export type Thought = { id: string; text: string; day: Day | null; groupId: string | null; categoryId: string; resting: boolean; createdOn: Day; written?: Written; importId?: string };
 /** A temporary cluster of captured thoughts. It goes away when it becomes a Result. */
-export type Group = { id: string; name: string; categoryId: string; written?: Written };
+export type Group = {
+  id: string;
+  name: string;
+  categoryId: string;
+  written?: Written;
+  /** Claude made it, and not the simple rules */
+  ai?: boolean;
+  /** A common part of life it sounds like, when they have no category for it yet */
+  area?: string;
+};
 
 export type Win = { id: string; day: Day; kind: "win" | "moment"; text: string; categoryId: string; blockId: string | null; importId?: string };
 
@@ -167,6 +176,7 @@ export type Settings = {
   eveningTime: number;
   coaching: "full" | "light" | "off";
   reminders: { week: boolean; morning: boolean; evening: boolean; checkIns: boolean };
+  /** false until they say yes, because their words go to Claude when it helps */
   ai: boolean;
   motion: "system" | "still";
   theme: "system" | "light" | "dark";

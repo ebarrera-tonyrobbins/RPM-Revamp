@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { AiInvite, Reading } from "@/components/shared/ai";
 import { Icon } from "@/components/shared/icon";
 import { ResultRow } from "@/components/shared/result-row";
 import { SectionTitle } from "@/components/shared/text";
@@ -32,7 +33,7 @@ export function Gather({ week, adds = true }: { /** Any day in the week, usually
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [all, setAll] = useState(false);
-  const { piling, round, gather, marks } = useGathering(section, stage);
+  const { piling, round, gather, slow, skip, marks } = useGathering(section, stage);
   const [making, setMaking] = useState<string | null>(null);
   const { all: thoughts, loose, groups } = byGroup(data, now);
   const open = unfinished(data).filter((block) => block.id !== making);
@@ -99,6 +100,7 @@ export function Gather({ week, adds = true }: { /** Any day in the week, usually
         </ul>
       )}
 
+      {thoughts.length >= ENOUGH && !grouped && <AiInvite className="pt-1" />}
       <AddThought first={!thoughts.length} />
       <div ref={stage}>
         {grouped ? (
@@ -125,13 +127,14 @@ export function Gather({ week, adds = true }: { /** Any day in the week, usually
           <NewResult week={week} name={weekName(week)} />
         </div>
       )}
+      {slow && <Reading onSkip={skip} />}
       {making && <MakeResult key={making} id={making} week={week} onClose={() => setMaking(null)} />}
     </section>
   );
 }
 
 /** "14 thoughts, really 4 things", in the person's own numbers and never prettier than it is. It's focused when the thoughts have settled. */
-export function Count({ groups, loose, className = "" }: { className?: string; groups: { group: { name: string }; thoughts: Thought[] }[]; loose: number }) {
+export function Count({ groups, loose, className = "" }: { className?: string; groups: { group: { name: string; ai?: boolean }; thoughts: Thought[] }[]; loose: number }) {
   const full = groups.filter((one) => one.thoughts.length);
   const things = full.filter((one) => one.group.name !== LOOSE).length;
   const own = full.filter((one) => one.group.name === LOOSE).reduce((sum, one) => sum + one.thoughts.length, loose);
@@ -152,7 +155,7 @@ export function Count({ groups, loose, className = "" }: { className?: string; g
       </p>
       {total > 1 && (
         <p className="flex flex-wrap items-center text-label text-pretty text-muted">
-          Anything in the wrong place? Move it. <Tip id="sorted" />
+          Anything in the wrong place? Move it. <Tip id={full.some((one) => one.group.ai) ? "sortedByAi" : "sorted"} />
         </p>
       )}
     </div>
