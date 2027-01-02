@@ -71,7 +71,7 @@ export function Sheet({
       const home = () => void (back?.isConnected && back.focus({ preventScroll: true }));
       // Something else may have opened on top, like the celebration. Then the focus goes back after that.
       const above = document.querySelector("dialog:modal");
-      if (above) above.addEventListener("close", () => window.setTimeout(home), { once: true });
+      if (above && !above.contains(back)) above.addEventListener("close", () => window.setTimeout(home), { once: true });
       else home();
     };
   }, []);

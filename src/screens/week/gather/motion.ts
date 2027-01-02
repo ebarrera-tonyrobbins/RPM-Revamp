@@ -9,7 +9,10 @@ export function passFocus(id: string) {
 }
 /** The element someone was on moved to another place on the page, so the focus follows it */
 export const keepFocus = (id: string) =>
-  window.setTimeout(() => {
-    const at = document.activeElement;
-    if (!at || at === document.body || !at.isConnected) document.getElementById(id)?.focus({ preventScroll: true });
-  }, 30);
+  // On a slow moment the new place isn't there yet at the first look
+  [30, 90, 200, 400].forEach((wait) =>
+    window.setTimeout(() => {
+      const at = document.activeElement;
+      if (!at || at === document.body || !at.isConnected) document.getElementById(id)?.focus({ preventScroll: true });
+    }, wait),
+  );

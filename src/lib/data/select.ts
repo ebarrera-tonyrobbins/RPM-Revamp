@@ -77,10 +77,13 @@ export const projectBlocks = (data: Data, project: Project) => data.blocks.filte
 export const isFree = (data: Data, day: Day, start: number, length: number, except?: string) =>
   slotsOn(data, day).every((slot) => slot.id === except || slot.start === null || start + length <= slot.start || start >= slot.start + slot.length);
 
-/** Check-ins that are due, today or before */
+/** Check-ins that are due, today or before, for what's still in play */
 export const checkInsDue = (data: Data, day: Day) =>
   data.handoffs
-    .filter((handoff) => handoff.status !== "done")
+    .filter((handoff) => {
+      const block = findBlock(data, handoff.blockId);
+      return handoff.status !== "done" && block && !block.achievedOn && !block.resting;
+    })
     .flatMap((handoff) => handoff.checkIns.filter((check) => !check.done && check.day <= day).map((check) => ({ handoff, check })));
 
 /** The first moment this week's planning day comes around again */

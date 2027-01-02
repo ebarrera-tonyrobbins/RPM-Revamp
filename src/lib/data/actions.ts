@@ -68,7 +68,10 @@ export function mark(draft: Data, blockId: string, actionId: string, status: Sta
     if (copy >= 0) draft.thoughts.splice(copy, 1);
   }
   if (status === "carried") draft.thoughts.unshift(newThought(action.text));
-  if (action.status === "leveraged") draft.handoffs = draft.handoffs.filter((handoff) => handoff.actionId !== actionId);
+  // Done means it came back done, and its hand-off stays to say so. Anything else takes it back.
+  const handed = draft.handoffs.find((handoff) => handoff.actionId === actionId);
+  if (handed && status === "done") handed.status = "done";
+  else if (action.status === "leveraged") draft.handoffs = draft.handoffs.filter((handoff) => handoff.actionId !== actionId);
   action.status = status;
   action.doneOn = status === "done" ? today() : null;
 }
