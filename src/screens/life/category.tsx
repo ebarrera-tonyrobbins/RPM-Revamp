@@ -69,7 +69,7 @@ function Open({ category }: { category: Category }) {
       </Row>
     ),
     resources: (
-      <Row key="resources" title="Resources">
+      <Row key="resources" title="Resources" tip="resources">
         <Lines category={category} part="resources" one="Resource" question="Who or what do I have that can help me?" add="Add a resource" className="text-body" />
       </Row>
     ),

@@ -147,7 +147,7 @@ export const FIRST: Part[] = [
         tracks: ["4.9", "4.10", "8.4"],
         pages: [51],
         also: "goals year 90 days quarter ninety one-year resources focus long term",
-        tips: ["outcomes", "categoryThrive"],
+        tips: ["outcomes", "categoryThrive", "resources"],
       },
     ],
   },

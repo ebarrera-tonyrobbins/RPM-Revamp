@@ -54,6 +54,11 @@
   color-scheme: dark;
 }
 
+/* In the dark, the chosen option is lighter than its tray, not darker */
+.dark .ui-seg {
+  --ui-seg-pill: #45413b;
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;

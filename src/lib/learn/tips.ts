@@ -105,6 +105,11 @@ export const TIPS = {
     text: ["If you could only work on three things in this part of life, which would change the most?"],
     source: "Time of Your Life, Day 4 track 9 and workbook page 51",
   },
+  resources: {
+    title: "More to work with than you think",
+    text: ["People who could help, a place, a tool, something you already know. Your pride or your determination counts too. Write down whatever could make this easier."],
+    source: "Time of Your Life, Day 4 track 9",
+  },
   outcomes: {
     title: "A year, and 90 days",
     text: ["Say what you want here a year from now, then what has to be true in the next 90 days. Each can become a project or a Result."],
