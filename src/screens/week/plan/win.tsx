@@ -9,18 +9,16 @@ import { useUi } from "@/components/shared/ui-context";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { freeTime, giveTime, moveSlot, weekIn } from "@/lib/data/actions";
+import { weekIn } from "@/lib/data/actions";
 import { newId } from "@/lib/data/make";
-import { colorOf, findBlock, nameOfBlock, slotsOf, weekPlan } from "@/lib/data/select";
+import { colorOf, nameOfBlock, weekPlan } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import type { Block, Data, Day, Slot } from "@/lib/data/types";
+import type { Block, Day, Slot } from "@/lib/data/types";
 import { clock, duration, weekOf } from "@/lib/dates";
-import { usualLength, weekday } from "../hours/moves";
+import { weekday } from "../hours/moves";
 import { focusOn } from "../hours/focus";
+import { firstHour, lockIn, thriveOf, timesOf } from "./first-hour";
 import type { PartProps } from "./parts";
-
-export const thriveOf = (data: Data, week: Day) => weekPlan(data, week).thrive.flatMap((id) => findBlock(data, id) ?? []).filter((block) => !block.resting && !block.achievedOn);
-export const timesOf = (data: Data, block: Block, week: Day) => slotsOf(data, block.id).filter((slot) => slot.day && weekOf(week).includes(slot.day));
 
 /** Stage 4. The course calls the top Results profound musts: they get their time first, and a plan for when something gets in the way. */
 export function SetUpToWin({ week, go }: PartProps) {
@@ -99,40 +97,19 @@ function One({ block, week, first }: { block: Block; week: Day; first: boolean }
   );
 }
 
-/** A day and hour to lock in: the day it already has, or the first day with room where no other top Result has its time yet */
-function suggest(data: Data, block: Block, week: Day, now: Day): { slot?: Slot; day: Day; start: number; length: number } | null {
-  const mine = timesOf(data, block, week).filter((slot) => slot.start === null && slot.day! >= now);
-  for (const slot of mine) {
-    const start = freeTime(data, slot.day!, slot.length);
-    if (start !== null) return { slot, day: slot.day!, start, length: slot.length };
-  }
-  const days = weekOf(week).filter((day) => day >= now);
-  const others = thriveOf(data, week).filter((one) => one.id !== block.id);
-  const taken = new Set(others.flatMap((one) => timesOf(data, one, week).flatMap((slot) => (slot.start === null ? [] : slot.day))));
-  const length = usualLength(data, block, days);
-  for (const day of [...days.filter((one) => !taken.has(one)), ...days]) {
-    const start = freeTime(data, day, length);
-    if (start !== null) return { day, start, length };
-  }
-  return null;
-}
-
 const SHOWN = 3;
 function Times({ block, week }: { block: Block; week: Day }) {
   const data = useData();
   const ui = useUi();
   const now = useToday();
   const set = timesOf(data, block, week).filter((slot) => slot.start !== null && slot.day! >= now);
-  const good = suggest(data, block, week, now);
+  const good = firstHour(data, block, week, now);
   const another = (): Slot => good?.slot ?? { id: newId(), kind: "block", blockId: block.id, title: "", day: good?.day ?? weekOf(week)[0], start: good?.start ?? null, length: good?.length ?? 60 };
   const open = (slot: Slot) => ui.openTime({ day: slot.day!, start: slot.start, slot });
   const row = `times-${block.id}`;
   const use = () => {
     if (!good) return;
-    update((draft) => {
-      if (good.slot) moveSlot(draft, good.slot.id, { start: good.start });
-      else giveTime(draft, block.id, good.day, good.length, good.start);
-    });
+    update((draft) => lockIn(draft, block.id, good));
     focusOn(() => document.querySelector<HTMLElement>(`#${CSS.escape(row)} button`));
   };
 

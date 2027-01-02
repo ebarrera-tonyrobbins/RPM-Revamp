@@ -1,4 +1,4 @@
-import { moveSlot, setThrive, weekIn } from "@/lib/data/actions";
+import { achieve, moveSlot, setThrive, weekIn } from "@/lib/data/actions";
 import { blocksInWeek, openBlocks, slotsOf } from "@/lib/data/select";
 import type { Block, Data, Day, Slot } from "@/lib/data/types";
 import { addDays, weekOf } from "@/lib/dates";
@@ -38,8 +38,15 @@ export function neverHadADay(data: Data, week: Day): Block[] {
   return stillOpen(data, week).filter((block) => block.result.trim() && (before.has(block.id) || days.includes(block.createdOn)) && !inWeek(data, week, block.id) && !slotsOf(data, block.id).some((slot) => slot.day));
 }
 
-/** This Result's Block Time in the week before, as far as it has gone by. It counts as used. Only the person can say it didn't happen. */
+/** This Result's Block Time in the week before, as far as it has gone by. It counts as used. Only the person can say that time didn't happen. */
 export const behind = (data: Data, block: Block, week: Day, now: Day, minute = 0): Slot[] => {
   const days = weekOf(addDays(week, -7));
   return slotsOf(data, block.id).filter((slot) => slot.day && days.includes(slot.day) && (slot.day < now || (slot.day === now && slot.start !== null && slot.start + slot.length <= minute)));
 };
+
+/** They got it that week and only now say so. It joins that week's wins, on the last day it had time, and has no part in the week ahead. */
+export function gotIt(draft: Data, week: Day, block: Block, now: Day, minute = 0) {
+  const before = weekOf(addDays(week, -7)).filter((day) => day <= now);
+  achieve(draft, block.id, behind(draft, block, week, now, minute).at(-1)?.day ?? before.at(-1) ?? now);
+  leave(draft, week, block.id);
+}

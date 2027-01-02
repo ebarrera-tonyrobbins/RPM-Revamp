@@ -28,7 +28,7 @@ export function Hours({
   week: Day;
   /** A menu beside each Result, where this is the week's own list of them */
   more?: (block: Block) => ReactNode;
-  /** Results that are already on the page in full, right above. They only need their name here. */
+  /** Results that are already on the page in full, right above. Here one quiet line with their why is enough. */
   brief?: (block: Block) => boolean;
 }) {
   const data = useData();

@@ -130,7 +130,7 @@ function Plan({ week }: { week: Day }) {
             )}
           </section>
         ) : part === next ? null : (
-          <Folded key={part.id} id={folded(part.id)} name={part.name} line={part.line(data, week)} none={part.none} strong={part.id === "force"} onOpen={() => go(part.id)} />
+          <Folded key={part.id} id={folded(part.id)} name={part.name} line={part.line(data, week)} why={part.why?.(data)} none={part.none} strong={part.id === "force"} onOpen={() => go(part.id)} />
         ),
       )}
       <Ahead stages={stages} onOpen={(id) => go(id as PartId)} />

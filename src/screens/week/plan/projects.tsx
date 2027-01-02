@@ -62,7 +62,7 @@ function OneProject({ project, week }: { project: Project; week: string }) {
       </ul>
       <div className="-ml-3">
         <Button variant="ghost" icon={<Icon name="plus" size={14} />} onClick={add}>
-          {smaller.length ? "A new Result for it" : "What must move first?"}
+          {smaller.length ? "A new Result for it" : "What does it need first?"}
         </Button>
       </div>
     </li>

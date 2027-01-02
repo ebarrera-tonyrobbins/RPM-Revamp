@@ -35,7 +35,8 @@ export function ResultHours({ block, board, wide, brief, more }: { block: Block;
   const name = (
     <button type="button" onClick={() => ui.openResult(block.id)} className="press -my-1 -ml-2 block min-w-0 flex-1 cursor-pointer rounded-control px-2 py-1 text-left hover:bg-subtle">
       <span className={`line-clamp-2 text-body font-medium text-pretty wrap-anywhere ${block.achievedOn ? "text-muted" : ""}`}>{nameOfBlock(block)}</span>
-      {!brief && <span className="mt-0.5 line-clamp-3 text-label wrap-anywhere text-muted">{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>}
+      {/* Its why is always close by. Where the Result is already above in full, one line is enough. */}
+      <span className={`mt-0.5 text-label wrap-anywhere text-muted ${brief ? "line-clamp-1" : "line-clamp-3"}`}>{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>
       {handoff && <span className="mt-0.5 block text-label text-muted">{withWhom(data, handoff)}</span>}
       {musts > 0 && !handoff && !brief && !block.achievedOn && <span className="mt-0.5 block text-label text-muted">The musts take about {duration(musts)}.</span>}
     </button>
@@ -93,7 +94,7 @@ function RowHours({ block, board: { days, follow }, total }: { block: Block; boa
       align="end"
       aria-label={`Hours for ${nameOfBlock(block)}`}
       header={<MenuHead block={block} />}
-      items={ways.map((way) => ({ label: way.label, description: way.description, onSelect: () => follow(giveAcross(way, block)) }))}
+      items={ways.map((way) => ({ label: way.label, description: way.description, onSelect: () => follow(giveAcross(way)) }))}
       trigger={({ triggerProps }) => (
         <button type="button" {...triggerProps} aria-label={`${says}${total > 0 ? " in all" : ""}, for ${nameOfBlock(block)}. Give several days at once`} className="press -mr-2 flex min-h-11 cursor-pointer items-center gap-1 rounded-small px-2 text-label whitespace-nowrap text-muted tabular-nums hover:bg-subtle hover:text-ink md:min-h-8">
           {says}

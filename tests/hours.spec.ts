@@ -148,7 +148,7 @@ test("last week's hours come back with their hour when it's free, also for a Res
   await open(page, PLAN, data);
   await button(page, "Hours, for Feel strong again. Give several days at once").focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator('[role^="menuitem"]').filter({ hasText: "Same hours as last week" })).toContainText("2h 30m on Monday and Wednesday");
+  await expect(page.locator('[role^="menuitem"]').filter({ hasText: "Same hours as this week" })).toContainText("2h 30m on Monday and Wednesday");
   await page.keyboard.press("Enter");
   await expect(button(page, "Monday, 1h: Feel strong again")).toBeFocused();
   expect((await slots(page)).filter((slot) => slot.blockId === "run")).toEqual([
@@ -197,7 +197,7 @@ test("hours for a whole row never land on days gone by", async ({ page }) => {
   await expect.poll(async () => (await slots(page)).filter((slot) => slot.blockId === "run" && slot.day! >= WEEK).map((slot) => slot.day).sort()).toEqual([2, 3, 4, 5, 6].map((n) => addDays(WEEK, n)));
 
   // Past time is used, until the person says it didn't happen
-  await choose(page, "Monday, 1h at 9 AM: Finish the first chapter", "It didn't happen");
+  await choose(page, "Monday, 1h at 9 AM: Finish the first chapter", "This time didn't happen");
   await expect(button(page, "1h, waiting for a day: Finish the first chapter")).toBeVisible();
 });
 
@@ -234,4 +234,49 @@ test("twelve Results with long names fit at every size", async ({ page }) => {
   await open(page, PLAN, data);
   await expect(page.getByRole("heading", { name: "Block Time", level: 2 })).toBeVisible();
   await fitsAcross(page);
+});
+
+test("a whole week gets the hours of the one before in one step, and only where there's room", async ({ page }) => {
+  const last = (n: number) => addDays(WEEK, n - 7);
+  const appointment = (id: string, day: string, start: number, length: number): Slot => ({ id, kind: "appointment", blockId: null, title: id, day, start, length });
+  const offer = button(page, "Same hours as this week");
+  await open(page, PLAN, week([
+    time("a", "run", last(0), 60, 420), time("b", "run", last(1), 60, 420), time("c", "run", last(3), 60, 420),
+    time("d", "book", last(0), 90, 450), time("e", "book", last(2), 120),
+    appointment("Dentist", TUE, 420, 60), appointment("Offsite", THU, 0, 1440),
+  ]));
+  await expect(page.getByText("5h 30m for 2 Results, on 3 days")).toBeVisible();
+  // Nothing happens by itself
+  expect((await saved(page)).slots).toHaveLength(7);
+  await offer.focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Monday, 1h at 7 AM: Feel strong again")).toBeFocused();
+  await expect(offer).toHaveCount(0);
+  await page.reload();
+  await expect(button(page, "Monday, 1h at 7 AM: Feel strong again")).toBeVisible();
+  expect((await slots(page)).slice(7)).toEqual([
+    { blockId: "run", day: MON, start: 420, length: 60 },
+    // Taken by the dentist, so the day stays and the hour is still open. Thursday has no room at all.
+    { blockId: "run", day: TUE, start: null, length: 60 },
+    // It would be on top of the run
+    { blockId: "book", day: MON, start: null, length: 90 },
+    { blockId: "book", day: WED, start: null, length: 120 },
+  ]);
+});
+
+test("the offer leaves a row alone that already has time, and one Undo takes it all back", async ({ page }) => {
+  const last = (n: number) => addDays(WEEK, n - 7);
+  await open(page, PLAN, week([time("a", "run", last(0)), time("b", "run", last(1)), time("c", "book", last(0)), time("d", "run", WED)]));
+  await expect(page.getByText("1h for one Result, on Monday")).toBeVisible();
+  await button(page, "Same hours as this week").click();
+  await expect.poll(async () => (await slots(page)).length).toBe(5);
+  await button(page, "Undo").click();
+  await expect.poll(async () => (await slots(page)).length).toBe(4);
+  await expect(button(page, "Same hours as this week")).toBeVisible();
+});
+
+test("without hours the week before there's no offer", async ({ page }) => {
+  await open(page, PLAN, week());
+  await expect(button(page, "Give Monday time for Feel strong again")).toBeVisible();
+  await expect(button(page, /^Same hours/)).toHaveCount(0);
 });

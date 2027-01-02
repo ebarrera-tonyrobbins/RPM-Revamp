@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon } from "@/components/shared/icon";
 import { ResultRow } from "@/components/shared/result-row";
 import { SectionTitle } from "@/components/shared/text";
-import { useToday } from "@/components/shared/use-now";
+import { useMinute, useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
@@ -16,10 +16,10 @@ import { focusOn } from "../hours/focus";
 import { JoinButton } from "./join-button";
 import type { PartProps } from "./parts";
 import { TimeGone } from "./time-gone";
-import { inWeek, join, neverHadADay, stillOpen } from "./week-results";
+import { gotIt, inWeek, join, neverHadADay, stillOpen } from "./week-results";
 import { weekWords } from "./which-week";
 
-/** What's left from before: Results that only need a week, ones that are still open, and thoughts. They come along, are set aside or let go. All three are fine. */
+/** What's left from before: Results that only need a week, ones that are still open, and thoughts. Some were reached without anyone saying so. The others come along, are set aside or let go. All of it is fine. */
 export function Unfinished({ week }: Pick<PartProps, "week">) {
   const data = useData();
   const now = useToday();
@@ -137,6 +137,7 @@ function One({ block, week, now, ready }: { block: Block; week: Day; now: Day; /
   const row = `left-${block.id}`;
   const inside = inWeek(data, week, block.id);
   const alone = ready && !inside;
+  const minute = useMinute();
   /** This row goes away, so the next one gets the focus */
   const gone = (change: () => void) => {
     const li = document.getElementById(row);
@@ -145,12 +146,17 @@ function One({ block, week, now, ready }: { block: Block; week: Day; now: Day; /
     focusOn(() => (near ? document.querySelector<HTMLElement>(`#${CSS.escape(near)} button`) : null), ready ? "ready" : "unfinished", nextTitle);
   };
   return (
-    <li id={row} className={`flex gap-x-4 gap-y-2 border-b border-line py-4 md:flex-row md:items-start ${alone ? "" : "flex-col"}`}>
+    <li id={row} className="flex flex-col gap-x-4 gap-y-2 border-b border-line py-4 md:flex-row md:items-start">
       <div className="min-w-0 flex-1">
         <ResultRow block={block} />
         <TimeGone block={block} week={week} />
       </div>
-      <div className={`flex items-center gap-1 self-start md:-mr-2 ${alone ? "-mr-2" : ""}`}>
+      <div className="flex items-center gap-2 self-start md:-mr-2">
+        {block.result.trim() && (
+          <Button size="sm" variant="secondary" aria-label={`I got it: ${name}`} onClick={() => gone(() => update((draft) => gotIt(draft, week, block, now, minute), "You got it. It's with what you're celebrating."))}>
+            I got it
+          </Button>
+        )}
         {!alone && <JoinButton block={block} week={week} add="Bring it along" />}
         <DropdownMenu
           align="end"

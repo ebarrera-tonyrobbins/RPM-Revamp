@@ -15,6 +15,11 @@ self.addEventListener("activate", (event) =>
   ),
 );
 
+/** Pages with a name of their own in the address, like one project, ask for their contents apart. These headers are Next's. */
+const INSIDE = { rsc: "1", "next-router-prefetch": "1", "next-router-segment-prefetch": "/_full" };
+const insideOf = (url) => `${pageOf(url)}?inside`;
+const asksInside = (request) => request.headers.get("rsc") === "1" && request.headers.get("next-router-segment-prefetch") === "/_full";
+
 const pageOf = (url) => new URL(url).origin + new URL(url).pathname;
 
 async function keep(key, response) {
@@ -53,6 +58,10 @@ self.addEventListener("message", (event) => {
         const html = await got.clone().text();
         await keep(pageOf(url), got);
         await keepParts(html);
+        if (/^\/(projects|life)\/./.test(url.pathname)) {
+          const inside = await fetch(url, { headers: INSIDE }).catch(() => null);
+          if (inside?.ok) await (await caches.open(KEEP)).put(insideOf(url), new Response(await inside.blob(), { headers: inside.headers }));
+        }
       }
     })(),
   );
@@ -72,9 +81,23 @@ self.addEventListener("fetch", (event) => {
         } catch (error) {
           const kept = await caches.match(pageOf(request.url));
           if (kept) return kept;
+          const path = new URL(request.url).pathname;
+          // The address without a page only leads to Today
+          if (path === "/") return Response.redirect("/today");
+          // Something made without a connection has no page yet. Its list does.
+          const list = /^\/(projects|life)\/./.exec(path);
+          if (list) return Response.redirect(`/${list[1]}`);
           throw error;
         }
       })(),
+    );
+  } else if (asksInside(request)) {
+    event.respondWith(
+      fetch(request).catch(async (error) => {
+        const kept = await caches.match(insideOf(request.url));
+        if (kept) return kept;
+        throw error;
+      }),
     );
   } else if (url.pathname.startsWith("/_next/static/")) {
     // Their names change with every version, so a kept one is always right

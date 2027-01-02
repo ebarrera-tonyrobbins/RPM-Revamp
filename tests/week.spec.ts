@@ -345,3 +345,10 @@ test("a Result joins the week only with a part of life, and a group about one br
   await page.getByRole("button", { name: "Add to this week" }).click();
   await expect.poll(async () => (await plan(page)).blockIds).toContain((await saved(page)).blocks.at(-1)!.id);
 });
+
+test("a top Result keeps its why in the table of hours", async ({ page }) => {
+  await open(page, "/week");
+  const why = "This is what I'm made for. They deserve all of me, not what's left of me.";
+  await expect(page.getByRole("button", { name: `Connect with my kids and have fun with them ${why}` }).first()).toBeVisible();
+  await expect(page.getByText(why)).toHaveCount(2);
+});
