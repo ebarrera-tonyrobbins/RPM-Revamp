@@ -19,11 +19,23 @@ export const weekName = (week: Day, now: Day) => {
   return away === 0 ? "This week" : away === 1 ? "Next week" : away === -1 ? "Last week" : weekDates(week);
 };
 
-/** From their planning day on, people plan the week ahead. Someone who plans early in the week, Monday to Wednesday, plans the week they're in. */
+/** What This Week calls itself when it shows that week: "This Week", "Next Week" or "the week of January 18" */
+export const weekTitle = (week: Day, now: Day) => weekWords(week, now).replace(/^(\w)(\w+) week$/, (_, first: string, rest: string) => `${first.toUpperCase()}${rest} Week`);
+/** "this week", "next week" or "the week of January 18": for the middle of a sentence */
+export const weekWords = (week: Day, now: Day) => {
+  const name = weekName(week, now);
+  return name.endsWith("week") ? name.toLowerCase() : `the week of ${format(mondayOf(week), { month: "long", day: "numeric" })}`;
+};
+
+/**
+ * From their planning day on, people plan the week ahead. Someone who plans early in the week, Monday to Wednesday, plans the week they're in.
+ * On a Sunday there's no week left to plan, whatever the planning day is.
+ */
 export function suggestWeek(data: Data, now: Day): Day {
   const fromMonday = (weekday: number) => (weekday + 6) % 7;
   const planning = fromMonday(data.settings.planningDay);
-  const ahead = planning >= 3 && fromMonday(fromDay(now).getDay()) >= planning;
+  const at = fromMonday(fromDay(now).getDay());
+  const ahead = at === 6 || (planning >= 3 && at >= planning);
   return mondayOf(ahead ? addDays(now, 7) : now);
 }
 

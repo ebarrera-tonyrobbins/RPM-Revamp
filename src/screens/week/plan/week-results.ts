@@ -1,11 +1,13 @@
 import { moveSlot, setThrive, weekIn } from "@/lib/data/actions";
-import { blocksInWeek, leftBehind, slotsOf } from "@/lib/data/select";
-import type { Block, Data, Day } from "@/lib/data/types";
-import { weekOf } from "@/lib/dates";
+import { blocksInWeek, openBlocks, slotsOf } from "@/lib/data/select";
+import type { Block, Data, Day, Slot } from "@/lib/data/types";
+import { addDays, weekOf } from "@/lib/dates";
 
 /* A Result joining the week being planned, or staying out of it */
 
 export const inWeek = (data: Data, week: Day, id: string) => blocksInWeek(data, week).some((block) => block.id === id);
+/** The week's Results that say something. One without a word isn't a plan yet. */
+export const resultsOf = (data: Data, week: Day) => blocksInWeek(data, week).filter((block) => block.result.trim());
 
 export function join(draft: Data, week: Day, id: string) {
   const plan = weekIn(draft, week);
@@ -14,7 +16,7 @@ export function join(draft: Data, week: Day, id: string) {
   if (block) block.resting = false;
 }
 
-/** Not this week after all. Time it already had here waits for a new day, so it isn't lost. */
+/** Not that week after all. Time it already had there waits for a day, so it isn't lost. */
 export function leave(draft: Data, week: Day, id: string) {
   const plan = weekIn(draft, week);
   const days = weekOf(week);
@@ -24,5 +26,20 @@ export function leave(draft: Data, week: Day, id: string) {
   for (const slot of slotsOf(draft, id)) if (slot.day && days.includes(slot.day)) moveSlot(draft, slot.id, { day: null });
 }
 
-/** Block Time from days gone by that this Result never got to use, or used without reaching the Result. Only the person knows which. */
-export const behind = (data: Data, block: Block, week: Day, now: Day) => leftBehind(data, week < now ? week : now).filter((slot) => slot.blockId === block.id);
+/** Results still open from the week before, and loose ones from earlier. Ones inside a project show up with their project. */
+export function stillOpen(data: Data, week: Day): Block[] {
+  const before = new Set(blocksInWeek(data, addDays(week, -7)).map((block) => block.id));
+  return openBlocks(data).filter((block) => before.has(block.id) || (!block.projectId && !inWeek(data, week, block.id)));
+}
+/** Put in the week before, or made in it, and never given a day. They would stay behind without anyone noticing. */
+export function neverHadADay(data: Data, week: Day): Block[] {
+  const days = weekOf(addDays(week, -7));
+  const before = new Set(blocksInWeek(data, days[0]).map((block) => block.id));
+  return stillOpen(data, week).filter((block) => block.result.trim() && (before.has(block.id) || days.includes(block.createdOn)) && !inWeek(data, week, block.id) && !slotsOf(data, block.id).some((slot) => slot.day));
+}
+
+/** This Result's Block Time in the week before, as far as it has gone by. It counts as used. Only the person can say it didn't happen. */
+export const behind = (data: Data, block: Block, week: Day, now: Day, minute = 0): Slot[] => {
+  const days = weekOf(addDays(week, -7));
+  return slotsOf(data, block.id).filter((slot) => slot.day && days.includes(slot.day) && (slot.day < now || (slot.day === now && slot.start !== null && slot.start + slot.length <= minute)));
+};

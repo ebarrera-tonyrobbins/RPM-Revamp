@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/shared/icon";
 
 /** A part that's behind: its name, and what they said there. Press it to open it again. */
-export function Folded({ name, line, none, strong, onOpen }: { name: string; line: string; none: string; /** Their vision reads a little larger */ strong?: boolean; onOpen: () => void }) {
+export function Folded({ id, name, line, none, strong, onOpen }: { id: string; name: string; line: string; none: string; /** Their vision reads a little larger */ strong?: boolean; onOpen: () => void }) {
   return (
-    <button type="button" onClick={onOpen} aria-expanded={false} className="press group -mx-3 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-4 rounded-control px-3 py-3 text-left hover:bg-subtle">
+    <button type="button" id={id} onClick={onOpen} aria-expanded={false} className="press group -mx-3 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-4 rounded-control px-3 py-3 text-left hover:bg-subtle">
       <span className="min-w-0 flex-1 md:flex md:items-baseline md:gap-4">
         <span className="block shrink-0 text-label text-muted md:w-32">{name}</span>
         <span className={`line-clamp-2 min-w-0 flex-1 wrap-anywhere ${!line ? "text-body text-muted" : strong ? "text-title font-medium tracking-tight" : "text-body md:line-clamp-1"}`}>{line || none}</span>

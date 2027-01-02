@@ -16,6 +16,7 @@ import { update, useData } from "@/lib/data/store";
 import type { Block, Data, Day, Slot } from "@/lib/data/types";
 import { clock, duration, weekOf } from "@/lib/dates";
 import { usualLength, weekday } from "../hours/moves";
+import { focusOn } from "../hours/focus";
 import type { PartProps } from "./parts";
 
 export const thriveOf = (data: Data, week: Day) => weekPlan(data, week).thrive.flatMap((id) => findBlock(data, id) ?? []).filter((block) => !block.resting && !block.achievedOn);
@@ -125,20 +126,27 @@ function Times({ block, week }: { block: Block; week: Day }) {
   const good = suggest(data, block, week, now);
   const another = (): Slot => good?.slot ?? { id: newId(), kind: "block", blockId: block.id, title: "", day: good?.day ?? weekOf(week)[0], start: good?.start ?? null, length: good?.length ?? 60 };
   const open = (slot: Slot) => ui.openTime({ day: slot.day!, start: slot.start, slot });
-  const use = () =>
-    good &&
+  const row = `times-${block.id}`;
+  const use = () => {
+    if (!good) return;
     update((draft) => {
       if (good.slot) moveSlot(draft, good.slot.id, { start: good.start });
       else giveTime(draft, block.id, good.day, good.length, good.start);
     });
+    focusOn(() => document.querySelector<HTMLElement>(`#${CSS.escape(row)} button`));
+  };
 
   if (!set.length)
     return (
       <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
         {good && (
-          <Button variant="secondary" icon={<Icon name="plus" size={14} />} onClick={use}>
-            {`${weekday(good.day)} at ${clock(good.start)}, ${duration(good.length)}`}
-          </Button>
+          <>
+            {/* Said plainly, so nobody reads it as advice about when to do it */}
+            <span className="mr-2 text-label text-muted max-md:w-full">First free hour</span>
+            <Button variant="secondary" icon={<Icon name="plus" size={14} />} aria-label={`First free hour: ${weekday(good.day)} at ${clock(good.start)}, ${duration(good.length)}, for ${nameOfBlock(block)}`} onClick={use}>
+              {`${weekday(good.day)} at ${clock(good.start)}, ${duration(good.length)}`}
+            </Button>
+          </>
         )}
         <Button variant="ghost" onClick={() => open(another())}>
           {good ? "Another time" : "Choose a time"}
@@ -147,7 +155,7 @@ function Times({ block, week }: { block: Block; week: Day }) {
     );
   const shown = set.slice(0, SHOWN);
   return (
-    <ul className="flex flex-wrap items-center gap-2 md:min-h-11">
+    <ul id={row} className="flex flex-wrap items-center gap-2 md:min-h-11">
       {shown.map((slot) => (
         <li key={slot.id} className="landed">
           <button type="button" onClick={() => open(slot)} aria-label={`${weekday(slot.day!)} at ${clock(slot.start!)}, ${duration(slot.length)}. Change`} className="press flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-life-soft px-4 text-label font-medium text-life-ink tabular-nums md:min-h-9">

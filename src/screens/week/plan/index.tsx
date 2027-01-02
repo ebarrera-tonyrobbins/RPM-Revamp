@@ -15,9 +15,13 @@ import type { Day } from "@/lib/data/types";
 import { today } from "@/lib/dates";
 import { DrivingForce } from "./driving-force";
 import { Ending } from "./ending";
+import { focusOn } from "../hours/focus";
 import { PARTS, type PartId } from "./parts";
 import { Ahead, Folded, Onward } from "./rows";
+import { resultsOf } from "./week-results";
 import { WeekChoice, weekFrom } from "./which-week";
+
+const folded = (id: PartId) => `folded-${id}`;
 
 /** The guided weekly plan. ?day= in the address says which week. */
 export function PlanWeekScreen() {
@@ -57,13 +61,23 @@ function Plan({ week }: { week: Day }) {
     update((draft) => {
       const mine = weekIn(draft, week);
       mine.blockIds = [...new Set([...mine.blockIds, ...blocksInWeek(draft, week).map((block) => block.id)])];
-      mine.plannedOn ??= today();
+      if (resultsOf(draft, week).length) mine.plannedOn ??= today();
+      else {
+        // Without a Result there's no plan yet, so This Week still offers to keep planning
+        mine.plannedOn = null;
+        mine.step ??= "gather";
+      }
     });
     setOpen(null);
     setEnding(true);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
-  if (ending) return <Ending week={week} onChange={() => setEnding(false)} />;
+  const back = (to?: PartId) => {
+    setEnding(false);
+    if (to) go(to);
+    else focusOn(() => document.querySelector<HTMLElement>("#main h1"));
+  };
+  if (ending) return <Ending week={week} onChange={() => back()} onGather={() => back("gather")} />;
 
   const here = at(open);
   const reached = planned ? parts.length - 1 : Math.max(here, at(plan.step));
@@ -99,18 +113,24 @@ function Plan({ week }: { week: Day }) {
               <Onward onClick={() => go(next.id)}>{next.title(week)}</Onward>
             ) : planned ? (
               <div className="mt-8">
-                <Button variant="secondary" onClick={() => go(null)}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    go(null);
+                    focusOn(folded(part.id));
+                  }}
+                >
                   Done
                 </Button>
               </div>
             ) : (
               <Onward icon="check" onClick={finish}>
-                See the week you made
+                {resultsOf(data, week).length ? "See the week you made" : "See your week"}
               </Onward>
             )}
           </section>
         ) : part === next ? null : (
-          <Folded key={part.id} name={part.name} line={part.line(data, week)} none={part.none} strong={part.id === "force"} onOpen={() => go(part.id)} />
+          <Folded key={part.id} id={folded(part.id)} name={part.name} line={part.line(data, week)} none={part.none} strong={part.id === "force"} onOpen={() => go(part.id)} />
         ),
       )}
       <Ahead stages={stages} onOpen={(id) => go(id as PartId)} />
@@ -124,7 +144,7 @@ function Plan({ week }: { week: Day }) {
         !planned && (
           <p className="mt-6 flex flex-wrap items-center gap-x-1.5 text-label text-muted">
             Everything here is kept.
-            <button type="button" onClick={() => ui.go("/week")} className="min-h-11 cursor-pointer font-medium text-ink underline underline-offset-4 md:min-h-9">
+            <button type="button" onClick={() => ui.go(`/week?day=${week}`)} className="min-h-11 cursor-pointer font-medium text-ink underline underline-offset-4 md:min-h-9">
               Finish it later
             </button>
           </p>

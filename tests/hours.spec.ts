@@ -69,10 +69,10 @@ test("time moves from the menu, waits for a day, or goes, and can be undone", as
   await open(page, PLAN, week([time("a", "run", MON, 60, 17 * 60)]));
   await choose(page, "Monday, 1h at 5 PM: Feel strong again", "Move to", "Thursday");
   await expect(page.getByText("1h moved to Thursday at 5 PM")).toBeVisible();
-  await choose(page, "Thursday, 1h at 5 PM: Feel strong again", "Find a new day later");
+  await choose(page, "Thursday, 1h at 5 PM: Feel strong again", "Choose a day later");
   await expect(page.getByText("Waiting for a day", { exact: true })).toBeVisible();
   await choose(page, "1h, waiting for a day: Feel strong again", "Tuesday");
-  await choose(page, "Tuesday, 1h: Feel strong again", "Take it out");
+  await choose(page, "Tuesday, 1h: Feel strong again", "Let it go");
   await expect.poll(() => slots(page)).toEqual([]);
   await button(page, "Undo").click();
   await expect.poll(() => slots(page)).toEqual([{ blockId: "run", day: TUE, start: null, length: 60 }]);
@@ -124,6 +124,90 @@ test("days gone by stay as they were and get no new time", async ({ page }) => {
   await expect(button(page, "Give Monday time for Finish the first chapter")).toHaveCount(0);
 });
 
+test("a whole row gets its hours in one step, and one Undo takes them back", async ({ page }) => {
+  await open(page, PLAN, week([time("a", "run", TUE, 30)]));
+  const row = button(page, /for Feel strong again\. Give several days at once$/);
+  await row.click();
+  await page.locator('[role^="menuitem"]').filter({ hasText: "Weekdays" }).click();
+  await expect(page.getByText("2h on 4 days")).toBeVisible();
+  // Tuesday already had its time, so it stays as it was
+  await expect.poll(async () => (await slots(page)).map((slot) => [slot.day, slot.length])).toEqual([TUE, MON, WED, THU, addDays(WEEK, 4)].map((day) => [day, 30]));
+  await button(page, "Undo").click();
+  await expect.poll(async () => (await slots(page)).length).toBe(1);
+  await row.click();
+  await page.locator('[role^="menuitem"]').filter({ hasText: "Every day" }).click();
+  await expect.poll(async () => new Set((await slots(page)).map((slot) => slot.day)).size).toBe(7);
+  // Nothing left to give in one go
+  await expect(row).toHaveCount(0);
+});
+
+test("last week's hours come back with their hour when it's free, also for a Result with the same words", async ({ page }) => {
+  const last = (n: number) => addDays(WEEK, n - 7);
+  const data = week([time("a", "old", last(0), 60, 420), time("b", "old", last(2), 90, 420), time("taken", "book", MON, 60, 420)]);
+  data.blocks.push(newBlock({ id: "old", categoryId: "body", result: "feel strong again ", achievedOn: last(3) }));
+  await open(page, PLAN, data);
+  await button(page, "Hours, for Feel strong again. Give several days at once").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[role^="menuitem"]').filter({ hasText: "Same hours as last week" })).toContainText("2h 30m on Monday and Wednesday");
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Monday, 1h: Feel strong again")).toBeFocused();
+  expect((await slots(page)).filter((slot) => slot.blockId === "run")).toEqual([
+    { blockId: "run", day: MON, start: null, length: 60 },
+    { blockId: "run", day: WED, start: 420, length: 90 },
+  ]);
+  // The other one had no time last week
+  await button(page, /for Finish the first chapter\. Give several/).click();
+  await expect(page.locator('[role^="menuitem"]').filter({ hasText: "Weekdays" })).toBeVisible();
+  await expect(page.locator('[role^="menuitem"]').filter({ hasText: "Same hours" })).toHaveCount(0);
+});
+
+test("hours for a whole row never land on days gone by, and past time reads well", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(`${WED}T12:00:00-05:00`));
+  await open(page, PLAN, week([time("a", "book", MON, 60, 540), time("b", "run", addDays(WEEK, -7)), time("c", "run", addDays(WEEK, -4))], { lastSeen: WED }));
+  const past = button(page, "Monday, 1h at 9 AM: Finish the first chapter");
+  const contrast = () => past.evaluate((el) => {
+    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const paint = (...colors: string[]) => {
+      for (const color of colors) {
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+      }
+      const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((n) => (n / 255 <= 0.04045 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const behind = [getComputedStyle(document.body).backgroundColor, getComputedStyle(el).backgroundColor];
+    const [a, b] = [paint(...behind), paint(...behind, getComputedStyle(el).color)].sort((x, y) => y - x);
+    for (let at: Element | null = el; at; at = at.parentElement) if (getComputedStyle(at).opacity !== "1") return 0;
+    return (a + 0.05) / (b + 0.05);
+  });
+  await expect.poll(contrast).toBeGreaterThan(4.5);
+
+  await button(page, "Hours, for Feel strong again. Give several days at once").click();
+  await page.locator('[role^="menuitem"]').filter({ hasText: "Same hours" }).click();
+  await expect.poll(async () => (await slots(page)).filter((slot) => slot.blockId === "run" && slot.day! >= WEEK).map((slot) => slot.day)).toEqual([THU]);
+  await button(page, /for Feel strong again\. Give several/).click();
+  await page.locator('[role^="menuitem"]').filter({ hasText: "Every day" }).click();
+  await expect.poll(async () => (await slots(page)).filter((slot) => slot.blockId === "run" && slot.day! >= WEEK).map((slot) => slot.day).sort()).toEqual([2, 3, 4, 5, 6].map((n) => addDays(WEEK, n)));
+
+  // Past time is used, until the person says it didn't happen
+  await choose(page, "Monday, 1h at 9 AM: Finish the first chapter", "It didn't happen");
+  await expect(button(page, "1h, waiting for a day: Finish the first chapter")).toBeVisible();
+});
+
+test("what the musts take is said before hours are given, only when there are musts", async ({ page }) => {
+  await open(page, PLAN, week());
+  await expect(page.getByText("The musts take about 1h 15m.")).toHaveCount(1);
+  await expect(page.getByText(/The musts take/)).toHaveCount(1);
+});
+
+test("letting go of time keeps the focus in its place", async ({ page }) => {
+  await open(page, PLAN, week([time("a", "run", MON), time("b", "run", null)]));
+  await button(page, "Monday, 1h: Feel strong again").focus();
+  await page.keyboard.press("Enter");
+  await page.locator('[role^="menuitem"]').filter({ hasText: "Let it go" }).press("Enter");
+  await expect(button(page, "Give Monday time for Feel strong again")).toBeFocused();
+});
+
 test("with no Results yet it says what comes here, and starts one", async ({ page }) => {
   const data = week();
   data.blocks = [];
@@ -141,6 +225,6 @@ test("twelve Results with long names fit at every size", async ({ page }) => {
   data.weeks[WEEK].blockIds = data.blocks.map((block) => block.id);
   data.slots = data.blocks.flatMap((block, i) => [0, 2, 4].map((n) => time(`${i}-${n}`, block.id, addDays(WEEK, (i + n) % 7), 150, n ? null : 7 * 60)));
   await open(page, PLAN, data);
-  await expect(page.getByRole("heading", { name: "Commit to Block Time" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Block Time", level: 2 })).toBeVisible();
   await fitsAcross(page);
 });

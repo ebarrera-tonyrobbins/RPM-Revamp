@@ -10,30 +10,43 @@ import { Button } from "@/components/ui/button";
 import { makeResult, weekIn } from "@/lib/data/actions";
 import { blocksInWeek, colorOf, findBlock, nameOfBlock, openBlocks, waitingSlots } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import type { Block, Day } from "@/lib/data/types";
+import type { Block, Day, Slot } from "@/lib/data/types";
 import { duration, weekOf } from "@/lib/dates";
+import { focusOn } from "./hours/focus";
 import { cut, fullDays, sayMove, toDay, weekday } from "./hours/moves";
 import { Appointments, NARROW, ResultHours, WIDE } from "./hours/rows";
 import { SlotButton, type Board } from "./hours/slot-menu";
-import { DayShape, useMost } from "./hours/week-shape";
+import { DayShape, useScale } from "./hours/week-shape";
 
 /** Hours committed to each Result, day by day, before anything has a clock time. Used on This Week and inside the weekly plan. */
-export function Hours({ week, more }: { /** Any day in the week, usually its Monday */ week: Day; /** A menu beside each Result, where this is the week's own list of them */ more?: (block: Block) => ReactNode }) {
+export function Hours({
+  week,
+  more,
+  only,
+}: {
+  /** Any day in the week, usually its Monday */
+  week: Day;
+  /** A menu beside each Result, where this is the week's own list of them */
+  more?: (block: Block) => ReactNode;
+  /** Which of the week's Results get a row. The days above still add up all of them. */
+  only?: (block: Block) => boolean;
+}) {
   const data = useData();
   const ui = useUi();
   const now = useToday();
   const box = useRef<HTMLDivElement>(null);
   const wide = useWide(box, 640);
   const days = weekOf(week);
-  const most = useMost(days);
+  const scale = useScale(days);
   const { drag, handle } = useDrag({
     onDrop: ({ id, over }) => {
       const slot = data.slots.find((one) => one.id === id);
       if (slot && over && over !== slot.day) toDay(data, slot, over);
     },
   });
-  const follow = (id: string) => requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-slot-id="${id}"]`)?.focus({ preventScroll: true }));
-  const board: Board = { days, drag, handle, follow };
+  const follow = (id: string) => focusOn(() => box.current?.querySelector<HTMLElement>(`[data-slot-id="${id}"]`));
+  const stay = (slot: Slot) => focusOn(...[`[data-cell="${slot.blockId} ${slot.day}"] button`, "[data-slot-id]", "button"].map((find) => () => box.current?.querySelector<HTMLElement>(find)));
+  const board: Board = { days, drag, handle, follow, stay };
 
   const blocks = blocksInWeek(data, week).filter((block) => more || !block.achievedOn || data.slots.some((slot) => slot.blockId === block.id && slot.day && days.includes(slot.day)));
   const open = new Set(openBlocks(data).map((block) => block.id));
@@ -86,23 +99,23 @@ export function Hours({ week, more }: { /** Any day in the week, usually its Mon
         {wide && <span />}
         {days.map((day) => (
           <div key={day} data-drop={day >= now ? day : undefined} className="min-w-0 outline-0!">
-            <DayShape day={day} most={most} compact={!wide} over={drag?.over === day} />
+            <DayShape day={day} scale={scale} compact={!wide} over={drag?.over === day} />
           </div>
         ))}
       </div>
       <ul>
-        {blocks.map((block) => (
+        {blocks.filter((block) => only?.(block) ?? true).map((block) => (
           <ResultHours key={block.id} block={block} board={board} wide={wide} more={more?.(block)} />
         ))}
         <Appointments board={board} wide={wide} />
       </ul>
-      <FullDays days={days} />
+      <FullDays days={days} follow={follow} />
     </div>
   );
 }
 
 /** A day with a lot in it, as plain information, with one move that would even things out */
-function FullDays({ days }: { days: Day[] }) {
+function FullDays({ days, follow }: { days: Day[]; follow: (id: string) => void }) {
   const data = useData();
   const now = useToday();
   const full = fullDays(data, days, now);
@@ -115,7 +128,10 @@ function FullDays({ days }: { days: Day[] }) {
           {one.slot && one.to && (
             <>
               {` ${weekday(one.to)} has room. `}
-              <button type="button" onClick={() => toDay(data, one.slot!, one.to!)} className="min-h-9 cursor-pointer text-left font-medium wrap-anywhere underline underline-offset-4">
+              <button type="button" onClick={() => {
+                  toDay(data, one.slot!, one.to!);
+                  follow(one.slot!.id);
+                }} className="min-h-9 cursor-pointer text-left font-medium wrap-anywhere underline underline-offset-4">
                 {sayMove(one)}
               </button>
             </>
