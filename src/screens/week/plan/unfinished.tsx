@@ -86,7 +86,7 @@ function One({ block, week }: { block: Block; week: Day }) {
       <div className="min-w-0 flex-1">
         <ResultRow block={block} />
       </div>
-      <div className="flex items-center gap-1 max-md:-ml-2.5 md:-mr-2">
+      <div className="flex items-center gap-1 md:-mr-2">
         <JoinButton block={block} week={week} add="Bring it along" />
         <DropdownMenu
           align="end"

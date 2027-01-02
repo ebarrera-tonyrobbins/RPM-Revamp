@@ -104,7 +104,7 @@ export function SlotButton({ slot, look, board, children }: { slot: Slot; look: 
           data-slot-id={slot.id}
           aria-label={name}
           onKeyDown={(e) => !open && keys(e)}
-          className={`${shape} ${colorOf(data, block?.categoryId)} ${held ? "lifted relative" : ""}`}
+          className={`${shape} ${colorOf(data, block?.categoryId)} ${held ? "lifted relative" : board.drag ? "pointer-events-none" : ""}`}
           style={held ? { transform: `translate(${board.drag!.dx}px, ${board.drag!.dy}px)` } : undefined}
         >
           {children}

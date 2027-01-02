@@ -77,10 +77,9 @@ function OneCategory({ category, caught, onCatch }: { category: Category } & Pic
           <ul aria-label={`Captured for ${category.name}`}>
             {mine.map((thought) => (
               <li key={thought.id} className="settle flex min-h-9 items-center gap-2.5">
-                <span className="text-life-ink">
-                  <Icon name="check" size={14} />
+                <span className="min-w-0 flex-1 pl-6 wrap-anywhere">
+                  {thought.text} <span className="text-label whitespace-nowrap text-muted">is waiting in Gather</span>
                 </span>
-                <span className="min-w-0 flex-1 wrap-anywhere">{thought.text}</span>
                 <IconButton size="sm" label={`Take out: ${thought.text}`} icon={<Icon name="close" size={14} />} onClick={() => update((draft) => void (draft.thoughts = draft.thoughts.filter((one) => one.id !== thought.id)), "Taken out")} />
               </li>
             ))}

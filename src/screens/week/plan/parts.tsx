@@ -62,7 +62,7 @@ export const PARTS: Part[] = [
     title: () => "Own your categories",
     tip: "categories",
     sub: (week, data) => (categoriesOf(data).length ? `How am I doing here? Who do I want to be ${sentence(week)}? What needs to happen now?` : ""),
-    line: (data) => list(categoriesOf(data).map((one) => one.name) ),
+    line: (data) => list(categoriesOf(data).map((one) => one.name)),
     none: "None yet",
     View: Categories,
   },

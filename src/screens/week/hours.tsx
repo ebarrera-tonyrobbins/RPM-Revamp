@@ -128,7 +128,8 @@ function FullDays({ days }: { days: Day[] }) {
 
 /** Is the place it was put wide enough for seven days side by side? It can be used in a narrow spot on a big screen too. */
 function useWide(box: RefObject<HTMLElement | null>, from: number) {
-  const [wide, setWide] = useState(false);
+  // A good first guess from the window, so nothing has to change shape right after opening
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.innerWidth >= 768);
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;

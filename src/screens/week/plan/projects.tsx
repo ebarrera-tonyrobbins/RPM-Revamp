@@ -54,7 +54,7 @@ function OneProject({ project, week }: { project: Project; week: string }) {
               <span className="block text-body font-medium text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
               <span className="block text-label text-pretty wrap-anywhere text-muted">{block.purpose || "Why is it a must? Open it and say so."}</span>
             </button>
-            <div className="max-md:-ml-2.5 md:-mr-2.5">
+            <div className="md:-mr-2.5">
               <JoinButton block={block} week={week} add="Add it" />
             </div>
           </li>
