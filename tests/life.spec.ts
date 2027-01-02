@@ -202,7 +202,7 @@ test("putting a part away asks about what's open in it, and all of it goes and c
   await page.keyboard.press("Escape");
   await expect(part(page, "Soulmate")).toBeVisible();
   await choose(page, "More for Soulmate", /^Put it away/);
-  await button(page, "Set them aside too").click();
+  await button(page, "Set aside too").click();
   await expect(part(page, "Soulmate")).toBeHidden();
   let now = await saved(page);
   expect(now.blocks.find((block) => block.id === "john")?.resting).toBe(true);
@@ -215,7 +215,7 @@ test("putting a part away asks about what's open in it, and all of it goes and c
   expect(now.slots.some((slot) => slot.id === "s")).toBe(true);
 
   await choose(page, "More for Soulmate", /^Put it away/);
-  await button(page, "Set them aside too").click();
+  await button(page, "Set aside too").click();
   await page.goto("/projects");
   await expect(page.getByText("Two weeks in Portugal")).toBeHidden();
   await button(page, "Set aside, 1").click();
@@ -232,7 +232,7 @@ test("putting a part away asks about what's open in it, and all of it goes and c
 test("what's open can also stay in the plan when its part is put away", async ({ page }) => {
   await open(page, "/life/love");
   await choose(page, "More for Soulmate", /^Put it away/);
-  await button(page, "Keep it in my plan").click();
+  await button(page, "Keep it open").click();
   await expect(page).toHaveURL(/\/life$/);
   const now = await saved(page);
   expect(now.categories.find((one) => one.id === "love")?.archived).toBe(true);

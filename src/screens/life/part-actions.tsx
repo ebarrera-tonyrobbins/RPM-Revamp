@@ -78,9 +78,9 @@ export function usePartActions(category: Category, { page = false }: { /** On it
           footer={
             <>
               <Button variant="secondary" onClick={() => away(false)}>
-                Keep {running === 1 ? "it" : "them"} in my plan
+                Keep {running === 1 ? "it" : "them"} open
               </Button>
-              <Button onClick={() => away(true)}>Set {running === 1 ? "it" : "them"} aside too</Button>
+              <Button onClick={() => away(true)}>Set aside too</Button>
             </>
           }
         >

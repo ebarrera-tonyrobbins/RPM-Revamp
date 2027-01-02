@@ -401,7 +401,7 @@ test("with motion off, gathering and reaching still work", async ({ page }) => {
 
 test("after the why, it asks once which part of life it's for, and one press answers", async ({ page }) => {
   const data = withThoughts();
-  data.categories = [newCategory({ id: "family", name: "Family" }), newCategory({ id: "body", name: "Health", color: "green" })];
+  data.categories = [newCategory({ id: "family", name: "Family" }), newCategory({ id: "body", name: "Health", color: "teal" })];
   data.projects[0].purpose = "";
   await open(page, "/projects/wedding", data);
   const ask = page.getByText("Which part of life is this for?");
@@ -471,7 +471,7 @@ test("work that someone else has doesn't ask for time. It says who has it, and l
 test("a kept plan can be copied as plain words", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const data = withThoughts([]);
-  data.plans = [{ id: "plan", name: "The perfect dinner", purpose: "Everybody stays longer.", categoryId: "", createdOn: today(), results: [{ result: "The food is easy", purpose: "I'm at the table too.", must: true, actions: [{ text: "Ask Luis to bring dessert", must: false, minutes: null }] }] }];
+  data.plans = [{ id: "plan", name: "The perfect dinner", purpose: "Everybody stays longer.", categoryId: "", createdOn: today(), results: [{ result: "The food is easy", purpose: "I'm at the table too.", must: true, actions: [{ text: "Ask Luis to bring dessert", must: false, minutes: 0 }] }] }];
   await open(page, "/projects", data);
   await button(page, "More for The perfect dinner").click();
   await pick(page, /^Copy this plan/);

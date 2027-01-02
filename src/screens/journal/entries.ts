@@ -61,7 +61,7 @@ export function spansOf(days: Day[], now: Day): Span[] {
 }
 
 /** Takes one from each part of life before it takes a second from any */
-function spread(entries: Entry[], most: number): Entry[] {
+export function spread(entries: Entry[], most: number): Entry[] {
   const taken: Entry[] = [];
   for (let round = 0; taken.length < Math.min(most, entries.length); round++)
     for (const part of new Set(entries.map((entry) => entry.categoryId))) {
@@ -80,30 +80,56 @@ export function opener(entries: Entry[], now: Day): Entry | undefined {
 
 /** A month as it happened: a few things in large words, and everything else flowing after them */
 export type Chapter = { month: string; name: string; big: Entry[]; rest: Entry[] };
-const LARGE = { moment: 3, result: 2 };
+const LARGE = { season: { moment: 3, result: 2 }, year: { moment: 1, result: 1 } };
 
-export function chaptersOf(entries: Entry[], years: boolean): Chapter[] {
+export function chaptersOf(entries: Entry[], over: "season" | "year"): Chapter[] {
   const told = [...entries].reverse();
+  const most = LARGE[over];
   return [...new Set(told.map((entry) => monthOf(entry.day)))].map((month) => {
     const all = told.filter((entry) => monthOf(entry.day) === month);
-    const large = new Set([...spread(all.filter((entry) => entry.kind === "moment"), LARGE.moment), ...spread(all.filter((entry) => entry.kind === "result"), LARGE.result)]);
-    // Something told at length needs its own room
-    all.forEach((entry) => entry.text.length > 200 && large.add(entry));
+    const large = new Set([...spread(all.filter((entry) => entry.kind === "moment"), most.moment), ...spread(all.filter((entry) => entry.kind === "result"), most.result)]);
+    // Something told at length needs its own room, while there is room
+    if (over === "season") all.forEach((entry) => entry.text.length > 200 && large.add(entry));
     // A quiet month with only wins still gets its large words
     if (!large.size) spread(all, 2).forEach((entry) => large.add(entry));
-    return { month, name: format(`${month}-01`, years ? { month: "long", year: "numeric" } : { month: "long" }), big: all.filter((entry) => large.has(entry)), rest: all.filter((entry) => !large.has(entry)) };
+    return { month, name: format(`${month}-01`, { month: "long" }), big: all.filter((entry) => large.has(entry)), rest: all.filter((entry) => !large.has(entry)) };
   });
 }
 
-/** Who someone was, in their own words, each said once */
-export function whoOf(data: Data, span: Span): string[] {
-  const words = Object.keys(data.days)
-    .filter((day) => day >= span.from && day <= span.to)
-    .sort()
-    .flatMap((day) => (data.days[day].who ?? "").split(","))
-    .map((word) => word.trim())
-    .filter(Boolean);
-  return words.filter((word, i) => words.findIndex((other) => other.toLowerCase() === word.toLowerCase()) === i);
+/** Three memories from every year, from its beginning, its middle and its end. Magic moments before anything else. */
+export function yearsOf(entries: Entry[]): { year: string; some: Entry[]; more: number }[] {
+  const told = [...entries].reverse();
+  return [...new Set(told.map((entry) => entry.day.slice(0, 4)))].map((year) => {
+    const all = told.filter((entry) => entry.day.startsWith(year));
+    const moments = all.filter((entry) => entry.kind === "moment");
+    const from = moments.length >= 3 ? moments : all;
+    const some = from.length <= 3 ? from : [1, 3, 5].map((sixth) => from[Math.floor((from.length * sixth) / 6)]);
+    return { year, some, more: all.length - some.length };
+  });
+}
+
+const daysIn = (data: Data, span: Span) => Object.keys(data.days).filter((day) => day >= span.from && day <= span.to).sort();
+
+/** What they learned, spread over the whole time, each said once */
+export function learnedOf(data: Data, span: Span, most = 6): { day: Day; text: string }[] {
+  const said = daysIn(data, span)
+    .map((day) => ({ day, text: data.days[day].learned?.trim() ?? "" }))
+    .filter((one, i, all) => one.text && all.findIndex((other) => other.text === one.text) === i);
+  return said.length <= most ? said : Array.from({ length: most }, (_, i) => said[Math.round((i * (said.length - 1)) / (most - 1))]);
+}
+
+/** Who someone was, in their own words, each said once. Of very many, the ones they said most. */
+export function whoOf(data: Data, span: Span, most = 12): string[] {
+  const times = new Map<string, { word: string; n: number }>();
+  for (const day of daysIn(data, span))
+    for (const word of (data.days[day].who ?? "").split(",").map((one) => one.trim()).filter(Boolean)) {
+      const known = times.get(word.toLowerCase());
+      if (known) known.n++;
+      else times.set(word.toLowerCase(), { word, n: 1 });
+    }
+  const all = [...times.values()];
+  const often = new Set([...all].sort((a, b) => b.n - a.n).slice(0, most));
+  return all.filter((one) => often.has(one)).map((one) => one.word);
 }
 
 /** "Today", "Yesterday", "December 12". The year is only said when it could be mistaken for another. */
