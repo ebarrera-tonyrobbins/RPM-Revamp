@@ -119,14 +119,14 @@ export function rest(draft: Data, id: string, resting = true) {
 }
 
 /** The first open time that fits. null when the day has no room, and then the time simply has no hour yet. */
-export function freeTime(data: Data, day: Day, length: number, from = 9 * 60): number | null {
+export function freeTime(data: Data, day: Day, length: number, from = Math.max(9 * 60, data.settings.morningTime)): number | null {
   const now = day === today() ? Math.ceil(minuteNow() / 15) * 15 : 0;
   const tries = (begin: number, end: number) => {
     for (let start = begin; start < end && start + length <= CHOICES.dayEnds; start += 15) if (isFree(data, day, start, length)) return start;
     return null;
   };
   const begin = Math.max(from, now);
-  return tries(begin, CHOICES.dayEnds) ?? tries(Math.max(CHOICES.dayStarts, now), begin);
+  return tries(begin, CHOICES.dayEnds) ?? tries(Math.max(data.settings.morningTime, now), begin);
 }
 
 /** Gives a Result Block Time. Leave start out to choose the hour later. */

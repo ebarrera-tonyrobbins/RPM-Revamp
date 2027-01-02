@@ -1,6 +1,5 @@
 import type { Data, Settings } from "@/lib/data/types";
 import { clock } from "@/lib/dates";
-import { photoOf } from "./photo";
 
 /* What the settings say about themselves, in plain words */
 
@@ -19,7 +18,7 @@ export function whyThisDay(day: number) {
         : "Pick the day and time you’re at your best, and keep it.";
   return `${change} ${why} The hour is for your reminder.`;
 }
-export const WHY_MORNING = "When your morning reminder comes, if you want one. Nothing else depends on it yet.";
+export const WHY_MORNING = "RPM won’t suggest a time before it, and your morning reminder comes then, if you want one.";
 export const WHY_EVENING = "Today turns to what was great, and helps you close the day. A rough day only keeps what fits before it.";
 
 export const COACHING: Record<Settings["coaching"], { name: string; says: string }> = {
@@ -64,7 +63,7 @@ export function whatGoes(data: Data): string[] {
     both(count(data.wins.length - moments, "win"), count(moments, "magic moment")),
     data.slots.length || Object.keys(data.weeks).length || Object.keys(data.days).length ? "Every day and week you planned, with its Block Time and appointments" : "",
     both(count(data.people.length, "person", "people"), data.people.length && data.handoffs.length ? "what you handed off" : ""),
-    new Intl.ListFormat("en-US").format([data.settings.name.trim() && "your name", photoOf(data.settings) && "your photo", "these settings"].filter(Boolean)),
+    new Intl.ListFormat("en-US").format([data.settings.name.trim() && "your name", data.settings.photo && "your photo", "these settings"].filter(Boolean)),
   ]
     .filter(Boolean)
     .map((line) => line[0].toUpperCase() + line.slice(1));

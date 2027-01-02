@@ -39,7 +39,7 @@ export function Corner() {
         ]}
         trigger={({ triggerProps }) => (
           <button type="button" {...triggerProps} aria-label="You and your settings" className="press flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-subtle md:size-9">
-            {settings.name ? <Avatar name={settings.name} size={32} aria-hidden="true" /> : <Icon name="person" size={19} />}
+            {settings.name || settings.photo ? <Avatar name={settings.name} src={settings.photo || undefined} size={32} aria-hidden="true" /> : <Icon name="person" size={19} />}
           </button>
         )}
       />

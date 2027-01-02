@@ -128,6 +128,12 @@ export function replaceAll(data: Data, message?: string) {
 export async function eraseAll() {
   past = [];
   await storage.clear();
+  // Words that were only half typed go too
+  try {
+    for (const key of Object.keys(sessionStorage)) if (key.startsWith("rpm-")) sessionStorage.removeItem(key);
+  } catch {
+    // Without access there was nothing to keep them in
+  }
   set({ ...BLANK, data: emptyData(), status: "ready" });
 }
 

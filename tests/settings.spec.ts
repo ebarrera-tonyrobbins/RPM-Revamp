@@ -142,9 +142,12 @@ test("coaching shows what each choice changes", async ({ page }) => {
   expect((await saved(page)).settings.coaching).toBe("off");
 });
 
-test("AI can be off, and its status line only shows while it's on", async ({ page }) => {
+test("AI starts off, and its status line only shows while it's on", async ({ page }) => {
+  await page.route("**/api/ai", (route) => route.fulfill({ json: { state: "noKey" } }));
   await open(page, "/settings?open=ai");
   const line = page.getByText("simple rules do this for now");
+  await expect(row(page, "ai")).toContainText("Off");
+  await page.getByText("Let AI help when I ask").click();
   await expect(line).toBeVisible();
   await page.getByText("Let AI help when I ask").click();
   await expect(line).toBeHidden();
@@ -269,4 +272,29 @@ test("everything fits at every width, also with a very long name", async ({ page
     await expect(page.locator("h1")).toBeVisible();
     await fitsAcross(page);
   }
+});
+
+test("Light: an answer goes away once it's been read", async ({ page }) => {
+  const data = sampleData();
+  data.settings.coaching = "light";
+  await open(page, "/leverage", data);
+  const tip = page.getByRole("button", { name: /^About:/ }).first();
+  const label = (await tip.getAttribute("aria-label"))!;
+  await tip.click();
+  await expect(page.getByRole("dialog").getByText(/^From /)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: label })).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("h1").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: label })).toHaveCount(0);
+});
+
+test("the line under the AI switch says how it really is, and deciding here answers the question everywhere", async ({ page }) => {
+  await page.route("**/api/ai", (route) => route.fulfill({ json: { state: "noKey" } }));
+  await open(page, "/settings?open=ai");
+  await page.getByRole("switch", { name: "Let AI help when I ask" }).click();
+  await expect(page.getByText(/no key on this computer yet/)).toBeVisible();
+  const { settings, seen } = await saved(page);
+  expect(settings.ai).toBe(true);
+  expect(seen).toContain("ai");
 });

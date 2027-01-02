@@ -2,9 +2,15 @@
 
 import type { ReactNode } from "react";
 import { Switch } from "@/components/ui/switch";
-import { useData } from "@/lib/data/store";
-import { change } from "./change";
+import { update, useData } from "@/lib/data/store";
 import { Facts } from "./part";
+
+/** Once they've decided here, the screens don't ask again */
+const turn = (ai: boolean) =>
+  update((draft) => {
+    draft.settings.ai = ai;
+    if (!draft.seen.includes("ai")) draft.seen.push("ai");
+  });
 
 /** status is the one line about how the AI is doing on this computer. See index.tsx for where it comes in. */
 export function Ai({ status }: { status?: ReactNode }) {
@@ -12,7 +18,7 @@ export function Ai({ status }: { status?: ReactNode }) {
   return (
     <>
       <div className="w-full">
-        <Switch placement="end" label="Let AI help when I ask" checked={ai} onChange={(e) => change({ ai: e.target.checked })} />
+        <Switch placement="end" label="Let AI help when I ask" checked={ai} onChange={(e) => turn(e.target.checked)} />
         {status && ai && (
           <p role="status" className="mt-1 text-label text-pretty text-muted">
             {status}

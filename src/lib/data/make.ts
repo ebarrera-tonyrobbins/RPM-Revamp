@@ -67,6 +67,7 @@ export const emptyData = (): Data => ({
   settings: {
     name: "",
     email: "",
+    photo: "",
     planningDay: 0,
     planningTime: 17 * 60,
     morningTime: 7 * 60,

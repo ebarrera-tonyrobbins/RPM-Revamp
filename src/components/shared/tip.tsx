@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Popover } from "@/components/ui/popover";
-import { useStore } from "@/lib/data/store";
+import { quietly, useStore } from "@/lib/data/store";
 import { TIPS, type TipId } from "@/lib/learn/tips";
 import { Icon } from "./icon";
 
@@ -10,7 +10,14 @@ import { Icon } from "./icon";
 export function Tip({ id }: { id: TipId }) {
   const { data } = useStore();
   const [open, setOpen] = useState(false);
-  if (data?.settings.coaching === "off") return null;
+  const much = data?.settings.coaching;
+  const read = data?.seen.includes(`tip:${id}`);
+  // Light: each answer is there until it's been read once
+  if (much === "off" || (much === "light" && read && !open)) return null;
+  const close = () => {
+    setOpen(false);
+    if (!read) quietly((draft) => void draft.seen.push(`tip:${id}`));
+  };
   const tip = TIPS[id];
   return (
     <span className="relative inline-flex align-middle">
@@ -18,13 +25,13 @@ export function Tip({ id }: { id: TipId }) {
         type="button"
         aria-label={`About: ${tip.title}`}
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => (open ? close() : setOpen(true))}
         className="press relative flex size-7 cursor-pointer items-center justify-center rounded-full opacity-70 after:absolute after:-inset-2 hover:opacity-100"
       >
         <Icon name="help" />
       </button>
       {open && (
-        <Popover open onClose={() => setOpen(false)} title={tip.title} width="min(20rem, calc(100vw - 2rem))" aria-label={tip.title}>
+        <Popover open onClose={close} title={tip.title} width="min(20rem, calc(100vw - 2rem))" aria-label={tip.title}>
           <div className="flex flex-col gap-2 text-label font-normal tracking-normal text-muted">
             {tip.text.map((line) => (
               <p key={line}>{line}</p>

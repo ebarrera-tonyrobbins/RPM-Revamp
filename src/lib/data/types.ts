@@ -175,6 +175,8 @@ export type SavedPlan = {
 export type Settings = {
   name: string;
   email: string;
+  /** Small and kept right here, as a data: address. Empty without one. */
+  photo: string;
   /** 0 is Sunday */
   planningDay: number;
   planningTime: number;

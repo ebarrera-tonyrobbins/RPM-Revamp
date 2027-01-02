@@ -10,22 +10,12 @@ import { whatGoes } from "./words";
 
 const WORD = "delete";
 
-/** Half-written words are kept apart from the data, so they have to go too */
-function forgetDrafts() {
-  try {
-    for (const key of Object.keys(sessionStorage)) if (key.startsWith("rpm-")) sessionStorage.removeItem(key);
-  } catch {
-    // Without access there was nothing to keep them in
-  }
-}
-
 /** The one thing in RPM that can't be undone. It says what goes, offers a copy, and asks for one word. */
 export function EraseScreen() {
   const data = useData();
   const [word, setWord] = useState("");
   const sure = word.trim().toLowerCase() === WORD;
   const erase = async () => {
-    forgetDrafts();
     await eraseAll();
     say("Everything is deleted");
   };

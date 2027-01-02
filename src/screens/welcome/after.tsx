@@ -44,7 +44,7 @@ export function FirstPlanNote() {
             className={look}
             onClick={() => {
               done();
-              ui.go("/settings");
+              ui.go("/settings/account");
             }}
           >
             Have it everywhere

@@ -5,7 +5,7 @@ import { Icon } from "@/components/shared/icon";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { useData } from "@/lib/data/store";
 import { change } from "./change";
-import { photoOf, shrink, withPhoto } from "./photo";
+import { shrink } from "./photo";
 
 const ROUND = "press relative flex size-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white/16 text-heading font-medium ring-1 ring-white/30 ring-inset hover:bg-white/24";
 
@@ -14,14 +14,14 @@ export function Face() {
   const { settings } = useData();
   const input = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState(false);
-  const photo = photoOf(settings);
+  const photo = settings.photo;
   const choose = () => input.current?.click();
   const take = async (file?: File) => {
     if (!file) return;
     try {
       const next = await shrink(file);
       setProblem(false);
-      change(withPhoto(next));
+      change({ photo: next });
     } catch {
       setProblem(true);
     }
@@ -35,7 +35,7 @@ export function Face() {
           aria-label="Your photo"
           items={[
             { label: "Choose another photo", icon: <Icon name="upload" />, onSelect: choose },
-            { label: "Remove the photo", icon: <Icon name="trash" />, onSelect: () => change(withPhoto(""), "Your photo is removed") },
+            { label: "Remove the photo", icon: <Icon name="trash" />, onSelect: () => change({ photo: "" }, "Your photo is removed") },
           ]}
           trigger={({ triggerProps }) => (
             <button type="button" {...triggerProps} aria-label="Your photo. Change it" className={ROUND}>
