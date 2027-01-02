@@ -45,6 +45,14 @@ One working draft of the whole product, on branch `build/full-draft`. Started Ja
 | 6 | Around it | Import, settings, Learn RPM, search | not started |
 | 7 | Polish | Motion, dark mode, accessibility, empty, error, offline, back after a month | not started |
 
+## The first visit: three structures
+
+Pictures: [one page](pictures/first-visit-1-one-page.jpg), [the other two](pictures/first-visit-2-and-3.jpg), [all on a phone](pictures/first-visit-phones.jpg). None is approved yet.
+
+1. **One page that grows (recommended).** It opens with one sentence: "Right now I want more from my family, health, love..." Picking a word turns the page that color. What they want and why sit at the top from then on. They empty their head below it, the thoughts gather into a few groups, and one becomes the first Result. Then the page turns into Today.
+2. **Inside an empty Today.** The real app from the first second, with the big card waiting for their first words. Most honest about what the app is, but a lot of empty app to face on a first day, and grouping has no natural place.
+3. **Talk first.** They say everything, and the app drafts it all at once. The most striking, but it depends on a microphone and on AI, and it speaks for people before they've found their own words. Talking is part of the first structure too.
+
 ## Open questions and their defaults
 
 Each default is one value in `src/lib/product-choices.ts`.

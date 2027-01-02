@@ -72,6 +72,7 @@ The Next.js app lives at the **repo root**, next to the course and product docs.
 Already installed, all MIT:
 
 - Button, Card, Badge, Thinking Loader, Checkbox, Dialog, Dropdown Menu, Icon Button, Segmented Control, Text Area, Text Field, Toggle Group
+- Avatar, Date Picker, Kbd, Popover, Select, Skeleton, Switch, Time Picker, Tooltip (added for the first draft)
 - The affectUI theme file at `src/styles/affectui-theme.css` (set to the RPM colors)
 
 When used, Thinking Loader reads the clock, so on Next.js 16 it sits inside a `Suspense` boundary. That is a Next.js requirement, not a change to the component.
@@ -87,7 +88,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. You should see the onboarding welcome screen.
+Open http://localhost:3000. You should see the first visit, or Today if you've been there before. If another app already uses 3000, run `npm run dev -- -p 3210` and open http://localhost:3210.
 
 ### 2. Add the Pro key (needed for Pro source, and for short install names)
 
