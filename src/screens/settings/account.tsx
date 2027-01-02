@@ -15,7 +15,7 @@ export function AccountScreen() {
     <OwnPage title="Account">
       <Lit up={0.6} className="flex min-h-[22rem] flex-col justify-end gap-3 p-6 pt-28 md:min-h-[18rem] md:p-9">
         <h2 className="text-result font-medium tracking-tight text-balance md:max-w-[62%]">Your plans, on every device. Not yet.</h2>
-        <p className="text-body text-pretty md:max-w-[58%] md:text-title">Accounts don&rsquo;t exist yet. For now everything is in this browser, and a copy is the way to keep it safe.</p>
+        <p className="text-body text-pretty md:max-w-[58%] md:text-title">Accounts don&apos;t exist yet. For now everything is in this browser, and a copy is the way to keep it safe.</p>
         <div className="mt-3">
           <CopyButton primary label="Take a full copy" />
         </div>
@@ -28,8 +28,8 @@ export function AccountScreen() {
           <div className="mt-3">
             <Facts
               items={[
-                ["You start with what you have.", "Everything in this browser moves into your account. You don’t begin again."],
-                ["The same plans everywhere.", "Change something on your phone, and it’s there on your computer."],
+                ["You start with what you have.", "Everything in this browser moves into your account. You don't begin again."],
+                ["The same plans everywhere.", "Change something on your phone, and it's there on your computer."],
                 ["Your email is only for signing in.", "And for getting back in if you lose the way."],
               ]}
             />
@@ -58,9 +58,9 @@ function Preview() {
         ]}
       />
       <fieldset disabled className="mt-3 min-w-0 rounded-card bg-surface p-6 shadow-card">
-        <legend className="sr-only">A picture of how it will look. It doesn&rsquo;t work yet.</legend>
+        <legend className="sr-only">A picture of how it will look. It doesn&apos;t work yet.</legend>
         <p aria-hidden="true" className="text-center text-label text-muted">
-          A picture. It doesn&rsquo;t work yet.
+          A picture. It doesn&apos;t work yet.
         </p>
         <div className="mt-5 flex flex-col gap-4">
           <TextField size="lg" label="Email" placeholder="Not yet" disabled />

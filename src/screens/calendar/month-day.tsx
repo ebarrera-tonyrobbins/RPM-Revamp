@@ -47,7 +47,7 @@ export function MonthDay({ day, onOpen }: { day: Day; onOpen: () => void }) {
               <ByMark className="mt-1.5" />
               <span className="min-w-0">
                 <span className="line-clamp-3 text-body font-medium wrap-anywhere text-life-ink">By {format(day, { month: "long", day: "numeric" })}: {one.name}</span>
-                {one.purpose && <span className="line-clamp-2 text-label wrap-anywhere text-muted">{one.purpose}</span>}
+                {one.purpose && <span dir="auto" className="line-clamp-2 text-label wrap-anywhere text-muted">{one.purpose}</span>}
               </span>
             </button>
           </li>
@@ -68,7 +68,7 @@ export function MonthDay({ day, onOpen }: { day: Day; onOpen: () => void }) {
         {appointments.map((slot) => (
           <li key={slot.id} className="border-b border-line">
             <button type="button" onClick={() => ui.openTime({ day, start: slot.start, slot })} className="press -mx-2 flex min-h-12 w-[calc(100%+1rem)] cursor-pointer items-center justify-between gap-3 rounded-control px-2 text-left text-label text-muted">
-              <span className="min-w-0 truncate">{slot.title || "Appointment"}</span>
+              <span dir="auto" className="min-w-0 truncate">{slot.title || "Appointment"}</span>
               <span className="shrink-0 tabular-nums">{slot.start === null ? "" : clock(slot.start)}</span>
             </button>
           </li>

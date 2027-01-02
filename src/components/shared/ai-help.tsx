@@ -217,7 +217,7 @@ export function ActionHelp({ about }: { about: About }) {
           <li key={idea.text} className="border-b border-line last:border-0">
             <button type="button" aria-label={`Add to the plan: ${idea.text}, ${duration(idea.minutes)}`} onClick={() => add(idea)} className="press -mx-2 flex min-h-12 w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded-control px-2 py-2 text-left text-body hover:bg-subtle">
               <Icon name="plus" className="text-muted" />
-              <span className="min-w-0 flex-1 text-pretty wrap-anywhere">{idea.text}</span>
+              <span dir="auto" className="min-w-0 flex-1 text-pretty wrap-anywhere">{idea.text}</span>
               <span className="shrink-0 text-caption text-muted">{duration(idea.minutes)}</span>
             </button>
           </li>

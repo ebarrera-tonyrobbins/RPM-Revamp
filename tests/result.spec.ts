@@ -12,7 +12,7 @@ test("a Result, its why and an action are changed in place and stay after a relo
   await open(page, "/learn?result=kids");
   await field(page, /^Result:/).fill("Laugh with my kids every day");
   await field(page, /^Purpose:/).fill("They grow up once");
-  await field(page, /^Action$/)
+  await field(page, /^Action \d/)
     .nth(1)
     .fill("Play soccer in the park");
   await field(page, "New action").fill("Read a story together");
@@ -20,8 +20,8 @@ test("a Result, its why and an action are changed in place and stay after a relo
   await page.reload();
   await expect(field(page, /^Result:/)).toHaveValue("Laugh with my kids every day");
   await expect(field(page, /^Purpose:/)).toHaveValue("They grow up once");
-  await expect(field(page, /^Action$/).nth(1)).toHaveValue("Play soccer in the park");
-  await expect(field(page, /^Action$/).last()).toHaveValue("Read a story together");
+  await expect(field(page, /^Action \d/).nth(1)).toHaveValue("Play soccer in the park");
+  await expect(field(page, /^Action \d/).last()).toHaveValue("Read a story together");
 });
 
 test("a must is starred, and the musts' time is counted on its own", async ({ page }) => {

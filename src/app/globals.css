@@ -3,6 +3,12 @@
 @import "../styles/affectui-theme.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Pressed with a thumb: a phone, also lying down, and a tablet. Width alone doesn't tell. */
+@custom-variant thumb {
+  @media (width < 48rem), (pointer: coarse) {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-page: var(--rpm-page);
@@ -71,6 +77,8 @@ body {
   font-size: var(--rpm-text-body);
   line-height: var(--rpm-line-body);
   letter-spacing: -0.008em;
+  /* A word longer than its line breaks, wherever it's written */
+  overflow-wrap: break-word;
 }
 @layer base {
   button,
@@ -155,6 +163,50 @@ body {
   .inline-text:is(.text-label, .text-caption) {
     font-size: 16px;
     line-height: 24px;
+  }
+}
+
+/* ---- Any language ---- Words people write start on the side their language starts on. dir="auto" says so on each of them, and this covers the rest. */
+input,
+textarea,
+.wrap-anywhere,
+.truncate {
+  unicode-bidi: plaintext;
+}
+.text-left,
+.ui-dm__label {
+  text-align: start;
+}
+
+/* ---- Fields ---- An edge you can see (3 to 1), thin and warm. Where you write, it's the color of the words. */
+.ui-tf.ui-tf {
+  --ui-tf-line: var(--rpm-field);
+  --ui-tf-edge-focus: var(--aui-focus);
+}
+.ui-ta.ui-ta {
+  --ui-ta-line: var(--rpm-field);
+  --ui-ta-edge-focus: var(--aui-focus);
+}
+.ui-sel.ui-sel {
+  --ui-sel-line: var(--rpm-field);
+  --ui-sel-edge-open: var(--aui-focus);
+}
+.ui-dpk.ui-dpk {
+  --ui-dpk-line: var(--rpm-field);
+  --ui-dpk-edge-open: var(--aui-focus);
+}
+.ui-tpk.ui-tpk {
+  --ui-tpk-line: var(--rpm-field);
+  --ui-tpk-edge-open: var(--aui-focus);
+}
+
+/* On the narrowest phones "1h 30m" still fits in a third of a row */
+@media (width <= 22.5rem) {
+  .ui-sel.ui-sel.ui-sel {
+    --px: 10px;
+  }
+  .ui-sel__trigger.ui-sel__trigger {
+    gap: 2px;
   }
 }
 
@@ -322,16 +374,6 @@ body.dragging {
   .ui-button.ui-button.ui-button {
     --radius: 999px;
   }
-  .ui-button.ui-button.ui-button[data-size="sm"] {
-    --h: 40px;
-    --fs: 15px;
-    position: relative;
-  }
-  .ui-button.ui-button[data-size="sm"]::before {
-    content: "";
-    position: absolute;
-    inset: -2px 0;
-  }
   .ui-button[data-size="lg"],
   .ui-dlg__foot .ui-button.ui-button {
     --h: 52px;
@@ -341,36 +383,10 @@ body.dragging {
     flex: 1;
   }
   .ui-icb.ui-icb {
-    position: relative;
     border-radius: 999px;
-  }
-  /* Small controls keep their look and get a thumb-sized target */
-  .ui-icb.ui-icb.ui-icb::after {
-    content: "";
-    position: absolute;
-    inset: -6px -2px;
-  }
-  .ui-chk.ui-chk input {
-    inset: -10px;
-    width: 44px;
-    height: 44px;
   }
   .ui-seg:not([data-variant="underline"]) {
     --ui-seg-r: 999px;
-  }
-
-  /* Checks are circles you can hit with a thumb */
-  .ui-chk.ui-chk .ui-chk__control,
-  .ui-chk.ui-chk .ui-chk__box {
-    width: 24px;
-    height: 24px;
-  }
-  .ui-chk.ui-chk .ui-chk__box {
-    border-radius: 50%;
-  }
-  .ui-chk.ui-chk .ui-chk__label {
-    font-size: 16px;
-    line-height: 24px;
   }
 
   /* Menus rise from the bottom, in reach of the thumb */
@@ -397,6 +413,102 @@ body.dragging {
   .ui-dm__panel.ui-dm__panel::backdrop {
     display: block;
     background: rgb(0 0 0 / 0.28);
+  }
+}
+
+/*
+ * ---- Thumb ---- A phone, also lying down, and a tablet (the same as thumb: in a class).
+ * Everything takes 44 pixels to a finger. What's small to the eye stays small, and only the place to press grows.
+ */
+@media (width < 48rem), (pointer: coarse) {
+  .ui-button.ui-button.ui-button[data-size="sm"] {
+    --h: 40px;
+    --fs: 15px;
+  }
+  .ui-button.ui-button,
+  .ui-icb.ui-icb,
+  button.min-h-9 {
+    position: relative;
+  }
+  /* It clips its own edges, which would cut the place to press too */
+  .ui-button.ui-button:not([data-loading]) {
+    overflow: visible;
+  }
+  .ui-button.ui-button::before,
+  button.min-h-9::before {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+  button.min-h-9::before {
+    inset: -4px 0;
+  }
+  .ui-icb.ui-icb.ui-icb::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--size) - 46px) / 2);
+  }
+  .ui-dlg__close::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  /* Words edited in place: one line is 28 high, and can be pressed just above and below it */
+  .inline-text > textarea {
+    --reach: max(0px, (40px - 1lh) / 2);
+    margin-block: calc(-1 * var(--reach));
+    padding-block: calc(2px + var(--reach));
+  }
+  .ui-tf.ui-tf.ui-tf,
+  .ui-sel.ui-sel.ui-sel,
+  .ui-dpk.ui-dpk.ui-dpk,
+  .ui-tpk.ui-tpk.ui-tpk {
+    --h: 44px;
+  }
+  .ui-seg.ui-seg.ui-seg {
+    --ui-seg-h: 44px;
+    --ui-seg-pad: 2px;
+  }
+  .ui-dm__panel .ui-dm__item.ui-dm__item {
+    min-height: 48px;
+  }
+
+  /* Checks are circles you can hit with a thumb */
+  .ui-chk.ui-chk input {
+    inset: -10px;
+    width: 44px;
+    height: 44px;
+  }
+  .ui-chk.ui-chk .ui-chk__control,
+  .ui-chk.ui-chk .ui-chk__box {
+    width: 24px;
+    height: 24px;
+  }
+  .ui-chk.ui-chk .ui-chk__box {
+    border-radius: 50%;
+  }
+  .ui-chk.ui-chk .ui-chk__label {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+/* On a wide screen md: makes things mouse-sized. With a thumb they go back to what they are on a phone. */
+@media (width >= 48rem) and (pointer: coarse) {
+  .md\:min-h-9,
+  .md\:min-h-8,
+  .max-md\:min-h-11 {
+    min-height: 2.75rem;
+  }
+  .md\:h-9 {
+    height: 2.75rem;
+  }
+  .md\:size-9,
+  .md\:size-8 {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .max-md\:-my-2 {
+    margin-block: -0.5rem;
   }
 }
 

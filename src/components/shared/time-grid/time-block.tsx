@@ -72,7 +72,7 @@ export function TimeBlock({
       {/* The words change while it's dragged. A touch that began on a word that's gone would stop, so touches land on the slot itself. */}
       <div className={`pointer-events-none flex size-full flex-col overflow-hidden rounded-small ${width < 72 ? "text-[12px]" : "text-caption"} leading-[17px] ${tone} ${lines === 1 ? "justify-center" : ""}`} style={{ padding: `${pad}px ${width < 72 ? 4 : 8}px` }}>
         <div className={wide ? `flex items-baseline gap-3 ${width < 560 ? "justify-between" : ""}` : ""}>
-          <div className={`min-w-0 font-medium wrap-anywhere ${nameLines === 1 ? "truncate" : "line-clamp-(--lines)"} ${height < 18 ? "text-[11px] leading-[13px]" : ""}`} style={{ "--lines": nameLines } as CSSProperties}>
+          <div dir="auto" className={`min-w-0 font-medium wrap-anywhere ${nameLines === 1 ? "truncate" : "line-clamp-(--lines)"} ${height < 18 ? "text-[11px] leading-[13px]" : ""}`} style={{ "--lines": nameLines } as CSSProperties}>
             {block?.achievedOn && mine && <Icon name="check" size={12} className="mr-1 inline-block align-[-1px]" />}
             {name}
           </div>
@@ -84,7 +84,7 @@ export function TimeBlock({
         </div>
         {timeLine && !lifted && <div className="truncate tabular-nums">{fromTo(slot.start, slot.length)}</div>}
         {whyLines > 0 && (
-          <div className={whyLines === 1 ? "truncate" : "line-clamp-(--lines) wrap-anywhere"} style={{ "--lines": whyLines } as CSSProperties}>
+          <div dir="auto" className={whyLines === 1 ? "truncate" : "line-clamp-(--lines) wrap-anywhere"} style={{ "--lines": whyLines } as CSSProperties}>
             {why}
           </div>
         )}

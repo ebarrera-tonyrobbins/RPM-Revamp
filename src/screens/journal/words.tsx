@@ -10,7 +10,7 @@ export function Words({ text, className = "" }: { text: string; className?: stri
   const long = text.length > LONG;
   return (
     <>
-      <span className={`whitespace-pre-line text-pretty wrap-anywhere ${long && !open ? "line-clamp-6" : "block"} ${className}`}>{text}</span>
+      <span dir="auto" className={`whitespace-pre-line text-pretty wrap-anywhere ${long && !open ? "line-clamp-6" : "block"} ${className}`}>{text}</span>
       {long && (
         <button
           type="button"
@@ -29,7 +29,7 @@ export function Words({ text, className = "" }: { text: string; className?: stri
 export function Press({ id, onPress, label, className = "", children }: { id?: string; onPress: () => void; label: string; className?: string; children: ReactNode }) {
   return (
     <div className={`relative -mx-1.5 rounded-small px-1.5 py-0.5 hover:bg-subtle in-[.lit]:hover:bg-black/20 ${className}`}>
-      <button type="button" id={id} aria-label={label} onClick={onPress} className="absolute inset-0 cursor-pointer rounded-small" />
+      <button type="button" id={id} aria-label={label} onClick={onPress} className="absolute inset-0 thumb:-inset-y-2 cursor-pointer rounded-small" />
       <div className="pointer-events-none relative [&_button]:pointer-events-auto">{children}</div>
     </div>
   );

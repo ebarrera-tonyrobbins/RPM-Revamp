@@ -43,7 +43,7 @@ export function Top({ week, next, past, changing, onChanging }: { week: Day; /**
     );
   if (top.length)
     return (
-      <Lit up={top.reduce((sum, block) => sum + closeness(block), 0) / top.length} className="px-5 pt-5 pb-5 md:px-10 md:pt-8 md:pb-8" aria-label="3 to Thrive">
+      <Lit up={top.reduce((sum, block) => sum + closeness(block), 0) / top.length} className={`${colorOf(data, top[0].categoryId)} px-5 pt-5 pb-5 md:px-10 md:pt-8 md:pb-8`} aria-label="3 to Thrive">
         <h2 className="flex items-center gap-1 text-label">
           3 to Thrive <Tip id="thrive" />
         </h2>
@@ -92,13 +92,13 @@ function TopResult({ block, number }: { block: Block; number: number }) {
         {number}
       </span>
       <button type="button" onClick={() => ui.openResult(block.id)} className="press -m-2 min-w-0 flex-1 cursor-pointer rounded-control p-2 text-left hover:bg-white/10">
-        <span className="line-clamp-3 text-[24px] leading-[30px] font-medium tracking-tight text-pretty wrap-anywhere md:text-[28px] md:leading-[35px]">{nameOfBlock(block)}</span>
-        <span className="mt-1.5 line-clamp-3 text-body text-pretty wrap-anywhere">{block.purpose || "Why is it a must? Open it and say so."}</span>
+        <span dir="auto" className="line-clamp-3 text-[24px] leading-[30px] font-medium tracking-tight text-pretty wrap-anywhere md:text-[28px] md:leading-[35px]">{nameOfBlock(block)}</span>
+        <span dir="auto" className="mt-1.5 line-clamp-3 text-body text-pretty wrap-anywhere">{block.purpose || "Why is it a must? Open it and say so."}</span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 text-caption">
           {category && (
             <span className="flex min-w-0 items-center gap-1.5">
               <span aria-hidden="true" className={`${colorOf(data, block.categoryId)} size-2 shrink-0 rounded-full bg-life-glow`} />
-              <span className="truncate">{category.name || "A category without a name"}</span>
+              <span dir="auto" className="truncate">{category.name || "A category without a name"}</span>
             </span>
           )}
           {block.achievedOn && <span className="font-medium">Got it {inSentence(block.achievedOn)}</span>}
@@ -113,7 +113,7 @@ function Invite({ small, big, children }: { small: string; big: string; children
   return (
     <Lit up={0.3} className="px-5 pt-5 pb-6 md:px-10 md:pt-8 md:pb-9" aria-label={small}>
       <p className="text-label">{small}</p>
-      <h2 className="mt-24 line-clamp-6 text-result font-medium tracking-tight text-pretty wrap-anywhere md:mt-5 md:max-w-[62%]">{big}</h2>
+      <h2 dir="auto" className="mt-24 line-clamp-6 text-result font-medium tracking-tight text-pretty wrap-anywhere md:mt-5 md:max-w-[62%]">{big}</h2>
       <div className="mt-8">{children}</div>
     </Lit>
   );

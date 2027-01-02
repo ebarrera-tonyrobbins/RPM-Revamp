@@ -119,7 +119,7 @@ function WinLine({ win }: { win: Win }) {
       </span>
       <span className="min-w-0 flex-1 py-1.5">
         {win.blockId ? (
-          <span className="wrap-anywhere">{win.text}</span>
+          <span dir="auto" className="wrap-anywhere">{win.text}</span>
         ) : (
           <InlineText
             label={win.kind === "win" ? "Win" : "Magic moment"}
@@ -155,7 +155,7 @@ function Finished({ day }: { day: Day }) {
           <li key={action.id} className={`${colorOf(data, block.categoryId)} max-w-full`}>
             <Pill onClick={() => update((draft) => addWin(draft, action.text, "win", { day, categoryId: block.categoryId }))}>
               <Icon name="check" size={14} className="text-life-ink" />
-              <span className="min-w-0">{action.text}</span>
+              <span dir="auto" className="min-w-0">{action.text}</span>
             </Pill>
           </li>
         ))}

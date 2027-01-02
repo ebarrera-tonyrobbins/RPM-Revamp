@@ -67,8 +67,8 @@ function Row({ project, bare }: { project: Project; bare: boolean }) {
   return (
     <li className={`${colorOf(data, project.categoryId)} border-b border-line last:border-0`}>
       <button type="button" onClick={() => ui.go(`/projects/${project.id}`)} className="press -mx-3 my-1.5 block w-[calc(100%+1.5rem)] cursor-pointer rounded-control px-3 py-4 text-left hover:bg-subtle">
-        <span className="line-clamp-4 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{nameOfProject(project)}</span>
-        {project.purpose && <span className="mt-1 line-clamp-3 max-w-[42rem] text-body text-pretty wrap-anywhere text-muted">{project.purpose}</span>}
+        <span dir="auto" className="line-clamp-4 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{nameOfProject(project)}</span>
+        {project.purpose && <span dir="auto" className="mt-1 line-clamp-3 max-w-[42rem] text-body text-pretty wrap-anywhere text-muted">{project.purpose}</span>}
         <span className="mt-3 flex gap-1.5 text-label">
           <span className="shrink-0 text-muted">Next:</span>
           <span className="min-w-0 wrap-anywhere">

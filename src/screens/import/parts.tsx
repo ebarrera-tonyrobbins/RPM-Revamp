@@ -109,7 +109,7 @@ function Part({ one, seen }: { one: One<"categories">; seen: Seen }) {
               <InlineText label={`Name of ${item.name || "this category"}`} placeholder="Name this category" value={choice.name ?? item.name} onChange={(name) => set({ name })} />
             </h3>
           ) : (
-            <h3 className="py-0.5 text-heading font-medium tracking-tight text-pretty wrap-anywhere text-life-ink">{target?.name || current?.name || name}</h3>
+            <h3 dir="auto" className="py-0.5 text-heading font-medium tracking-tight text-pretty wrap-anywhere text-life-ink">{target?.name || current?.name || name}</h3>
           )}
           {target && (
             <p className="text-label text-pretty text-muted">
@@ -120,13 +120,13 @@ function Part({ one, seen }: { one: One<"categories">; seen: Seen }) {
           {!open && ready.length > 0 && (
             <ul className="mt-1 flex max-w-[38rem] flex-col gap-1">
               {ready.slice(0, 2).map((result) => (
-                <li key={result.key} className="line-clamp-2 text-body text-pretty wrap-anywhere">
+                <li dir="auto" key={result.key} className="line-clamp-2 text-body text-pretty wrap-anywhere">
                   {nameOfBlock(result.item)}
                 </li>
               ))}
             </ul>
           )}
-          {(open || !ready.length) && !target && item.vision && <p className="mt-0.5 line-clamp-4 max-w-[38rem] text-body text-pretty wrap-anywhere text-muted">{item.vision}</p>}
+          {(open || !ready.length) && !target && item.vision && <p dir="auto" className="mt-0.5 line-clamp-4 max-w-[38rem] text-body text-pretty wrap-anywhere text-muted">{item.vision}</p>}
           <button
             type="button"
             aria-expanded={open}

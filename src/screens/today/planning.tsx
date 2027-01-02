@@ -196,7 +196,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
 
       {!all.length && !others.length && (
         <section className="flex flex-col items-start gap-4">
-          <p className="max-w-prose text-title text-pretty text-muted">Say one thing you really want from {when}. It&rsquo;s easier to choose when the week is planned first.</p>
+          <p className="max-w-prose text-title text-pretty text-muted">Say one thing you really want from {when}. It&apos;s easier to choose when the week is planned first.</p>
           <Button variant="secondary" onClick={() => ui.go("/week/plan")}>
             Plan the week
           </Button>
@@ -270,8 +270,8 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
           <ul className="settle-list flex flex-col gap-5">
             {results.map((block) => (
               <li key={block.id} className={colorOf(data, block.categoryId)}>
-                <p className={`${results.length > 5 ? "text-title" : "text-heading md:text-result"} font-medium tracking-tight text-pretty wrap-anywhere`}>{nameOfBlock(block)}</p>
-                {block.purpose && <p className="mt-1 max-w-prose text-label text-pretty wrap-anywhere opacity-90 md:text-body">{block.purpose}</p>}
+                <p dir="auto" className={`${results.length > 5 ? "text-title" : "text-heading md:text-result"} font-medium tracking-tight text-pretty wrap-anywhere`}>{nameOfBlock(block)}</p>
+                {block.purpose && <p dir="auto" className="mt-1 max-w-prose text-label text-pretty wrap-anywhere opacity-90 md:text-body">{block.purpose}</p>}
               </li>
             ))}
           </ul>

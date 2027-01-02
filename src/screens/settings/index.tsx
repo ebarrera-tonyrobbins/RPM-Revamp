@@ -51,7 +51,7 @@ export function SettingsScreen({ aiStatus }: { aiStatus?: ReactNode }) {
         </Part>
       </Group>
       <Group name="Your plans">
-        <Part {...part("saved")} name="Where they’re saved" now="Only in this browser">
+        <Part {...part("saved")} name="Where they're saved" now="Only in this browser">
           <Saved />
         </Part>
         <Part {...part("copy")} name="Take a copy, or bring plans in">

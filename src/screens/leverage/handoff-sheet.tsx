@@ -99,7 +99,7 @@ function Giving({ block, actionId, onClose }: { block: Block; actionId: string |
         <Lit up={0.5} className="flex flex-col gap-3 rounded-none px-5 pt-28 pb-7 md:px-10 md:pt-14 md:pb-10">
           <div className="flex flex-col gap-3 md:max-w-[62%]">
             <p className="text-label font-medium">{actionId ? "Hand over" : "Hand over the whole Result"}</p>
-            <h2 className={bigText(what)}>{what}</h2>
+            <h2 dir="auto" className={bigText(what)}>{what}</h2>
             {actionId && <p className="text-label text-pretty wrap-anywhere">For: {nameOfBlock(block)}</p>}
           </div>
         </Lit>
@@ -207,7 +207,7 @@ function Given({ block, handoff, onClose }: { block: Block; handoff: Handoff; on
                     items={data.people.map((person) => ({ label: person.name, checked: person.id === handoff.personId, onSelect: () => change({ personId: person.id }) }))}
                     trigger={({ triggerProps }) => (
                       <MenuWord {...triggerProps} aria-label={`With ${name}. Change`}>
-                        <span className="block max-w-[12rem] truncate">{name}</span>
+                        <span dir="auto" className="block max-w-[12rem] truncate">{name}</span>
                       </MenuWord>
                     )}
                   />

@@ -34,8 +34,8 @@ export function Gate({ children }: { children: ReactNode }) {
   if (status === "unreadable")
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-5">
-        <h1 className="text-result font-medium tracking-tight text-balance">Your plans are here, but this version can&rsquo;t read them</h1>
-        <p className="text-muted">Nothing was changed or deleted. Download a copy first, so it&rsquo;s safe. Then you can start again.</p>
+        <h1 className="text-result font-medium tracking-tight text-balance">Your plans are here, but this version can&apos;t read them</h1>
+        <p className="text-muted">Nothing was changed or deleted. Download a copy first, so it&apos;s safe. Then you can start again.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {raw && <Button onClick={() => giveFile({ name: `rpm-copy-${today()}.json`, text: raw })}>Download a copy</Button>}
           <Button variant="secondary" onClick={() => window.location.reload()}>

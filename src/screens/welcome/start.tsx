@@ -47,7 +47,7 @@ export function Start({ onPick }: { onPick: () => void }) {
       </h1>
       <p className="mt-6 text-title text-pretty text-muted">
         Pick one. The rest of your life comes later. Or{" "}
-        <button type="button" onClick={(e) => pick("", e)} className="inline cursor-pointer text-ink underline underline-offset-4">
+        <button type="button" onClick={(e) => pick("", e)} className="inline thumb:py-2.5 cursor-pointer text-ink underline underline-offset-4">
           name your own
         </button>
         .

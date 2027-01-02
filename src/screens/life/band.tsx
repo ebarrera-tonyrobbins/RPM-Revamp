@@ -49,11 +49,11 @@ export function Part({ category, at, of, onPlace, onRename }: { category: Catego
       <div className="min-w-0">
         <h3 className="text-[24px] leading-[30px] font-medium tracking-tight text-pretty wrap-anywhere text-life-ink max-md:pr-10 md:text-[28px] md:leading-[35px]">
           {/* The whole band opens it */}
-          <button id={`part-${category.id}`} type="button" aria-describedby="part-keys" onKeyDown={keys} onClick={() => ui.go(`/life/${category.id}`)} className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-(--aui-focus)">
+          <button id={`part-${category.id}`} type="button" dir="auto" aria-describedby="part-keys" onKeyDown={keys} onClick={() => ui.go(`/life/${category.id}`)} className="w-full cursor-pointer text-start outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-(--aui-focus)">
             {name}
           </button>
         </h3>
-        <p className={`mt-2 line-clamp-4 text-title text-pretty wrap-anywhere ${line ? "" : "text-ink/75"}`}>{line || "What do I want it to look like?"}</p>
+        <p dir="auto" className={`mt-2 line-clamp-4 text-title text-pretty wrap-anywhere ${line ? "" : "text-ink/75"}`}>{line || "What do I want it to look like?"}</p>
         <Twin category={category} className="relative mt-3" />
       </div>
       <div className="min-w-0 md:pt-2 md:pr-8">
@@ -62,11 +62,11 @@ export function Part({ category, at, of, onPlace, onRename }: { category: Catego
             <p className="text-caption text-ink/75">{alive.when}</p>
             {alive.blockId ? (
               <button type="button" onClick={() => ui.openResult(alive.blockId!)} className="press relative -mx-2 -my-1 mt-0 block w-[calc(100%+1rem)] cursor-pointer rounded-control px-2 py-1 text-left hover:bg-surface/60">
-                <span className="line-clamp-3 text-label font-medium text-pretty wrap-anywhere">{alive.text}</span>
-                <span className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-ink/75">{alive.why || "Why is it a must? Open it and say so."}</span>
+                <span dir="auto" className="line-clamp-3 text-label font-medium text-pretty wrap-anywhere">{alive.text}</span>
+                <span dir="auto" className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-ink/75">{alive.why || "Why is it a must? Open it and say so."}</span>
               </button>
             ) : (
-              <p className="mt-1 line-clamp-3 text-label font-medium text-pretty wrap-anywhere">{alive.text}</p>
+              <p dir="auto" className="mt-1 line-clamp-3 text-label font-medium text-pretty wrap-anywhere">{alive.text}</p>
             )}
             {alive.more > 0 && <p className="mt-1.5 text-caption text-ink/75">And {alive.more} more</p>}
           </>

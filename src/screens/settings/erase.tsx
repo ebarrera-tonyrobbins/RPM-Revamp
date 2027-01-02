@@ -22,7 +22,7 @@ export function EraseScreen() {
   return (
     <OwnPage title="Delete everything">
       <div className="max-w-[36rem]">
-        <p className="text-heading font-medium tracking-tight text-pretty">This is the one thing in RPM you can&rsquo;t undo.</p>
+        <p className="text-heading font-medium tracking-tight text-pretty">This is the one thing in RPM you can&apos;t undo.</p>
         <section aria-labelledby="goes" className="mt-8">
           <h2 id="goes" className="text-label text-muted">
             What goes, from this browser
@@ -34,7 +34,7 @@ export function EraseScreen() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-label text-pretty text-muted">Copies you&rsquo;ve taken stay with you. So do reminders you added to your own calendar.</p>
+          <p className="mt-3 text-label text-pretty text-muted">Copies you&apos;ve taken stay with you. So do reminders you added to your own calendar.</p>
         </section>
         <section aria-labelledby="copy" className="mt-10">
           <h2 id="copy" className="text-title font-medium tracking-tight">
@@ -50,7 +50,7 @@ export function EraseScreen() {
             if (sure) void erase();
           }}
         >
-          <h2 className="text-title font-medium tracking-tight">Then, if you&rsquo;re sure</h2>
+          <h2 className="text-title font-medium tracking-tight">Then, if you&apos;re sure</h2>
           <div className="mt-4 flex flex-wrap items-end gap-2">
             <TextField
               size="lg"

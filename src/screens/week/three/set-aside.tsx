@@ -34,7 +34,7 @@ export function SetAside() {
         <ul>
           {thoughts.map((thought) => (
             <li key={thought.id} className="flex items-start gap-3 border-b border-line py-2.5">
-              <span className="line-clamp-3 min-w-0 flex-1 py-1 text-body wrap-anywhere">{thought.text}</span>
+              <span dir="auto" className="line-clamp-3 min-w-0 flex-1 py-1 text-body wrap-anywhere">{thought.text}</span>
               {back(thought.text, () =>
                 update((draft) => void draft.thoughts.forEach((one) => one.id === thought.id && Object.assign(one, { resting: false, day: null, groupId: null })), "Back on your mind"),
               )}

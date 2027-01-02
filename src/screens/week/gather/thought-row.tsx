@@ -109,9 +109,9 @@ export function ThoughtRow({
             aria-describedby={onStep ? "thought-keys" : undefined}
             onClick={write}
             onKeyDown={keys}
-            className={`slip press -mx-2 block w-fit max-w-[calc(100%+1rem)] cursor-[inherit] rounded-control px-2 py-1.5 text-left text-body max-md:py-2 ${drag ? "" : "hover:bg-subtle"}`}
+            className={`slip press -mx-2 block w-fit max-w-[calc(100%+1rem)] cursor-[inherit] rounded-control px-2 py-1.5 text-left text-body thumb:-my-0.5 thumb:py-2.5 ${drag ? "" : "hover:bg-subtle"}`}
           >
-            <span className="line-clamp-6 wrap-anywhere">{thought.text}</span>
+            <span dir="auto" className="line-clamp-6 wrap-anywhere">{thought.text}</span>
             {thought.categoryId && !thought.groupId && <CategoryLabel id={thought.categoryId} className="mt-0.5 text-caption" />}
             {thought.day && thought.day < now && daysBetween(thought.day, now) < 14 && <span className="block text-caption text-muted">Was for {inSentence(thought.day)}</span>}
           </button>

@@ -4,6 +4,7 @@ import { Icon } from "@/components/shared/icon";
 import { Page } from "@/components/shared/page";
 import { EmptyNote } from "@/components/shared/text";
 import { useUi } from "@/components/shared/ui-context";
+import { useTitle } from "@/components/shared/use-title";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { useData } from "@/lib/data/store";
@@ -21,6 +22,7 @@ export function TopicScreen({ id }: { id: string }) {
   const now = useToday();
   const ui = useUi();
   const topic = findTopic(id);
+  useTitle(topic?.title ?? "Learn RPM");
   if (!topic)
     return (
       <Page title="Learn RPM" back={BACK}>

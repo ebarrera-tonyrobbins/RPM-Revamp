@@ -55,7 +55,7 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-40 hidden border-b border-line bg-page/90 backdrop-blur-md md:block">
       <div className="mx-auto flex h-15 max-w-[76rem] items-center gap-2 px-8 max-lg:px-5">
-        <Link href="/today" className="mr-4 text-title font-semibold tracking-tight max-lg:mr-1">
+        <Link href="/today" className="mr-4 thumb:-ml-0.5 thumb:px-0.5 thumb:py-2.5 text-title font-semibold tracking-tight max-lg:mr-1">
           RPM
         </Link>
         <nav aria-label="Main" className="flex flex-1 items-center gap-0.5">
@@ -64,7 +64,7 @@ export function TopBar() {
               key={page.path}
               href={page.path}
               aria-current={isOn(here, page.path) ? "page" : undefined}
-              className={`press flex h-9 items-center rounded-full px-3.5 text-label max-lg:px-2.5 ${isOn(here, page.path) ? "bg-subtle font-medium" : "text-muted hover:text-ink"}`}
+              className={`press flex h-9 thumb:h-11 items-center rounded-full px-3.5 text-label max-lg:px-2.5 ${isOn(here, page.path) ? "bg-subtle font-medium" : "text-muted hover:text-ink"}`}
             >
               {page.name}
             </Link>

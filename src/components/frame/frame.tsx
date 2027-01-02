@@ -218,7 +218,7 @@ function SampleNote() {
       These plans are invented.
       <button
         type="button"
-        className="min-h-9 cursor-pointer px-1 font-medium text-ink underline underline-offset-2"
+        className="min-h-9 thumb:min-h-11 cursor-pointer px-1 font-medium text-ink underline underline-offset-2"
         onClick={() => {
           replaceAll(emptyData());
           router.push("/welcome");

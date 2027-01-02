@@ -28,7 +28,7 @@ test("a browser that blocks saving still lets them work, and says so", async ({ 
   await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get: () => { throw new DOMException("Blocked", "SecurityError"); } }));
   await page.goto("/welcome");
   await expect(page.getByText("This browser doesn't let RPM save")).toBeVisible();
-  await expect(page.getByText("can’t read them")).toHaveCount(0);
+  await expect(page.getByText("can't read them")).toHaveCount(0);
   await expect(page.locator("h1").first()).toBeVisible();
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download a copy" }).click()]);
   expect(JSON.parse(readFileSync(await file.path(), "utf8")).blocks).toEqual([]);
@@ -77,7 +77,7 @@ test("damaged data loses only the damaged part, and the older copy can still be 
   for (const path of ["/week", "/life", "/journal", "/projects", "/leverage", "/week/calendar", "/settings"]) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
-    await expect(page.getByText("This page didn’t open")).toHaveCount(0);
+    await expect(page.getByText("This page didn't open")).toHaveCount(0);
   }
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("rpm-data-before") ?? "{}").blocks?.[0].actions[1].text)).toBe(42);
 });

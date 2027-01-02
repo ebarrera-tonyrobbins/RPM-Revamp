@@ -33,11 +33,11 @@ export function ResultHours({ block, board, wide, brief, more }: { block: Block;
   const moving = drag && mine.some((slot) => slot.id === drag.id);
 
   const name = (
-    <button type="button" onClick={() => ui.openResult(block.id)} className="press -my-1 -ml-2 block min-w-0 flex-1 cursor-pointer rounded-control px-2 py-1 text-left hover:bg-subtle">
-      <span className={`line-clamp-2 text-body font-medium text-pretty wrap-anywhere ${block.achievedOn ? "text-muted" : ""}`}>{nameOfBlock(block)}</span>
+    <button type="button" onClick={() => ui.openResult(block.id)} className="press -my-1 -ml-2 block min-w-0 flex-1 cursor-pointer rounded-control px-2 py-1 text-left hover:bg-subtle thumb:-my-1.5 thumb:py-2.5">
+      <span dir="auto" className={`line-clamp-2 text-body font-medium text-pretty wrap-anywhere ${block.achievedOn ? "text-muted" : ""}`}>{nameOfBlock(block)}</span>
       {/* Its why is always close by. Where the Result is already above in full, one line is enough. */}
       <span className={`mt-0.5 text-label wrap-anywhere text-muted ${brief ? "line-clamp-1" : "line-clamp-3"}`}>{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>
-      {handoff && <span className="mt-0.5 block text-label text-muted">{withWhom(data, handoff)}</span>}
+      {handoff && <span className="mt-0.5 block text-label wrap-anywhere text-muted">{withWhom(data, handoff)}</span>}
       {musts > 0 && !handoff && !brief && !block.achievedOn && <span className="mt-0.5 block text-label text-muted">The musts take about {duration(musts)}.</span>}
     </button>
   );

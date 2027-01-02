@@ -5,13 +5,14 @@ import { isStill } from "@/components/shared/motion";
 import { Page } from "@/components/shared/page";
 import { EmptyNote } from "@/components/shared/text";
 import { useUi } from "@/components/shared/ui-context";
+import { useTitle } from "@/components/shared/use-title";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { colorOf } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Project } from "@/lib/data/types";
 import { arrived, reach } from "./data/changes";
-import { ENOUGH, nextStep, partsOf } from "./data/read";
+import { ENOUGH, nameOfProject, nextStep, partsOf } from "./data/read";
 import { Celebration } from "./project/celebration";
 import { Ideas } from "./project/ideas";
 import { KeyResults } from "./project/key-results";
@@ -45,6 +46,7 @@ export function ProjectScreen({ id }: { id: string }) {
 function Open({ project }: { project: Project }) {
   const data = useData();
   const now = useToday();
+  useTitle(nameOfProject(project));
   /** The group someone is saying what they want from, right now */
   const [shaping, setShaping] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -73,7 +75,7 @@ function Open({ project }: { project: Project }) {
   const hasThoughts = ideas.length + groups.length > 0;
 
   return (
-    <Page title="Project" back={BACK} className={colorOf(data, project.categoryId)}>
+    <Page title="Project" kind back={BACK} className={colorOf(data, project.categoryId)}>
       <div className="flex flex-col gap-12 md:gap-14">
         <Light project={project} step={step} onReach={win} onStar={star} />
         {project.achievedOn ? (

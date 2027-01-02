@@ -22,7 +22,8 @@ export function ExampleLight({ example: fresh }: { example: Example }) {
   return (
     <div className={color}>
       <Lit up={example.invented ? 0.35 : 0.6} aria-label={says} className="px-5 pt-5 pb-7 md:px-10 md:pt-8 md:pb-10">
-        <p className="text-label">{says}</p>
+        {/* On a phone the light is beside it */}
+        <p className="text-label text-pretty max-md:max-w-[45%]">{says}</p>
         <div className="mt-24 md:mt-5 md:max-w-[62%]">
           {write ? <Writing write={write} words={words} why={why ?? ""} /> : <Words words={words} why={why} />}
           {lines && (
@@ -36,7 +37,7 @@ export function ExampleLight({ example: fresh }: { example: Example }) {
                     </span>
                   )}
                   <span className="min-w-0">
-                    <span className="line-clamp-2 text-body text-pretty wrap-anywhere">{line.text}</span>
+                    <span dir="auto" className="line-clamp-2 text-body text-pretty wrap-anywhere">{line.text}</span>
                     {line.sub && <span className="mt-0.5 line-clamp-2 text-label text-pretty wrap-anywhere">{line.sub}</span>}
                   </span>
                 </li>
@@ -56,8 +57,8 @@ const big = (words: string) => `font-medium tracking-tight text-pretty wrap-anyw
 
 const Words = ({ words, why }: { words: string; why?: string }) => (
   <>
-    <p className={`line-clamp-5 ${big(words)}`}>{words}</p>
-    {why && <p className="mt-3 line-clamp-4 text-title text-pretty wrap-anywhere">{why}</p>}
+    <p dir="auto" className={`line-clamp-5 ${big(words)}`}>{words}</p>
+    {why && <p dir="auto" className="mt-3 line-clamp-4 text-title text-pretty wrap-anywhere">{why}</p>}
   </>
 );
 
@@ -65,7 +66,7 @@ function Writing({ write, words, why }: { write: NonNullable<Example["write"]>; 
   if ("block" in write)
     return (
       <>
-        <p className={`line-clamp-5 ${big(words)}`}>{words}</p>
+        <p dir="auto" className={`line-clamp-5 ${big(words)}`}>{words}</p>
         <div className="mt-3">
           <InlineText label="Purpose: why is it a must?" placeholder="Why is it a must? Who is it for?" value={why} className="text-title" onChange={(text) => update((draft) => void (findBlock(draft, write.block)!.purpose = text), { merge: `purpose-${write.block}` })} />
         </div>

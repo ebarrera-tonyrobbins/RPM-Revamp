@@ -101,7 +101,7 @@ function ThoughtLine({ thought, day, results, grip, lifted }: { thought: Thought
       style={lifted ? { transform: `translate(${lifted.dx}px, ${lifted.dy}px)` } : undefined}
     >
       <div className="flex items-center gap-3">
-        <span {...grip} className={`min-w-0 flex-1 py-2 text-body text-pretty wrap-anywhere ${grip ? "cursor-grab select-none" : ""}`}>
+        <span dir="auto" {...grip} className={`min-w-0 flex-1 py-2 text-body text-pretty wrap-anywhere ${grip ? "cursor-grab select-none" : ""}`}>
           {thought.text}
         </span>
         <DropdownMenu
@@ -208,8 +208,8 @@ export function Earlier({ day, except }: { day: Day; except: string[] }) {
               </>
             }
           >
-            Waiting for a day: <span className="text-ink">{name}</span>, {duration(slot.length)}
-            {block?.purpose && <span className="block">{block.purpose}</span>}
+            Waiting for a day: <span dir="auto" className="text-ink">{name}</span>, {duration(slot.length)}
+            {block?.purpose && <span dir="auto" className="block">{block.purpose}</span>}
           </QuietLine>
         );
       })}
@@ -243,7 +243,7 @@ export function CheckIns({ day }: { day: Day }) {
               </Button>
             }
           >
-            How is it going with <span className="text-ink">{who}</span>? {what}
+            How is it going with <span dir="auto" className="text-ink">{who}</span>? {what}
           </QuietLine>
         );
       })}

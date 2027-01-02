@@ -38,8 +38,8 @@ const dayItems = (data: Data, slot: Slot, { days, follow }: Board, now: Day): Dr
 /** The Result and its why, above what can be done with its time */
 export const MenuHead = ({ block }: { block?: Block }) => (
   <span className="block max-w-64 px-2.5 pt-2 pb-1 max-md:max-w-none max-md:px-3.5">
-    <span className="line-clamp-2 text-label font-medium wrap-anywhere">{nameOfBlock(block)}</span>
-    {block?.purpose && <span className="mt-0.5 line-clamp-2 text-caption wrap-anywhere text-muted">{block.purpose}</span>}
+    <span dir="auto" className="line-clamp-2 text-label font-medium wrap-anywhere">{nameOfBlock(block)}</span>
+    {block?.purpose && <span dir="auto" className="mt-0.5 line-clamp-2 text-caption wrap-anywhere text-muted">{block.purpose}</span>}
   </span>
 );
 

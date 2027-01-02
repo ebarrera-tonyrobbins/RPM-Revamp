@@ -46,8 +46,8 @@ function Row({ one, seen: { choices, change } }: { one: Thing; seen: Seen }) {
   return (
     <li className="flex flex-col gap-x-6 border-t border-line py-3 first:border-0 md:flex-row md:items-start md:justify-between">
       <div className={`min-w-0 flex-1 ${now === "out" ? "text-muted" : ""}`}>
-        <p className="text-body font-medium text-pretty wrap-anywhere">{name}</p>
-        {one.item.purpose && <p className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-muted">{one.item.purpose}</p>}
+        <p dir="auto" className="text-body font-medium text-pretty wrap-anywhere">{name}</p>
+        {one.item.purpose && <p dir="auto" className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-muted">{one.item.purpose}</p>}
       </div>
       <div className="shrink-0 md:-mt-1.5">
         {isBlock(one) ? (

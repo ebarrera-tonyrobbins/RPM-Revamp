@@ -241,7 +241,7 @@ function Meeting({ slot, next, onPick }: { slot: Slot & { start: number }; next:
           {forWhat && (
             <button type="button" onClick={() => ui.openResult(forWhat.id)} className="cursor-pointer text-left text-body text-pretty wrap-anywhere md:text-title">
               For: {nameOfBlock(forWhat)}
-              <span className="mt-1 block text-label">{forWhat.purpose}</span>
+              <span dir="auto" className="mt-1 block text-label">{forWhat.purpose}</span>
             </button>
           )}
         </Face>

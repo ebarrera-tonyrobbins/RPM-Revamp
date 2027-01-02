@@ -76,6 +76,7 @@ export function Outcomes({ category, part, question }: { category: Category; par
       category={category}
       part={part}
       one="Outcome"
+      where={part === "oneYear" ? "in a year" : "in 90 days"}
       question={question}
       add="Add an outcome"
       className="text-body font-medium"

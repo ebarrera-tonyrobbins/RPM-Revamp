@@ -47,7 +47,7 @@ export function FirstResult({ block, category, onOther }: { block: Block; catego
         <p className={`life-${category.color} mb-5 flex items-baseline gap-2 text-label text-pretty text-life-ink`}>
           <Dot />
           <span className="min-w-0 wrap-anywhere">
-            {category.name}: <span className="text-muted">{category.vision}</span>
+            {category.name}: <span dir="auto" className="text-muted">{category.vision}</span>
           </span>
         </p>
       )}

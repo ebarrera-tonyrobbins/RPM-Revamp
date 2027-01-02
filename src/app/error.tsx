@@ -12,8 +12,8 @@ export default function Broken({ error, retry }: { error: unknown; retry: () => 
   useEffect(() => console.error(error), [error]);
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-5">
-      <h1 className="text-result font-medium tracking-tight text-balance">This page didn&rsquo;t open</h1>
-      <p className="text-muted">That&rsquo;s on us, not on you. {raw ? "What you wrote is still saved in this browser." : ""}</p>
+      <h1 className="text-result font-medium tracking-tight text-balance">This page didn&apos;t open</h1>
+      <p className="text-muted">That&apos;s on us, not on you. {raw ? "What you wrote is still saved in this browser." : ""}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Button onClick={retry}>Try again</Button>
         {/* A whole new page on purpose: whatever broke is gone with the old one */}

@@ -8,9 +8,9 @@ import { OwnPage } from "./own-page";
 import { Facts } from "./part";
 
 const CALENDARS = [
-  { name: "Google Calendar", how: "You’ll sign in with Google and pick which calendars RPM may read." },
-  { name: "Apple Calendar", how: "You’ll use a password Apple makes just for RPM. Your own stays with you." },
-  { name: "Outlook", how: "You’ll sign in with Microsoft, for work or at home." },
+  { name: "Google Calendar", how: "You'll sign in with Google and pick which calendars RPM may read." },
+  { name: "Apple Calendar", how: "You'll use a password Apple makes just for RPM. Your own stays with you." },
+  { name: "Outlook", how: "You'll sign in with Microsoft, for work or at home." },
 ];
 
 /** How calendars will work. None can be connected yet, so there's nothing here to press that would only pretend. */
@@ -18,14 +18,14 @@ export function CalendarsScreen() {
   const ui = useUi();
   return (
     <OwnPage title="Calendars">
-      <p className="max-w-[34rem] text-heading font-medium tracking-tight text-pretty">RPM can&rsquo;t connect to a calendar yet. When it can, your plan will fit around what&rsquo;s already there.</p>
+      <p className="max-w-[34rem] text-heading font-medium tracking-tight text-pretty">RPM can&apos;t connect to a calendar yet. When it can, your plan will fit around what&apos;s already there.</p>
       <div className="mt-8 grid items-center gap-x-14 gap-y-8 md:grid-cols-2">
         <Morning />
         <Facts
           items={[
-            ["It will read three things:", "what an appointment is called, its day and its time. Not who’s coming, and not the notes."],
+            ["It will read three things:", "what an appointment is called, its day and its time. Not who's coming, and not the notes."],
             ["Appointments stay where they are.", "RPM never moves or changes one."],
-            ["Block Time stays in RPM.", "It’s only written to your calendar when you say yes, each time."],
+            ["Block Time stays in RPM.", "It's only written to your calendar when you say yes, each time."],
           ]}
         />
       </div>

@@ -83,8 +83,8 @@ export function Ending({ week, onChange, onGather }: { week: Day; onChange: () =
               <li key={block.id} className={`${colorOf(data, block.categoryId)} settle flex gap-3.5`} style={{ animationDelay: `${450 + i * 120}ms` }}>
                 <span aria-hidden="true" className="mt-[7px] size-2.5 shrink-0 rounded-full bg-life-glow md:mt-2.5" />
                 <div className="min-w-0">
-                  <h2 className="text-title font-medium tracking-tight text-pretty wrap-anywhere md:text-heading">{nameOfBlock(block)}</h2>
-                  {block.purpose && <p className="mt-0.5 text-label text-pretty md:text-body wrap-anywhere">{block.purpose}</p>}
+                  <h2 dir="auto" className="text-title font-medium tracking-tight text-pretty wrap-anywhere md:text-heading">{nameOfBlock(block)}</h2>
+                  {block.purpose && <p dir="auto" className="mt-0.5 text-label text-pretty md:text-body wrap-anywhere">{block.purpose}</p>}
                   {when(data, block, week) && <p className="mt-1 text-label tabular-nums opacity-85">{when(data, block, week)}</p>}
                 </div>
               </li>

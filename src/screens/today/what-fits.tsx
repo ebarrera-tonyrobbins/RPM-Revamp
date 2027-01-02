@@ -50,7 +50,7 @@ export function WhatFits({ blocks, room, onKeep }: { /** Results with a must, mo
     <div className="text-body">
       {on ? (
         <form onSubmit={look} className="flex items-end gap-2">
-          <TextField className="min-w-0 flex-1" label="How is the day?" placeholder="I'm ill, and I've got about an hour" value={day} enterKeyHint="go" onChange={(e) => setDay(e.target.value)} />
+          <TextField dir="auto" className="min-w-0 flex-1" label="How is the day?" placeholder="I'm ill, and I've got about an hour" value={day} enterKeyHint="go" onChange={(e) => setDay(e.target.value)} />
           <Button type="submit" variant="secondary" disabled={busy}>
             {busy ? "Looking…" : "See what fits"}
           </Button>

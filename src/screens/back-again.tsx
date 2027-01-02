@@ -9,7 +9,7 @@ import { today } from "@/lib/dates";
 export function BackAgain({ onDone }: { onDone: () => void }) {
   return (
     <main id="main" className="phone-end mx-auto flex min-h-[80dvh] max-w-xl flex-col justify-center gap-4 px-5">
-      <h1 className="text-display font-medium tracking-tight text-balance">It&rsquo;s good to see you.</h1>
+      <h1 className="text-display font-medium tracking-tight text-balance">It&apos;s good to see you.</h1>
       <p className="text-title text-pretty text-muted">Start with this week. Your older plans are kept, and you can bring any of them back from This Week.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button

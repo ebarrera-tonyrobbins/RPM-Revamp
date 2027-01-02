@@ -105,7 +105,7 @@ test("another Result can take the focus, and time that went by can move", async 
 test("the whole day opens in place, and a Result can be chosen there", async ({ page }) => {
   await at(page, "10:30");
   await open(page, "/today");
-  await page.getByRole("button", { name: /^The whole day/ }).click();
+  await page.getByRole("button", { name: /the whole day/ }).click();
   const whole = page.getByRole("region", { name: "The whole day" });
   await expect(whole.getByText("He's been carrying a lot.").first()).toBeVisible();
   await whole.getByRole("listitem").filter({ hasText: "Make John feel special" }).getByRole("button").first().click();
@@ -139,7 +139,7 @@ test("a rough day keeps the musts, and the full day comes back as it was", async
   expect(tidy(await saved(page))).toEqual(tidy(before));
   await dialog.getByRole("button", { name: "Keep the musts" }).click();
   await expect(page.getByText("Only your musts today.")).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Action", exact: true })).toHaveCount(2);
+  await expect(page.getByRole("textbox", { name: /^Action \d of 2$/ })).toHaveCount(2);
 
   const during = await saved(page);
   expect(during.slots).toHaveLength(before.slots.length);
@@ -211,7 +211,7 @@ test("tomorrow can be planned the evening before", async ({ page }) => {
 test("nothing sticks out sideways while planning or following", async ({ page }) => {
   await at(page, "10:30");
   await open(page, "/today");
-  await page.getByRole("button", { name: /^The whole day/ }).click();
+  await page.getByRole("button", { name: /the whole day/ }).click();
   await fitsAcross(page);
   await page.getByRole("button", { name: "Change the plan" }).click();
   await fitsAcross(page);

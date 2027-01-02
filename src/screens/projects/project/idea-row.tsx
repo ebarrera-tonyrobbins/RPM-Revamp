@@ -91,7 +91,7 @@ export function IdeaRow({ projectId, idea, home, groups, results, grip, drag, on
             onKeyDown={keys}
             className={`slip press -mx-2 block w-fit max-w-[calc(100%+1rem)] cursor-[inherit] rounded-control px-2 py-1.5 text-left text-body max-md:py-2 ${drag ? "" : "hover:bg-subtle"}`}
           >
-            <span className="line-clamp-3 wrap-anywhere">{idea.text}</span>
+            <span dir="auto" className="line-clamp-3 wrap-anywhere">{idea.text}</span>
           </button>
         </div>
       )}

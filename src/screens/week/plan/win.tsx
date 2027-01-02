@@ -68,8 +68,8 @@ function One({ block, week, first }: { block: Block; week: Day; first: boolean }
   return (
     <li className={`${colorOf(data, block.categoryId)} border-b border-line py-7 first:pt-0 last:border-0 last:pb-0`}>
       <CategoryLabel id={block.categoryId} className="text-label" />
-      <h3 className="mt-1 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{nameOfBlock(block)}</h3>
-      <p className="mt-0.5 text-body text-pretty wrap-anywhere text-muted">{block.purpose || "Why is it a must?"}</p>
+      <h3 dir="auto" className="mt-1 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{nameOfBlock(block)}</h3>
+      <p dir="auto" className="mt-0.5 text-body text-pretty wrap-anywhere text-muted">{block.purpose || "Why is it a must?"}</p>
       <div className="mt-4 flex flex-col gap-1">
         <Line name="Block Time">
           <Times block={block} week={week} />

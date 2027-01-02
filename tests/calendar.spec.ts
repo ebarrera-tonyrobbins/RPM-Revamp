@@ -235,9 +235,9 @@ test("the month shows Results and by when, and opens a day", async ({ page, isMo
   data.blocks[0].by = "2027-01-20";
   await see(page, "?view=month", data);
   await expect(page.getByRole("button", { name: "Today. 1 Result. 1 appointment" })).toBeVisible();
-  const goal = page.getByRole("button", { name: /^Wednesday, January 20\. 0 Results\. By when: Laugh with my kids/ });
+  const goal = page.getByRole("button", { name: /^20, Wednesday, January 20\. 0 Results\. By when: Laugh with my kids/ });
   await expect(goal).toBeVisible();
-  await page.getByRole("button", { name: /^Today\./ }).focus();
+  await page.getByRole("button", { name: /^\d+, Today\./ }).focus();
   for (const key of ["ArrowRight", "ArrowDown", "ArrowDown", "ArrowLeft"]) await page.keyboard.press(key);
   await expect(goal).toBeFocused();
   await goal.click();

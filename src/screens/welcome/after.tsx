@@ -29,7 +29,7 @@ export function FirstPlanNote() {
         {left > 0 && (
           <>
             {left === 1 ? "One more thought waits" : `The other ${left} thoughts wait`} in{" "}
-            <button type="button" className="cursor-pointer font-medium text-ink underline underline-offset-4" onClick={() => ui.go("/week")}>
+            <button type="button" className="inline thumb:py-3 cursor-pointer font-medium text-ink underline underline-offset-4" onClick={() => ui.go("/week")}>
               This Week
             </button>
             .
@@ -89,8 +89,8 @@ export function PickUp() {
           </>
         }
       >
-        <h2 className={bigText(words)}>{words}</h2>
-        {category.purpose && <p className="text-body text-pretty wrap-anywhere md:text-title">{category.purpose}</p>}
+        <h2 dir="auto" className={bigText(words)}>{words}</h2>
+        {category.purpose && <p dir="auto" className="text-body text-pretty wrap-anywhere md:text-title">{category.purpose}</p>}
       </Face>
     </div>
   );

@@ -223,6 +223,7 @@ export function CaptureSheet({ day: opened, onClose }: CaptureSheetProps) {
           </ul>
         )}
         <textarea
+          dir="auto"
           ref={field}
           rows={2}
           aria-label="What's on your mind?"
@@ -231,7 +232,7 @@ export function CaptureSheet({ day: opened, onClose }: CaptureSheetProps) {
           readOnly={voice.on}
           onPaste={() => void (pasted.current = true)}
           onChange={(e) => type(e.target.value)}
-          className={`field-sizing-content w-full shrink-0 scroll-mb-12 resize-none bg-transparent ${rows.length ? "text-heading" : "text-result"} tracking-tight text-pretty wrap-anywhere outline-none placeholder:text-(--aui-placeholder) ${voice.saying ? "text-muted" : ""}`}
+          className={`field-sizing-content min-h-11 w-full shrink-0 scroll-mb-12 resize-none bg-transparent ${rows.length ? "text-heading" : "text-result"} tracking-tight text-pretty wrap-anywhere outline-none placeholder:text-(--aui-placeholder) ${voice.saying ? "text-muted" : ""}`}
         />
         <p role="status" className="mt-auto flex min-h-9 flex-wrap items-center gap-x-2 pt-3 text-label text-muted">
           {line?.text}

@@ -46,9 +46,9 @@ export function Done({ record, onOut }: { record: ImportRecord; onOut: () => voi
               <li key={category.id} className={`life-${category.color} settle flex gap-3.5 ${i >= ON_PHONE ? "max-md:hidden" : ""}`} style={{ animationDelay: `${450 + i * 110}ms` }}>
                 <span aria-hidden="true" className="mt-[7px] size-2.5 shrink-0 rounded-full bg-life-glow md:mt-2.5" />
                 <div className="min-w-0">
-                  <h2 className="text-title font-medium tracking-tight text-pretty wrap-anywhere md:text-heading">{category.name || "A category without a name"}</h2>
+                  <h2 dir="auto" className="text-title font-medium tracking-tight text-pretty wrap-anywhere md:text-heading">{category.name || "A category without a name"}</h2>
                   {(block || category.vision) && <p className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere md:text-body">{block ? nameOfBlock(block) : category.vision}</p>}
-                  {block?.purpose.trim() && <p className="line-clamp-2 text-label text-pretty wrap-anywhere text-white/80">{block.purpose}</p>}
+                  {block?.purpose.trim() && <p dir="auto" className="line-clamp-2 text-label text-pretty wrap-anywhere text-white/80">{block.purpose}</p>}
                 </div>
               </li>
             ))}

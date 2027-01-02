@@ -129,7 +129,7 @@ test("roles, three to thrive and outcomes are filled in by keyboard", async ({ p
   expect(craft.roles.map((one) => one.text)).toEqual(["Lifelong student", "Guide", "Builder"]);
   expect(craft.thrive.map((one) => one.text)).toEqual(["Practice", "Feedback", "Rest"]);
   expect(craft.oneYear.map((one) => one.text)).toEqual(["Teach my first class"]);
-  await expect(field(page, "Outcome 1")).toHaveValue("Teach my first class");
+  await expect(field(page, "Outcome 1 in a year")).toHaveValue("Teach my first class");
 });
 
 test("an emptied line goes away, and Undo brings its words back", async ({ page }) => {
@@ -251,7 +251,7 @@ test("the question stays while a vision begins, with one way in at a time and a 
   await expect(page.getByText(/Who would notice first/)).toBeVisible();
   await expect(page.getByText(/How would you feel/)).toBeHidden();
   await button(page, "Show me a real one").click();
-  await expect(page.getByText(/I am a shining example of what’s possible/)).toBeVisible();
+  await expect(page.getByText(/I am a shining example of what's possible/)).toBeVisible();
   // The cursor never left
   await expect(field(page, "Vision")).toBeFocused();
   await page.keyboard.type(" rushes");

@@ -66,7 +66,7 @@ export function Start({ first, onLeave }: { /** There are no projects yet */ fir
           <>
             {plans.map((plan) => (
               <Button key={plan.id} variant="secondary" className="max-w-full" onClick={() => use(plan)}>
-                <span className="max-w-64 truncate">{plan.name || "A plan without a name"}</span>
+                <span dir="auto" className="max-w-64 truncate">{plan.name || "A plan without a name"}</span>
               </Button>
             ))}
             {!first && (

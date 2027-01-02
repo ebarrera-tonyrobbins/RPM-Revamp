@@ -85,8 +85,8 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
             <ul>
               {asked.map((block) => (
                 <li key={block.id} className={`${colorOf(data, block.categoryId)} border-b border-line py-4 last:border-0`}>
-                  <p className="font-medium text-pretty wrap-anywhere text-ink">{nameOfBlock(block)}</p>
-                  <p className="text-label text-pretty wrap-anywhere text-muted">{block.purpose}</p>
+                  <p dir="auto" className="font-medium text-pretty wrap-anywhere text-ink">{nameOfBlock(block)}</p>
+                  <p dir="auto" className="text-label text-pretty wrap-anywhere text-muted">{block.purpose}</p>
                   <GotIt name={nameOfBlock(block)} where="Not yet" items={[{ label: "Leave it where it is", checked: true }, ...dayItems(day, (to) => send(block.id, to)).map((item, i) => ({ ...item, divider: i === 0 || item.divider }))]} onGot={() => gotIt(block.id)} />
                 </li>
               ))}
@@ -148,8 +148,8 @@ function Line({ block, text, menu, children }: { block: Block; day: Day; text: s
     <li className={`${colorOf(data, block.categoryId)} border-b border-line py-4 last:border-0`}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 md:flex-nowrap">
         <div className="min-w-0 flex-1 basis-full md:basis-0">
-          <p className="text-body font-medium text-pretty wrap-anywhere text-ink">{name}</p>
-          <p className="text-label text-pretty wrap-anywhere text-muted">{block.purpose}</p>
+          <p dir="auto" className="text-body font-medium text-pretty wrap-anywhere text-ink">{name}</p>
+          <p dir="auto" className="text-label text-pretty wrap-anywhere text-muted">{block.purpose}</p>
         </div>
         <DropdownMenu
           align="end"
@@ -185,7 +185,7 @@ function StarOne({ block, onStar }: { block: Block; onStar: () => void }) {
               }}
             >
               <Star filled={false} size={14} />
-              <span className="min-w-0 wrap-anywhere">{action.text}</span>
+              <span dir="auto" className="min-w-0 wrap-anywhere">{action.text}</span>
             </Pill>
           </li>
         ))}

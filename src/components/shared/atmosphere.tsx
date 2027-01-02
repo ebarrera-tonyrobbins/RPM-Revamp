@@ -21,22 +21,27 @@ function cloud(x: number, y: number) {
 }
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-function paint(canvas: HTMLCanvasElement, up: number, full: boolean, colors: number[][]) {
+/** The same width where words start to keep to the left (md: in Tailwind), so the light and the words always agree on who goes where */
+const WIDE = "(width >= 48rem)";
+
+/** words: where they begin, from 0 to 1, when they come up so high that the light has to make room */
+function paint(canvas: HTMLCanvasElement, up: number, full: boolean, wide: boolean, words: number, colors: number[][]) {
   const { width, height } = canvas;
   const context = canvas.getContext("2d");
   if (!context || !width || !height) return;
-  const wide = width > 560;
   const [shade, deep, glow, light] = colors;
   const reach = full ? 1.25 : 0.34 + up * 0.5;
   /** Narrow: the light comes from the top right. Wide: from the right. Words start at the left, and lower down on a phone. */
   const tall = height / width > 1.6;
+  const end = Math.min(0.4, words);
+  const across = tall ? 0.72 : 0.58;
   /** How much light falls on a point. Text always sits where there is little. */
   const fall = (u: number, v: number) => {
     const bend = cloud(u * 1.6 + 3, v * 1.2 + 7) - 0.5;
     const streak = cloud(u * 2.4 + bend, v * 0.7 + 20) - 0.5;
     const [x, y] = wide || full ? [(u - 0.96) * 1.15, (v - 0.62) * 0.75] : [(u - 0.98) * 0.6, (v + 0.02) * (tall ? 0.9 : 1.1)];
     const near = 1 - Math.hypot(x + bend * 0.5, y + bend * 0.35) / reach;
-    const safe = full ? 1 : wide ? step(0.56, 0.86, u) * step(0, 0.3, v) : (1 - step(tall ? 0.14 : 0.12, 0.4, v)) * (tall ? 1 : step(0.42, 0.8, u));
+    const safe = full ? 1 : wide ? step(0.56, 0.86, u) * step(0, 0.3, v) : 1 - step(0.38, 1, Math.hypot((1 - u) / across, v / end));
     return [Math.min(Math.max(near * 1.05 + streak * 0.9, 0), 1) * safe, bend, streak];
   };
 
@@ -80,6 +85,7 @@ function paint(canvas: HTMLCanvasElement, up: number, full: boolean, colors: num
 /**
  * The light behind a part of life, in its own color. It opens as you get closer to what you want: up goes from 0 to 1.
  * full lets the light fill everything, for moments where the words sit on paper instead.
+ * When words can get long enough to reach the light, mark what holds them with data-words. On a phone the light then ends above it.
  */
 export function Atmosphere({ up, full = false }: { up: number; full?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -87,21 +93,29 @@ export function Atmosphere({ up, full = false }: { up: number; full?: boolean })
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
+    const wide = window.matchMedia(WIDE);
+    const words = canvas.parentElement?.querySelector("[data-words]");
     const draw = () => {
-      const { width, height } = canvas.getBoundingClientRect();
+      const { clientWidth: width, clientHeight: height } = canvas;
+      const begin = words && height ? Math.round(((words as HTMLElement).offsetTop / height) * 100) / 100 : 1;
       const style = getComputedStyle(canvas);
       const colors = ["shade", "deep", "glow", "light"].map((name) => style.getPropertyValue(`--life-${name}`).trim());
-      const next = [Math.round(width), Math.round(height), up, full, ...colors].join();
+      const next = [Math.round(width), Math.round(height), up, full, wide.matches, begin, ...colors].join();
       if (next === shown.current) return;
       shown.current = next;
       canvas.width = Math.round(width);
       canvas.height = Math.round(height);
-      paint(canvas, up, full, colors.map(rgb));
+      paint(canvas, up, full, wide.matches, begin, colors.map(rgb));
     };
     draw();
     const watch = new ResizeObserver(draw);
     watch.observe(canvas);
-    return () => watch.disconnect();
+    if (words) watch.observe(words);
+    wide.addEventListener("change", draw);
+    return () => {
+      watch.disconnect();
+      wide.removeEventListener("change", draw);
+    };
   });
   return <canvas ref={ref} aria-hidden="true" className="atmosphere" />;
 }

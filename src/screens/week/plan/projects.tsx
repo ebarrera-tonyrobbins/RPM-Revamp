@@ -45,14 +45,14 @@ function OneProject({ project, week }: { project: Project; week: string }) {
         <CategoryLabel id={project.categoryId} className="text-label" />
         {project.by && <span>By {format(project.by, { month: "long", day: "numeric" })}</span>}
       </p>
-      <h3 className="mt-1 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{project.result}</h3>
-      {project.purpose && <p className="mt-0.5 text-body text-pretty wrap-anywhere text-muted">{project.purpose}</p>}
+      <h3 dir="auto" className="mt-1 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{project.result}</h3>
+      {project.purpose && <p dir="auto" className="mt-0.5 text-body text-pretty wrap-anywhere text-muted">{project.purpose}</p>}
       <ul className="mt-3">
         {smaller.map((block) => (
           <li key={block.id} className="flex flex-col gap-x-4 gap-y-2 border-t border-line py-3 md:flex-row md:items-start">
             <button type="button" onClick={() => ui.openResult(block.id)} className="press -m-1.5 min-w-0 flex-1 cursor-pointer rounded-control p-1.5 text-left hover:bg-subtle">
-              <span className="block text-body font-medium text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
-              <span className="block text-label text-pretty wrap-anywhere text-muted">{block.purpose || "Why is it a must? Open it and say so."}</span>
+              <span dir="auto" className="block text-body font-medium text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
+              <span dir="auto" className="block text-label text-pretty wrap-anywhere text-muted">{block.purpose || "Why is it a must? Open it and say so."}</span>
             </button>
             <div className="md:-mr-2.5">
               <JoinButton block={block} week={week} add="Add it" />

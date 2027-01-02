@@ -22,7 +22,7 @@ export function Aside() {
           {aside.map((project) => (
             <li key={project.id} className={`${colorOf(data, project.categoryId)} flex items-start gap-3`}>
               <button type="button" onClick={() => ui.go(`/projects/${project.id}`)} className="press -m-2 min-w-0 flex-1 cursor-pointer rounded-control p-2 text-left hover:bg-subtle">
-                <span className="line-clamp-4 text-body font-medium text-pretty wrap-anywhere">{nameOfProject(project)}</span>
+                <span dir="auto" className="line-clamp-4 text-body font-medium text-pretty wrap-anywhere">{nameOfProject(project)}</span>
                 <span className="mt-1.5 block">
                   <CategoryLabel id={project.categoryId} />
                 </span>

@@ -86,7 +86,7 @@ export function usePartActions(category: Category, { page = false }: { /** On it
         >
           <ul className="flex flex-col gap-1.5 text-body font-medium text-ink">
             {open.slice(0, 3).map((text, i) => (
-              <li key={i} className="line-clamp-2 wrap-anywhere">
+              <li dir="auto" key={i} className="line-clamp-2 wrap-anywhere">
                 {text}
               </li>
             ))}
@@ -101,7 +101,7 @@ export function usePartActions(category: Category, { page = false }: { /** On it
               <li key={one.id} className={`life-${one.color}`}>
                 <Choice onClick={() => gone(one.id, nameOfPart(one))}>
                   <Dot />
-                  <span className="line-clamp-2 min-w-0 wrap-anywhere">{nameOfPart(one)}</span>
+                  <span dir="auto" className="line-clamp-2 min-w-0 wrap-anywhere">{nameOfPart(one)}</span>
                 </Choice>
               </li>
             ))}

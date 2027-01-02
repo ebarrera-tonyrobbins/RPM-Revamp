@@ -23,7 +23,7 @@ export function Reminders() {
   const now = JSON.stringify([reminders, data.settings.planningDay, data.settings.planningTime, data.settings.morningTime, data.settings.eveningTime]);
   return (
     <>
-      <Say>RPM can&rsquo;t reach you while it&rsquo;s closed. Your own calendar can. Pick what you want to hear about, and add it there.</Say>
+      <Say>RPM can&apos;t reach you while it&apos;s closed. Your own calendar can. Pick what you want to hear about, and add it there.</Say>
       <ul className="flex flex-col gap-4">
         {REMINDERS.map(({ id, name }) => (
           <li key={id}>
@@ -50,7 +50,7 @@ export function Reminders() {
           </Button>
           <p role="status" className="text-label text-pretty text-muted">
             {given === now
-              ? "Open rpm-reminders.ics to add them. RPM can’t change them after that, so if you pick other times here, change them there too."
+              ? "Open rpm-reminders.ics to add them. RPM can't change them after that, so if you pick other times here, change them there too."
               : "Nothing will remind you until you open this file in your calendar."}
           </p>
         </div>

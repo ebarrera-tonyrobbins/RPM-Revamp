@@ -60,7 +60,7 @@ const THOUGHTS = [
   { id: "a", text: "Call the school", part: "life-coral" },
   { id: "b", text: "Finish the deck", part: "life-blue" },
   { id: "c", text: "Soccer at 3", part: "life-coral" },
-  { id: "d", text: "Ana’s contract", part: "life-blue" },
+  { id: "d", text: "Ana's contract", part: "life-blue" },
 ];
 
 /** The one thing in RPM that really moves: thoughts on their way to where they belong */

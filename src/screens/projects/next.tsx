@@ -141,13 +141,13 @@ export function Next({ project, step: given, onReach, onStar, onOpen }: { projec
 }
 
 export function Shell({ title, about, onTitle, children }: { title: string; about?: string; onTitle?: () => void; children: ReactNode }) {
-  const words = <span className="line-clamp-3">{title}</span>;
+  const words = <span dir="auto" className="line-clamp-3">{title}</span>;
   return (
     <section aria-label="Next" className="mt-6 border-t border-white/25 pt-4 md:mt-7">
       <h3 className="text-label">Next</h3>
       <div className="mt-1 text-title font-medium text-pretty wrap-anywhere">
         {onTitle ? (
-          <button type="button" onClick={onTitle} className="press -mx-2 cursor-pointer rounded-small px-2 text-left hover:bg-white/10">
+          <button type="button" onClick={onTitle} className="press -mx-2 thumb:-my-2.5 thumb:py-2.5 cursor-pointer rounded-small px-2 text-left hover:bg-white/10">
             {words}
           </button>
         ) : (

@@ -40,6 +40,7 @@ export function InlineText({
     <span className={`inline-text ${className}`} data-value={value || placeholder}>
       <textarea
         id={id}
+        dir="auto"
         rows={1}
         autoFocus={autoFocus}
         aria-label={label}

@@ -63,7 +63,7 @@ test("a photo takes the place of the letter, survives a reload, and comes back w
   await press(page, "Undo");
   await expect(mine).toBeVisible();
   await page.locator("input[type=file]").setInputFiles({ name: "notes.png", mimeType: "image/png", buffer: Buffer.from("not a picture") });
-  await expect(page.getByText("This picture can’t be opened here.")).toBeVisible();
+  await expect(page.getByText("This picture can't be opened here.")).toBeVisible();
   await expect(mine).toBeVisible();
 });
 
@@ -171,7 +171,7 @@ test("reminders become a real calendar file, and nothing claims to arrive before
   expect(text).toContain("SUMMARY:Check in with Ana\\, from sales");
   expect(text).not.toContain("Plan my day");
   expect(text.split("\r\n").every((line) => Buffer.byteLength(line) <= 75)).toBe(true);
-  await expect(page.getByText("RPM can’t change them after that")).toBeVisible();
+  await expect(page.getByText("RPM can't change them after that")).toBeVisible();
   // Another time makes the file old
   await press(page, /^Evenings start/);
   await page.getByRole("menuitemradio", { name: "9 PM" }).click();
@@ -218,12 +218,12 @@ test("nobody can type into the account page", async ({ page }) => {
     for (const field of await page.locator("fieldset input, fieldset button").all()) await expect(field).toBeDisabled();
   }
   await expect(page.locator("main input:not([type=radio]):enabled")).toHaveCount(0);
-  await expect(page.getByText("A picture. It doesn’t work yet.")).toBeVisible();
+  await expect(page.getByText("A picture. It doesn't work yet.")).toBeVisible();
 });
 
 test("calendars say they can't be connected, and nothing pretends to", async ({ page }) => {
   await open(page, "/settings/calendars");
-  await expect(page.getByText("RPM can’t connect to a calendar yet.")).toBeVisible();
+  await expect(page.getByText("RPM can't connect to a calendar yet.")).toBeVisible();
   await expect(page.getByRole("button", { name: /connect/i })).toHaveCount(0);
   await press(page, "Open the RPM calendar");
   await expect(page).toHaveURL(/\/week\/calendar/);
@@ -291,6 +291,9 @@ test("Light: an answer goes away once it's been read", async ({ page }) => {
   await tip.click();
   await expect(page.getByRole("dialog").getByText(/^From /)).toBeVisible();
   await page.keyboard.press("Escape");
+  // It stays for as long as the focus is on it, so nobody loses their place
+  await expect(page.getByRole("button", { name: label })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: label })).toHaveCount(0);
   await page.reload();
   await expect(page.locator("h1").first()).toBeVisible();

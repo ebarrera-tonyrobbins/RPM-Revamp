@@ -66,8 +66,8 @@ function Landed({ block, big }: { block: Block; big: boolean }) {
   return (
     <li id={`result-${block.id}`} className={`${colorOf(data, block.categoryId)} landed scroll-my-28`}>
       <button type="button" onClick={() => ui.openResult(block.id)} className="press -m-2 block w-[calc(100%+1rem)] cursor-pointer rounded-control p-2 text-left hover:bg-white/10">
-        <span className={`block font-medium tracking-tight text-pretty wrap-anywhere ${big ? "text-heading md:text-[26px] md:leading-[33px]" : "text-title"}`}>{nameOfBlock(block)}</span>
-        <span className={`mt-1 block text-pretty wrap-anywhere ${big ? "text-body" : "text-label"}`}>{block.purpose || "Why is it a must? Open it and say so."}</span>
+        <span dir="auto" className={`block font-medium tracking-tight text-pretty wrap-anywhere ${big ? "text-heading md:text-[26px] md:leading-[33px]" : "text-title"}`}>{nameOfBlock(block)}</span>
+        <span dir="auto" className={`mt-1 block text-pretty wrap-anywhere ${big ? "text-body" : "text-label"}`}>{block.purpose || "Why is it a must? Open it and say so."}</span>
         {category && (
           <span className="mt-1.5 flex items-center gap-1.5 text-caption">
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-life-glow" />

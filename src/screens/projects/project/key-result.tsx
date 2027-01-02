@@ -77,8 +77,8 @@ export function KeyResult({ block, fresh, starring, first, last, grip, drag, onK
             onClick={() => ui.openResult(block.id)}
             className="press -mx-2 block w-[calc(100%+1rem)] cursor-[inherit] rounded-control px-2 py-1 text-left hover:bg-subtle"
           >
-            <span className="line-clamp-4 text-title font-medium tracking-tight text-pretty wrap-anywhere">{name}</span>
-            {!asking && <span className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-muted">{block.purpose}</span>}
+            <span dir="auto" className="line-clamp-4 text-title font-medium tracking-tight text-pretty wrap-anywhere">{name}</span>
+            {!asking && <span dir="auto" className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-muted">{block.purpose}</span>}
           </button>
           {asking && (
             // Selecting words in here isn't dragging the row
@@ -87,18 +87,18 @@ export function KeyResult({ block, fresh, starring, first, last, grip, drag, onK
             </div>
           )}
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4 text-label text-muted max-md:w-full max-md:pl-8 md:w-60 md:shrink-0 md:flex-col md:items-start md:pt-0.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 text-label wrap-anywhere text-muted max-md:w-full max-md:pl-8 md:w-60 md:shrink-0 md:flex-col md:items-start md:pt-0.5">
           {held.length > 0 && (
             <button type="button" onClick={() => ui.openHandoff({ blockId: block.id, actionId: held[0].actionId, handoffId: held[0].id })} className={`${LINK} text-ink`}>
               With {whoHas(data, held)}
             </button>
           )}
           {(slot || !held.length) && (
-            <button type="button" aria-label={slot?.day ? `${capital(when(slot))} for ${name}. Change` : `Give ${name} ${slot ? "a new day" : "time"}`} onClick={openTime} className={`${LINK} ${slot?.day ? "text-ink" : block.must ? "font-medium text-life-ink" : ""}`}>
+            <button type="button" aria-label={slot?.day ? `${capital(when(slot))} for ${name}. Change` : `${slot ? "Needs a new day" : "No time yet"}: ${name}. Give it ${slot ? "one" : "time"}`} onClick={openTime} className={`${LINK} ${slot?.day ? "text-ink" : block.must ? "font-medium text-life-ink" : ""}`}>
               {slot?.day ? capital(when(slot)) : slot ? "Needs a new day" : "No time yet"}
             </button>
           )}
-          {action && <span className="max-w-full min-w-0 truncate">Next: {action.text}</span>}
+          {action && <span className="max-w-full min-w-0 truncate">Next: <bdi>{action.text}</bdi></span>}
         </div>
         <div className="max-md:absolute max-md:top-3.5 max-md:right-0">
           <DropdownMenu

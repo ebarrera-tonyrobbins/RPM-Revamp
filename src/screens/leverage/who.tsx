@@ -39,7 +39,7 @@ export function Who({ id, chosen, onChoose, text, onText }: { /** Of the name fi
         </ul>
       )}
       <form onSubmit={add} className="flex items-center gap-2">
-        <TextField id={id} className="flex-1" aria-label="Someone new" placeholder={names.length ? "Someone new" : "Their name"} autoComplete="off" value={text} enterKeyHint="done" onChange={(e) => onText(e.target.value)} />
+        <TextField dir="auto" id={id} className="flex-1" aria-label="Someone new" placeholder={names.length ? "Someone new" : "Their name"} autoComplete="off" value={text} enterKeyHint="done" onChange={(e) => onText(e.target.value)} />
         {text.trim() && (
           <Button type="submit" variant="secondary">
             Add

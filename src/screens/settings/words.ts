@@ -9,21 +9,21 @@ export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Fr
 export function whyThisDay(day: number) {
   const name = DAYS[day];
   const early = day >= 1 && day <= 3;
-  const change = early ? `On ${name} you plan the week you’re already in.` : `${day === 0 ? "On Sunday" : `From ${name} on`}, RPM offers to plan the week ahead.`;
+  const change = early ? `On ${name} you plan the week you're already in.` : `${day === 0 ? "On Sunday" : `From ${name} on`}, RPM offers to plan the week ahead.`;
   const why =
     day === 0
       ? "Tony Robbins does his on Sunday afternoon, with a weekend of ideas to work from. Any day is fine, as long as you keep it."
       : day === 5
-        ? "Some people don’t leave work on Friday until it’s done. Any day is fine, as long as you keep it."
-        : "Pick the day and time you’re at your best, and keep it.";
+        ? "Some people don't leave work on Friday until it's done. Any day is fine, as long as you keep it."
+        : "Pick the day and time you're at your best, and keep it.";
   return `${change} ${why} The hour is for your reminder.`;
 }
-export const WHY_MORNING = "RPM won’t suggest a time before it, and your morning reminder comes then, if you want one.";
+export const WHY_MORNING = "RPM won't suggest a time before it, and your morning reminder comes then, if you want one.";
 export const WHY_EVENING = "Today turns to what was great, and helps you close the day. On a rough day, it helps you keep what fits before then.";
 
 export const COACHING: Record<Settings["coaching"], { name: string; says: string }> = {
   full: { name: "Full", says: "A question mark sits beside everything the method has a reason for. Press it, and it says why." },
-  light: { name: "Light", says: "Each answer is there until you’ve read it once. Then it gets out of your way." },
+  light: { name: "Light", says: "Each answer is there until you've read it once. Then it gets out of your way." },
   off: { name: "Off", says: "No question marks anywhere. Every answer stays in Learn RPM." },
 };
 

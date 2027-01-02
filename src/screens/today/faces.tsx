@@ -53,8 +53,8 @@ export function AllReached({ day, onPlan }: { day: Day; onPlan: () => void }) {
           <li key={block.id} className="flex gap-3 text-pretty wrap-anywhere">
             <Icon name="check" size={18} className={reached.length > 3 ? "mt-1" : "mt-1.5"} />
             <div>
-              <p className={`${reached.length > 3 ? "text-title" : "text-heading"} font-medium tracking-tight`}>{nameOfBlock(block)}</p>
-              <p className="text-label">{block.purpose}</p>
+              <p dir="auto" className={`${reached.length > 3 ? "text-title" : "text-heading"} font-medium tracking-tight`}>{nameOfBlock(block)}</p>
+              <p dir="auto" className="text-label">{block.purpose}</p>
             </div>
           </li>
         ))}
@@ -110,7 +110,7 @@ export function Evening({ day, left, onPick, next }: { day: Day; left: Block[]; 
       >
         <Big>What was great today?</Big>
         {first.map((win) => (
-          <p key={win.id} className="text-body text-pretty wrap-anywhere md:text-title">
+          <p dir="auto" key={win.id} className="text-body text-pretty wrap-anywhere md:text-title">
             {win.text}
           </p>
         ))}
@@ -199,7 +199,7 @@ export function Remembered({ day, skip }: { day: Day; skip?: string }) {
 function Said({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="text-label text-muted">{title}</h3>
+      <h3 dir="auto" className="text-label text-muted">{title}</h3>
       <div className="mt-1 text-title text-pretty wrap-anywhere">{children}</div>
     </section>
   );
@@ -268,7 +268,7 @@ export function Ready({ day, onPlan }: { day: Day; onPlan: () => void }) {
     <div className={colorOf(data, first.block.categoryId)}>
       <Face label={`${name} is ready`} small={`${name} is ready. ${many === 1 ? "You want" : "It starts with"}${first.slot?.start ? ` this, at ${clock(first.slot.start)}` : " this"}.`} up={0.5} actions={change}>
         <Big>{nameOfBlock(first.block)}</Big>
-        <p className="text-body text-pretty wrap-anywhere md:text-title">{first.block.purpose}</p>
+        <p dir="auto" className="text-body text-pretty wrap-anywhere md:text-title">{first.block.purpose}</p>
       </Face>
     </div>
   );

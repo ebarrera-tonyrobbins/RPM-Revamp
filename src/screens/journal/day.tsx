@@ -71,7 +71,7 @@ function Told({ entry, editing }: { entry: Entry; editing: Editing }) {
         <Press id={`entry-${entry.id}`} onPress={open} label={`${entry.from ? "Open" : "Change"}: ${SAY[entry.kind]}, ${entry.text}`}>
           <Words text={entry.text} className={look} />
         </Press>
-        {entry.why && <p className="text-label text-pretty wrap-anywhere text-muted">{entry.why}</p>}
+        {entry.why && <p dir="auto" className="text-label text-pretty wrap-anywhere text-muted">{entry.why}</p>}
         <CategoryLabel id={entry.categoryId} className={`mt-1 text-caption ${entry.kind === "win" ? "md:mt-1.5 md:max-w-[40%] md:shrink-0" : ""}`} />
       </div>
     </div>

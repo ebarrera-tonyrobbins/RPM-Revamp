@@ -64,7 +64,7 @@ function Chip({ slot, others, now, moves, onFind }: { slot: Slot; others: number
         className="press flex min-h-11 cursor-grab items-center gap-2 rounded-full pr-1.5 pl-3 text-label hover:bg-subtle md:min-h-8 md:text-caption"
       >
         <Dot />
-        <span className="max-w-48 truncate">{name}</span>
+        <span dir="auto" className="max-w-48 truncate">{name}</span>
         <span className="text-muted tabular-nums">
           {duration(slot.length)}
           {others > 0 && ` +${others}`}

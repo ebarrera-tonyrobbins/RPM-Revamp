@@ -170,7 +170,7 @@ test("a Result is starred, gets time in one tap, and both hold", async ({ page }
   await expect(button(page, "A must: Getting there is easy. Make it optional")).toBeVisible();
   await expect(button(page, /for Getting there is easy\. Change$/)).toBeVisible();
   // Time for another one, in the dialog
-  await button(page, "Give Everyone eats well time").click();
+  await button(page, "No time yet: Everyone eats well. Give it time").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -463,7 +463,7 @@ test("work that someone else has doesn't ask for time. It says who has it, and l
   await page.reload();
   await expect(next).toContainText("What's left is with Ana. Check in tomorrow.");
   await expect(button(page, "With Ana")).toBeVisible();
-  await expect(button(page, "Give Everyone eats well time")).toBeHidden();
+  await expect(button(page, "No time yet: Everyone eats well. Give it time")).toBeHidden();
   await next.getByRole("button", { name: "See how it's going" }).click();
   await expect(page.getByRole("dialog")).toContainText("Order the flowers");
 });

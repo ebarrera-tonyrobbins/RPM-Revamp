@@ -30,7 +30,7 @@ export function Ai({ status }: { status?: ReactNode }) {
           ["It helps you find words.", "It can suggest which thoughts belong together, and help with a Result, a why or a plan. You keep, change or leave what it says."],
           ["It reads what it helps with.", "With AI on, Claude reads a Result when you finish writing it, a long thought when you capture it, and whatever you ask about. It gets the plan around it too, like the why and the vision for that part of life. Nothing else is sent, and with AI off, nothing is."],
           ["Anthropic, who makes Claude, gets those words.", "They usually delete them after 30 days."],
-          ["It never acts for you.", "It doesn’t schedule, send or share anything."],
+          ["It never acts for you.", "It doesn't schedule, send or share anything."],
           ["Everything works without it.", "Simple rules sort your thoughts, and you do the rest by hand."],
         ]}
       />

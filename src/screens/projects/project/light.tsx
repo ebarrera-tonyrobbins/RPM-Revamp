@@ -11,7 +11,7 @@ import { update, useData } from "@/lib/data/store";
 import type { Project } from "@/lib/data/types";
 import { onDay } from "@/screens/result/block-time";
 import { arrivalOf, changeCategory, keepPlan, reopenProject } from "../data/changes";
-import { lightOf, planId, type Step } from "../data/read";
+import { lightOf, nameOfProject, planId, type Step } from "../data/read";
 import { usePlan } from "../list/start";
 import { Next } from "../next";
 import { ByWhen } from "./by-when";
@@ -52,7 +52,7 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
           </div>
           {!reached && <ByWhen value={project.by} onChange={(by) => edit({ by })} />}
         </div>
-        <h2 onFocus={() => setWriting(true)} onBlur={() => setWriting(false)} className={`${project.result.length > 90 ? "text-heading" : "text-result"} font-medium tracking-tight text-pretty`}>
+        <h1 aria-label={nameOfProject(project)} onFocus={() => setWriting(true)} onBlur={() => setWriting(false)} className={`${project.result.length > 90 ? "text-heading" : "text-result"} font-medium tracking-tight text-pretty`}>
           <InlineText
             id={`project-result-${project.id}`}
             label="Result: what do I really want?"
@@ -61,7 +61,7 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
             onChange={(result) => edit({ result }, "result")}
             onDone={() => !project.purpose.trim() && document.getElementById(`project-why-${project.id}`)?.focus()}
           />
-        </h2>
+        </h1>
         {!reached && <ResultHelp about={{ ...project, actions: project.ideas }} writing={writing} onUse={(result) => edit({ result })} />}
         <div className={`mt-3 flex items-start gap-1 ${project.purpose ? "" : "border-b border-white/30 pb-1.5"}`}>
           <div className="min-w-0 flex-1" onFocus={() => setWhying(true)} onBlur={() => setWhying(false)}>

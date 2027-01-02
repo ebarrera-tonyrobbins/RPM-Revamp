@@ -18,7 +18,7 @@ const WAYS: Record<"life" | "part", string[]> = {
 };
 
 /** Word for word from Time of Your Life, workbook pages 52 and 53 */
-const ALICIA = { who: "Alicia, about her health", words: "I’m a radiant, confident woman with a sculpted body that looks awesome in my chic wardrobe. I am a shining example of what’s possible! I love life and exude joy." };
+const ALICIA = { who: "Alicia, about her health", words: "I'm a radiant, confident woman with a sculpted body that looks awesome in my chic wardrobe. I am a shining example of what's possible! I love life and exude joy." };
 const JIM = { who: "Jim, about the people he works for", words: "Create a world-class company full of passionate, empowered employees who are always learning and growing, who love coming to work and are proud to work here." };
 
 /** One question at a time under a vision that's only just beginning, or how someone else said it */

@@ -19,7 +19,7 @@ export function Option({ id, thing, says, active, onChoose, onPoint }: { id: str
         <Icon name={thing.icon} size={18} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 text-body font-medium text-pretty wrap-anywhere">{thing.title}</span>
+        <span dir="auto" className="line-clamp-2 text-body font-medium text-pretty wrap-anywhere">{thing.title}</span>
         {thing.line && <span className="mt-0.5 line-clamp-2 text-label text-pretty wrap-anywhere text-muted">{thing.line}</span>}
       </span>
       {says && thing.kind && <span className="mt-1 shrink-0 text-caption text-muted">{thing.kind}</span>}

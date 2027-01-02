@@ -66,7 +66,9 @@ export function Month({ day, now, phone, onChoose, onMove, className = "", style
           {week.map((one) => {
             const facts = dayFacts(data, one);
             const inside = monthOf(one) === monthOf(day);
-            const words = [fullName(one), count(facts.results.length, "Result"), facts.appointments.length && count(facts.appointments.length, "appointment"), facts.by.length && `By when: ${facts.by.map((by) => by.name).join(", ")}`].filter(Boolean).join(". ");
+            const number = one.endsWith("-01") && !phone && one !== now ? format(one, { month: "short", day: "numeric" }) : format(one, { day: "numeric" });
+            // What can be seen comes first, so it can be said to press it
+            const words = [`${number}, ${fullName(one)}`, count(facts.results.length, "Result"), facts.appointments.length && count(facts.appointments.length, "appointment"), facts.by.length && `By when: ${facts.by.map((by) => by.name).join(", ")}`].filter(Boolean).join(". ");
             return (
               <div key={one} role="gridcell" aria-selected={one === day} className="min-h-0 min-w-0 md:border-l md:border-line md:first:border-l-0">
                 <button
@@ -81,7 +83,7 @@ export function Month({ day, now, phone, onChoose, onMove, className = "", style
                   <span
                     className={`flex h-7 min-w-7 shrink-0 items-center justify-center rounded-full text-label tabular-nums ${phone ? "" : one === now ? "self-start" : "justify-start! self-start px-1"} ${one === now ? "bg-ink font-medium text-surface" : inside ? "" : "text-muted"}`}
                   >
-                    {one.endsWith("-01") && !phone && one !== now ? format(one, { month: "short", day: "numeric" }) : format(one, { day: "numeric" })}
+                    {number}
                   </span>
                   {phone ? <Bars facts={facts} /> : <Lines day={one} facts={facts} room={room} />}
                 </button>
@@ -114,7 +116,7 @@ function Lines({ day, facts, room }: { day: Day; facts: DayFacts; room: number }
   return (
     <span data-lines className="mt-0.5 block min-h-0 w-full flex-1 overflow-hidden">
       {shown.map((one) => (
-        <span key={one.key} className={`${one.color} flex h-5 min-w-0 items-center gap-1.5 px-1 text-caption leading-5`}>
+        <span dir="auto" key={one.key} className={`${one.color} flex h-5 min-w-0 items-center gap-1.5 px-1 text-caption leading-5`}>
           {mark[one.kind]}
           <span className={`truncate ${ink[one.kind]}`}>{one.name}</span>
         </span>

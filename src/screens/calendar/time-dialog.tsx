@@ -237,14 +237,14 @@ function byRelevance(data: Data, slot: Slot): Block[] {
   return [...new Set([...(day ? [...blocksInWeek(data, day), ...blocksOn(data, day)] : []), ...open])].filter((block) => open.has(block) || block === chosen);
 }
 
-const Why = ({ block }: { block: Block }) => <span className="mt-0.5 line-clamp-2 text-label text-pretty wrap-anywhere text-muted">{block.purpose || "No why yet"}</span>;
+const Why = ({ block }: { block: Block }) => <span dir="auto" className="mt-0.5 line-clamp-2 text-label text-pretty wrap-anywhere text-muted">{block.purpose || "No why yet"}</span>;
 
 /** The Result this time belongs to, with its why. Saved time can open it. */
 function TheResult({ block, link, onClose }: { block: Block; link: boolean; onClose: () => void }) {
   const ui = useUi();
   const words = (
     <>
-      <span className="line-clamp-3 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
+      <span dir="auto" className="line-clamp-3 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
       <Why block={block} />
       <CategoryLabel id={block.categoryId} className="mt-2 text-caption" />
     </>
@@ -313,7 +313,7 @@ function ChooseResult({
             <Icon name="check" size={12} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2 text-body font-medium text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
+            <span dir="auto" className="line-clamp-2 text-body font-medium text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
             <Why block={block} />
           </span>
         </label>

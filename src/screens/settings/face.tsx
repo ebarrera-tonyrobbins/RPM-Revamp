@@ -51,7 +51,7 @@ export function Face() {
       )}
       {problem && (
         <p role="status" className="max-w-60 text-label text-pretty">
-          This picture can&rsquo;t be opened here. Try a JPG or a PNG.
+          This picture can&apos;t be opened here. Try a JPG or a PNG.
         </p>
       )}
     </div>

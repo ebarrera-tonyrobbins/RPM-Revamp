@@ -6,6 +6,7 @@ import { Icon } from "@/components/shared/icon";
 import { Page } from "@/components/shared/page";
 import { EmptyNote } from "@/components/shared/text";
 import { useUi } from "@/components/shared/ui-context";
+import { useTitle } from "@/components/shared/use-title";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { findCategory } from "@/lib/data/select";
@@ -50,6 +51,7 @@ function Open({ category }: { category: Category }) {
   const data = useData();
   const ui = useUi();
   const { id } = category;
+  useTitle(nameOfPart(category));
   const set = (change: Partial<Category>, merge: string) => update((draft) => edit(draft, id, change), { merge: `${merge}-${id}` });
   // A vision and a purpose are the very minimum (Day 4, track 15). Until both are there, they're all that's asked.
   const both = Boolean(category.vision.trim() && category.purpose.trim());
