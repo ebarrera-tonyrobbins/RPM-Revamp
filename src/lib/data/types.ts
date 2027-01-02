@@ -116,8 +116,14 @@ export type Handoff = {
   why: string;
   due: Day | null;
   checkIns: { id: string; day: Day; done: boolean }[];
+  /** asked until they say yes. Asking someone isn't the same as them having it. */
   status: "asked" | "agreed" | "done";
   createdOn: Day;
+  /** The message and the thank-you in the person's own words, if they changed ours */
+  message?: string;
+  thanks?: string;
+  /** Block Time that became free when a whole Result was handed over. It comes back with the Result. Missing until they chose. */
+  freed?: Slot[];
 };
 
 /** One planned week. The key is its Monday. */

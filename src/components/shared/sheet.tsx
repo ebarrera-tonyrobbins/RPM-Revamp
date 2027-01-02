@@ -92,7 +92,7 @@ export function Sheet({
       <div className="flex h-full flex-col md:max-h-[min(92dvh,60rem)]">
         {children}
         {footer && (
-          <div className="flex min-h-17 shrink-0 items-center justify-between gap-4 border-t border-line px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-10 md:py-3">{footer}</div>
+          <div data-foot className="flex min-h-17 shrink-0 items-center justify-between gap-4 border-t border-line px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:px-10 md:py-3">{footer}</div>
         )}
       </div>
     </dialog>

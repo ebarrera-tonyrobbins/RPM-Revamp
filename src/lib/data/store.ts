@@ -80,6 +80,9 @@ export function say(text: string, offerUndo = false) {
   set({ notice: { text, undo: offerUndo } });
 }
 
+/** The message goes away, for example when something new opens */
+export const hush = () => void (state.notice && set({ notice: null }));
+
 export function update(change: (draft: Data) => void, options?: string | { message?: string; merge?: string }) {
   const current = state.data;
   if (!current) return;

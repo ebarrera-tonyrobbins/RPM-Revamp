@@ -8,7 +8,7 @@ import { useUi } from "@/components/shared/ui-context";
 import { useMinute } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { blocksOn, closeness, colorOf, dayPlan, dayThoughts, findBlock, findCategory, nameOfBlock } from "@/lib/data/select";
+import { blocksOn, closeness, colorOf, dayPlan, dayThoughts, findBlock, findCategory, handedOver, nameOfBlock, withWhom } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Day, Slot } from "@/lib/data/types";
 import { clock, duration } from "@/lib/dates";
@@ -86,7 +86,7 @@ export function Follow({ day, onPlan }: { day: Day; onPlan: () => void }) {
       {first && <FirstPlanNote />}
       {first && whole}
 
-      {focus && (
+      {focus && !handedOver(data, focus.id) && (
         <section aria-labelledby="plan" className="mt-3">
           <SectionTitle as="h3" id="plan" action={openMusts(focus).length > 0 && <span className="text-label text-muted">{rough ? duration(mustMinutes([focus])) : `Musts take ${duration(mustMinutes([focus]))}`}</span>}>
             {rough ? "Your musts" : "Your plan"} <Tip id="plan" />
@@ -152,7 +152,8 @@ function Focus({ now, day, others, onPick }: { now: Exclude<Now, { kind: "nothin
   const gotIt = useGotIt();
   const { block, slot, kind } = now;
   const name = nameOfBlock(block);
-  const done = mustsDone(block);
+  const handoff = handedOver(data, block.id);
+  const done = !handoff && mustsDone(block);
   return (
     <div className={colorOf(data, block.categoryId)} key={block.id}>
       <Face
@@ -160,14 +161,20 @@ function Focus({ now, day, others, onPick }: { now: Exclude<Now, { kind: "nothin
         up={0.3 + closeness(block) * 0.7}
         small={
           <>
+            {handoff && <span className="font-medium">{withWhom(data, handoff)}</span>}
             <span className="font-medium tabular-nums">{slot ? WHEN[kind](slot, minute) : "On today's plan"}</span>
             <span>{findCategory(data, block.categoryId)?.name}</span>
           </>
         }
         actions={
           <>
+            {handoff && (
+              <Button size="lg" className="max-md:w-full" onClick={() => ui.openHandoff({ blockId: block.id, actionId: null, handoffId: handoff.id })}>
+                Check in
+              </Button>
+            )}
             {/* Before its time starts there's nothing to have got yet, so it stays quiet */}
-            <Button size="lg" className={kind === "passed" ? "" : "max-md:w-full"} variant={kind === "next" && !done ? "secondary" : "primary"} onClick={() => gotIt(block.id)}>
+            <Button size="lg" className={kind === "passed" ? "" : "max-md:w-full"} variant={handoff || (kind === "next" && !done) ? "secondary" : "primary"} onClick={() => gotIt(block.id)}>
               I got this Result
             </Button>
             <div className={`flex flex-wrap items-center gap-2 ${kind === "passed" ? "contents!" : "max-md:-ml-3.5"}`}>
@@ -189,7 +196,7 @@ function Focus({ now, day, others, onPick }: { now: Exclude<Now, { kind: "nothin
             </button>
           )}
         </p>
-        {block.role && <p className="text-label">You, as {block.role}</p>}
+        {block.role && !handoff && <p className="text-label">You, as {block.role}</p>}
         {done && (
           <p role="status" className="settle text-body font-medium">
             Your musts are done. Did you get it?

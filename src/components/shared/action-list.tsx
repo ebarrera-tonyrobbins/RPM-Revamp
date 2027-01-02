@@ -8,7 +8,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { TextField } from "@/components/ui/text-field";
 import { mark } from "@/lib/data/actions";
 import { newAction } from "@/lib/data/make";
-import { findPerson, settled } from "@/lib/data/select";
+import { settled, withWhom } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Action, Block, Status } from "@/lib/data/types";
 import { duration } from "@/lib/dates";
@@ -34,7 +34,7 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
   const ui = useUi();
   const off = settled(action);
   const handoff = data.handoffs.find((one) => one.actionId === action.id);
-  const tag = action.status === "leveraged" ? `With ${findPerson(data, handoff?.personId ?? null)?.name ?? "someone"}` : MARKS.find((one) => one.status === action.status && one.status !== "open" && one.status !== "done")?.label;
+  const tag = action.status === "leveraged" ? withWhom(data, handoff) || "With someone" : MARKS.find((one) => one.status === action.status && one.status !== "open" && one.status !== "done")?.label;
 
   const edit = (change: Partial<Action>, merge?: string) =>
     update(

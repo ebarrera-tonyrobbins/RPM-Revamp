@@ -2,13 +2,21 @@
 
 import { SectionTitle } from "@/components/shared/text";
 import { Button } from "@/components/ui/button";
-import { say } from "@/lib/data/store";
-import { useKept } from "../today/bits";
+import { say, update } from "@/lib/data/store";
+import type { Handoff } from "@/lib/data/types";
 
-/** A message that follows what's above it, until someone puts it in their own words */
-export function useMessage(key: string, made: string) {
-  const [own, setOwn] = useKept(key);
-  return { text: own || made, own: Boolean(own) && own !== made, write: (text: string) => setOwn(text === made ? "" : text), again: () => setOwn("") };
+/** A message that follows what's above it, until someone puts it in their own words. Those are kept with the hand-off. */
+export function messageOf(handoff: Handoff, which: "message" | "thanks", made: string) {
+  const own = handoff[which];
+  const write = (text?: string) =>
+    update(
+      (draft) => {
+        const found = draft.handoffs.find((one) => one.id === handoff.id);
+        if (found) found[which] = text === made ? undefined : text;
+      },
+      text === undefined ? "Our words again" : { merge: `${which}-${handoff.id}` },
+    );
+  return { text: own ?? made, own: own !== undefined, write, again: () => write() };
 }
 
 export async function copy(text: string, name: string) {
@@ -21,14 +29,14 @@ export async function copy(text: string, name: string) {
 }
 
 /** Ready to copy. Nothing leaves from here. */
-export function Message({ title, message }: { title: string; message: ReturnType<typeof useMessage> }) {
+export function Message({ title, message }: { title: string; message: ReturnType<typeof messageOf> }) {
   return (
     <section>
       <SectionTitle
         action={
           message.own && (
             <Button size="sm" variant="ghost" className="-mr-3!" onClick={message.again}>
-              Write it again for me
+              Start over
             </Button>
           )
         }

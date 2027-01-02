@@ -6,7 +6,7 @@ import { Icon } from "@/components/shared/icon";
 import { useUi } from "@/components/shared/ui-context";
 import { useToday } from "@/components/shared/use-now";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { colorOf, findCategory, minutesOf, mustsOf, nameOfBlock, settled, slotsOn } from "@/lib/data/select";
+import { colorOf, findCategory, handedOver, minutesOf, mustsOf, nameOfBlock, settled, slotsOn, withWhom } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import type { Block, Day, Slot } from "@/lib/data/types";
 import { clock, duration, format } from "@/lib/dates";
@@ -27,6 +27,7 @@ export function ResultHours({ block, board, wide, brief, more }: { block: Block;
   const now = useToday();
   const { days, drag } = board;
   const mine = data.slots.filter((slot) => slot.kind === "block" && slot.blockId === block.id);
+  const handoff = block.achievedOn ? undefined : handedOver(data, block.id);
   const total = sum(mine.filter((slot) => slot.day && days.includes(slot.day)));
   const musts = minutesOf(mustsOf(block).filter((action) => !settled(action)));
   const moving = drag && mine.some((slot) => slot.id === drag.id);
@@ -35,7 +36,8 @@ export function ResultHours({ block, board, wide, brief, more }: { block: Block;
     <button type="button" onClick={() => ui.openResult(block.id)} className="press -my-1 -ml-2 block min-w-0 flex-1 cursor-pointer rounded-control px-2 py-1 text-left hover:bg-subtle">
       <span className={`line-clamp-2 text-body font-medium text-pretty wrap-anywhere ${block.achievedOn ? "text-muted" : ""}`}>{nameOfBlock(block)}</span>
       {!brief && <span className="mt-0.5 line-clamp-3 text-label wrap-anywhere text-muted">{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>}
-      {musts > 0 && !brief && !block.achievedOn && <span className="mt-0.5 block text-label text-muted">The musts take about {duration(musts)}.</span>}
+      {handoff && <span className="mt-0.5 block text-label text-muted">{withWhom(data, handoff)}</span>}
+      {musts > 0 && !handoff && !brief && !block.achievedOn && <span className="mt-0.5 block text-label text-muted">The musts take about {duration(musts)}.</span>}
     </button>
   );
   const under = (

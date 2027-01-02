@@ -30,7 +30,8 @@ test("an action is handed over with its why and check-ins, and the message can b
   await expect.poll(() => action(page, "john", "chicken")).toBe("leveraged");
   const made = (await saved(page)).handoffs.find((one) => one.actionId === "chicken")!;
   expect(made).toMatchObject({ personId: "dana", why: "You make the one he grew up with.", status: "asked" });
-  expect(made.checkIns.map((check) => check.day)).toEqual([addDays(today(), 2), addDays(today(), 7)]);
+  expect(made.checkIns.map((check) => check.day))// It's for tonight, so checking in later than today would be too late
+    .toEqual([today(), addDays(today(), 7)]);
 
   const message = dialog.getByRole("textbox", { name: "Your message to Dana" });
   await expect(message).toHaveValue(/This is what I'm after: Make John feel special tonight\.[\s\S]*You make the one he grew up with\.[\s\S]*Cook his favorite chicken dish/);
@@ -39,7 +40,7 @@ test("an action is handed over with its why and check-ins, and the message can b
   await expect(page.getByText("Copied. Now send it to Dana yourself.")).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Dana, would you cook for John tonight?");
   await dialog.getByRole("button", { name: "Close" }).click();
-  await expect(page.getByRole("button", { name: "With Dana" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Asking Dana" })).toBeVisible();
 });
 
 test("a whole Result goes to someone new, by keyboard", async ({ page }) => {
@@ -65,6 +66,8 @@ test("a whole Result goes to someone new, by keyboard", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByRole("heading", { name: "Lock in a venue we're proud of" })).toBeVisible();
   await page.reload();
+  await expect(page.getByText("Asking Rosa")).toBeVisible();
+  await press(page, "They said yes");
   await expect(page.getByText(/^With Rosa\. Next check-in/)).toBeVisible();
 });
 
@@ -233,4 +236,71 @@ test("nothing sticks out of the sheet, however long the words", async ({ page })
     const out = await sheet(page).evaluate((el) => [...el.querySelectorAll(".overflow-y-auto")].map((one) => one.scrollWidth - one.clientWidth));
     expect(Math.max(...out)).toBeLessThanOrEqual(0);
   }
+});
+
+test("a message in someone's own words is still there tomorrow", async ({ page }) => {
+  await open(page, "/today?result=sales");
+  await press(page, "With Ana");
+  const message = page.getByRole("textbox", { name: "Your message to Ana" });
+  await message.fill("Ana, could you look at this one?");
+  await page.evaluate(() => sessionStorage.setItem("seeded", "yes"));
+  expect((await saved(page)).handoffs[0].message).toBe("Ana, could you look at this one?");
+  await press(page, "Start over");
+  await expect(message).toHaveValue(/^Hi Ana,/);
+});
+
+test("a whole Result with someone else stops asking for this person's time, and comes back whole", async ({ page }) => {
+  const data = sampleData();
+  data.handoffs = [];
+  const time = data.slots.filter((slot) => slot.blockId === "john" && slot.kind === "block");
+  expect(time.length).toBeGreaterThan(0);
+  await open(page, "/today?result=john", data);
+  await page.getByRole("button", { name: "More for this Result" }).click();
+  await page.getByRole("menuitem", { name: /Hand/ }).first().click();
+  await sheet(page).getByRole("button", { name: "Dana" }).click();
+  await press(page, "Hand it to Dana");
+  await press(page, "Free that time");
+  await expect.poll(async () => (await saved(page)).slots.some((slot) => slot.blockId === "john" && slot.kind === "block")).toBe(false);
+  await page.goto("/week");
+  await expect(page.getByText("Asking Dana").first()).toBeVisible();
+  await page.goto("/leverage");
+  await press(page, /^Open$/);
+  await press(page, "Take it back");
+  await expect.poll(async () => (await saved(page)).slots.filter((slot) => slot.blockId === "john" && slot.kind === "block").length).toBe(time.length);
+});
+
+test("Today leads to a check-in, and not to work someone else has", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(`${today()}T12:00:00`));
+  const data = sampleData();
+  data.handoffs = [{ id: "h", personId: "dana", blockId: "john", actionId: null, why: "", due: null, checkIns: [], status: "agreed", createdOn: today() }];
+  data.days[today()] = { ...data.days[today()], blockIds: ["john"] };
+  data.slots = data.slots.filter((slot) => slot.blockId === "john");
+  await open(page, "/today", data);
+  await expect(page.getByText("With Dana").first()).toBeVisible();
+  await expect(page.getByText(/You, as/)).toHaveCount(0);
+  await expect(page.getByText(/Musts take/)).toHaveCount(0);
+  await press(page, "Check in");
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("part of it came back: that's done, and what's left is still with them", async ({ page }) => {
+  await open(page, "/leverage");
+  await press(page, "Part of it");
+  await page.getByRole("textbox", { name: "What's left with Ana?" }).fill("The price page");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "The price page" })).toBeVisible();
+  const after = await saved(page);
+  const actions = after.blocks.find((one) => one.id === "sales")!.actions;
+  expect(actions.find((one) => one.id === "proposal")!.status).toBe("done");
+  expect(actions.find((one) => one.text === "The price page")).toMatchObject({ status: "leveraged" });
+  await press(page, "Undo");
+  await expect(page.getByRole("heading", { name: "Send the updated proposal" })).toBeVisible();
+});
+
+test("nobody is asked to check in on a Result that's set aside", async ({ page }) => {
+  const data = sampleData();
+  data.blocks.find((one) => one.id === "sales")!.resting = true;
+  await open(page, "/leverage", data);
+  await expect(page.getByText(/^Ask Ana/)).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Set aside" })).toBeVisible();
 });

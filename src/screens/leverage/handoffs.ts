@@ -18,9 +18,12 @@ export const isBack = (data: Data, handoff: Handoff) => handoff.status === "done
 export const checksLeft = (handoff: Handoff) => handoff.checkIns.filter((check) => !check.done).sort((a, b) => a.day.localeCompare(b.day));
 export const isDue = (handoff: Handoff, now: Day) => handoff.status !== "done" && checksLeft(handoff).some((check) => check.day <= now);
 
+const inPlay = (data: Data, handoff: Handoff) => findBlock(data, handoff.blockId)?.resting === false;
+/** With someone, for a Result that's set aside. No check-ins until it's back. */
+export const asideNow = (data: Data) => data.handoffs.filter((one) => findBlock(data, one.blockId)?.resting && !isBack(data, one));
 /** With others right now, the next check-in first */
 export const outNow = (data: Data) =>
-  data.handoffs.filter((one) => findBlock(data, one.blockId) && !isBack(data, one)).sort((a, b) => (checksLeft(a)[0]?.day ?? "9").localeCompare(checksLeft(b)[0]?.day ?? "9") || (a.due ?? "9").localeCompare(b.due ?? "9"));
+  data.handoffs.filter((one) => inPlay(data, one) && !isBack(data, one)).sort((a, b) => (checksLeft(a)[0]?.day ?? "9").localeCompare(checksLeft(b)[0]?.day ?? "9") || (a.due ?? "9").localeCompare(b.due ?? "9"));
 /** Came back done, the latest first */
 export const cameBack = (data: Data) => data.handoffs.filter((one) => findBlock(data, one.blockId) && isBack(data, one)).reverse();
 
@@ -38,6 +41,7 @@ const ends = (text: string) => (/[.!?…]$/.test(text.trim()) ? text.trim() : `$
 const list = (words: string[]) => (words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 export const whenToCheck = (handoff: Handoff, now: Day) => {
   const next = checksLeft(handoff)[0];
+  if (handoff.status === "asked") return "Waiting for a yes";
   if (!next) return "No check-in planned";
   return next.day < now ? "Check in when you can" : `Check in ${inSentence(next.day)}`;
 };
@@ -92,7 +96,39 @@ export function takeBack(draft: Data, id: string) {
   const handoff = find(draft, id);
   if (!handoff) return;
   if (handoff.actionId && actionOf(draft, handoff)?.status === "leveraged") mark(draft, handoff.blockId, handoff.actionId, "open");
+  // Time from a day that has gone by waits for a new one
+  for (const slot of handoff.freed ?? []) draft.slots.push(slot.day !== null && slot.day < today() ? { ...slot, day: null, start: null } : slot);
   draft.handoffs = draft.handoffs.filter((one) => one.id !== id);
+}
+
+/** Block Time that's still ahead for a whole Result someone else has now */
+export const timeAhead = (data: Data, handoff: Handoff) => (handoff.actionId ? [] : data.slots.filter((slot) => slot.kind === "block" && slot.blockId === handoff.blockId && (slot.day === null || slot.day >= today())));
+/** The person decides about that time, once */
+export function freeOrKeep(draft: Data, id: string, free: boolean) {
+  const handoff = find(draft, id);
+  if (!handoff) return;
+  handoff.freed = free ? timeAhead(draft, handoff) : [];
+  const gone = new Set(handoff.freed.map((slot) => slot.id));
+  draft.slots = draft.slots.filter((slot) => !gone.has(slot.id));
+}
+/** Now it's really with them */
+export const saidYes = (draft: Data, id: string) => {
+  const handoff = find(draft, id);
+  if (handoff) handoff.status = "agreed";
+};
+/** Some of it came back. That's done, and what's left is still with them. */
+export function partDone(draft: Data, id: string, left: string) {
+  const handoff = find(draft, id);
+  if (!handoff) return;
+  const actions = findBlock(draft, handoff.blockId)?.actions ?? [];
+  const at = actions.findIndex((one) => one.id === handoff.actionId);
+  if (at < 0) return;
+  const rest = newAction(left.trim(), { must: actions[at].must, minutes: actions[at].minutes, status: "leveraged" });
+  Object.assign(actions[at], { status: "done", doneOn: today() });
+  actions.splice(at + 1, 0, rest);
+  goingWell(draft, id);
+  handoff.actionId = rest.id;
+  if (!checksLeft(handoff).length) addCheck(draft, id, firstCheck(handoff.due, false));
 }
 
 const checked = (handoff: Handoff, now: Day) => handoff.checkIns.forEach((check) => check.day <= now && (check.done = true));
@@ -119,12 +155,10 @@ export const addHelp = (draft: Data, id: string, text: string) => {
 export function cameDone(draft: Data, id: string) {
   const handoff = find(draft, id);
   if (!handoff) return;
-  // Marking an action lets go of its hand-off, and this one is worth remembering
-  const kept = draft.handoffs;
   if (handoff.actionId) mark(draft, handoff.blockId, handoff.actionId, "done");
   handoff.status = "done";
   handoff.checkIns.forEach((check) => (check.done = true));
-  draft.handoffs = [...kept.filter((one) => one !== handoff), handoff];
+  draft.handoffs = [...draft.handoffs.filter((one) => one !== handoff), handoff];
 }
 /** Not finished after all */
 export function notYet(draft: Data, id: string) {

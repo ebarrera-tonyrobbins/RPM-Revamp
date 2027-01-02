@@ -35,9 +35,11 @@ export function DayRibbon({ day, selected, onOpen, open }: { day: Day; /** The R
         ))}
         {day === now && <span className="absolute -inset-y-1 w-0.5 rounded-full bg-ink ring-2 ring-page" style={{ left: at(minute) }} />}
       </span>
-      <span className="mt-1.5 flex justify-between text-[11px] leading-4 text-muted tabular-nums">
-        {[CHOICES.dayStarts, 12 * 60, 18 * 60, CHOICES.dayEnds].map((hour) => (
-          <span key={hour}>{clock(hour)}</span>
+      <span className="relative mt-1.5 block h-4 text-[11px] leading-4 text-muted tabular-nums">
+        {[CHOICES.dayStarts, 12 * 60, 18 * 60, CHOICES.dayEnds].map((hour, i, { length }) => (
+          <span key={hour} className={`absolute whitespace-nowrap ${i === 0 ? "" : i === length - 1 ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: at(hour) }}>
+            {clock(hour)}
+          </span>
         ))}
       </span>
     </button>

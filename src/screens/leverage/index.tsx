@@ -16,7 +16,7 @@ import type { Handoff } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
 import { bigText, QuietLine } from "../today/bits";
 import { HandoffFace } from "./face";
-import { cameBack, isDue, nameOf, outNow, whatOf, whenToCheck } from "./handoffs";
+import { asideNow, cameBack, isDue, nameOf, outNow, whatOf, whenToCheck } from "./handoffs";
 import { PersonMenu } from "./person";
 import { HandOver } from "./pick";
 
@@ -29,6 +29,7 @@ export function LeverageScreen() {
   const [more, setMore] = useState(false);
   const out = outNow(data);
   const back = cameBack(data);
+  const aside = asideNow(data);
   const due = out.filter((one) => isDue(one, now));
   // What someone picked, or just answered, stays on the light
   const first = [...out, ...back].find((one) => one.id === picked) ?? due[0] ?? out[0];
@@ -124,6 +125,26 @@ export function LeverageScreen() {
             </section>
           ))}
         </div>
+      )}
+
+      {aside.length > 0 && (
+        <section aria-labelledby="aside" className="mt-14">
+          <SectionTitle id="aside">Set aside</SectionTitle>
+          <div className="mt-1">
+            {aside.map((one) => (
+              <QuietLine
+                key={one.id}
+                actions={
+                  <Button size="sm" variant="ghost" aria-label={`Open: ${whatOf(data, one)}, with ${nameOf(data, one.personId)}`} onClick={() => open(one)}>
+                    Open
+                  </Button>
+                }
+              >
+                <span className="text-ink">{nameOf(data, one.personId)}</span>, {whatOf(data, one)}
+              </QuietLine>
+            ))}
+          </div>
+        </section>
       )}
 
       {thanked.length > 0 && <CameBack list={thanked} onOpen={open} />}

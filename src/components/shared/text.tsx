@@ -17,6 +17,7 @@ export function InlineText({
   onDone,
   onSplit,
   stay,
+  lines,
   id,
 }: {
   value: string;
@@ -31,6 +32,8 @@ export function InlineText({
   onSplit?: (before: string, after: string) => void;
   /** Enter keeps the cursor here, for adding one thing after another */
   stay?: boolean;
+  /** For longer writing: keeps line breaks, and Shift and Enter makes one */
+  lines?: boolean;
   id?: string;
 }) {
   return (
@@ -43,9 +46,9 @@ export function InlineText({
         placeholder={placeholder}
         value={value}
         enterKeyHint="done"
-        onChange={(e) => onChange(e.target.value.replace(/\n/g, " "))}
+        onChange={(e) => onChange(lines ? e.target.value : e.target.value.replace(/\n/g, " "))}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing && !(lines && e.shiftKey)) {
             e.preventDefault();
             const { selectionStart, selectionEnd } = e.currentTarget;
             const [before, after] = [value.slice(0, selectionStart).trim(), value.slice(selectionEnd).trim()];

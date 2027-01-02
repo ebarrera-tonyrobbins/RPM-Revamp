@@ -7,7 +7,7 @@ import { useMinute } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { blocksOn, colorOf, mustsOf, nameOfBlock, weekPlan } from "@/lib/data/select";
+import { blocksOn, colorOf, handedOver, mustsOf, nameOfBlock, weekPlan } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Data, Day } from "@/lib/data/types";
 import { clock, duration, inSentence } from "@/lib/dates";
@@ -22,7 +22,7 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
   const minute = useMinute();
   const gotIt = useGotIt();
   const [chosen, setChosen] = useState<Record<string, Day | null>>({});
-  const open = blocksOn(data, day).filter((block) => !block.achievedOn);
+  const open = blocksOn(data, day).filter((block) => !block.achievedOn && !handedOver(data, block.id));
   // Without a must, a Result waits for a better day, unless the person stars one or picks the day
   const away = Object.fromEntries(open.filter((block) => block.id in chosen || !mustsOf(block).length).map((block) => [block.id, chosen[block.id] ?? null]));
   // When its musts are done, maybe they have it already. So that's a question, and nothing is sent away.

@@ -1,5 +1,5 @@
 import { dayIn, freeTime, giveTime, mark, moveSlot, weekIn } from "@/lib/data/actions";
-import { blocksInWeek, blocksOn, dayPlan, findBlock, minutesOf, mustsOf, openBlocks, settled, slotsOf, slotsOn, waitingSlots } from "@/lib/data/select";
+import { blocksInWeek, blocksOn, dayPlan, findBlock, handedOver, minutesOf, mustsOf, openBlocks, settled, slotsOf, slotsOn, waitingSlots } from "@/lib/data/select";
 import type { Action, Block, Data, Day, Slot, Status } from "@/lib/data/types";
 import { newId } from "@/lib/data/make";
 import { addDays, clock, today } from "@/lib/dates";
@@ -94,10 +94,12 @@ export function standing(data: Data, block: Block, day: Day, minute: number): Fo
 
 export function nextUp(data: Data, day: Day, minute: number): Focus | undefined {
   const order = { now: 0, next: 1, loose: 2, passed: 3 };
+  // What someone else has doesn't ask for this person's attention before their own
+  const theirs = ({ block }: Focus) => Number(Boolean(handedOver(data, block.id)));
   return dayResults(data, day)
     .filter((block) => !block.achievedOn)
     .map((block) => standing(data, block, day, minute))
-    .sort((a, b) => order[a.kind] - order[b.kind] || (a.slot?.start ?? 0) - (b.slot?.start ?? 0))[0];
+    .sort((a, b) => theirs(a) - theirs(b) || order[a.kind] - order[b.kind] || (a.slot?.start ?? 0) - (b.slot?.start ?? 0))[0];
 }
 
 export function whatNow(data: Data, day: Day, minute: number): Now {

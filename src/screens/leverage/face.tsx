@@ -12,7 +12,7 @@ import { update, useData } from "@/lib/data/store";
 import type { Handoff } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
 import { bigText, useKept } from "../today/bits";
-import { addHelp, cameDone, checksLeft, goingWell, isBack, isDue, nameOf, needsMe, questionFor, whatOf } from "./handoffs";
+import { addHelp, cameDone, checksLeft, goingWell, isBack, isDue, nameOf, needsMe, partDone, questionFor, saidYes, takeBack, whatOf } from "./handoffs";
 
 /**
  * One hand-off on the light: what it is and why it matters, then whatever is next.
@@ -26,18 +26,22 @@ export function HandoffFace({ handoff, more, early = true, onStay, onWhy }: { ha
   const [help, setHelp] = useKept(`help-${handoff.id}`);
   const [helping, setHelping] = useState(Boolean(help));
   const [asking, setAsking] = useState(false);
+  const [rest, setRest] = useKept(`left-${handoff.id}`);
+  const [parting, setParting] = useState(false);
   const block = findBlock(data, handoff.blockId);
   const name = nameOf(data, handoff.personId);
   const what = whatOf(data, handoff);
   const back = isBack(data, handoff);
   const due = !back && isDue(handoff, now);
   const next = checksLeft(handoff)[0];
-  const small = back ? `${name} did it` : due ? `Check in with ${name}` : next ? `With ${name}. Next check-in ${inSentence(next.day)}` : `With ${name}`;
+  const asked = !back && handoff.status === "asked";
+  const small = asked ? `Asking ${name}` : back ? `${name} did it` : due ? `Check in with ${name}` : next ? `With ${name}. Next check-in ${inSentence(next.day)}` : `With ${name}`;
 
   if (helping && !back)
     return (
-      <Help
-        name={name}
+      <OneLine
+        question={`What does ${name} need from you?`}
+        add="Add it to the plan"
         text={help}
         onText={setHelp}
         onAdd={() => {
@@ -52,6 +56,23 @@ export function HandoffFace({ handoff, more, early = true, onStay, onWhy }: { ha
       />
     );
 
+  if (parting && !back)
+    return (
+      <OneLine
+        question={`What's left with ${name}?`}
+        add="Keep that with them"
+        text={rest}
+        onText={setRest}
+        onAdd={() => {
+          update((draft) => partDone(draft, handoff.id, rest), "Part of it is done");
+          setRest("");
+          setParting(false);
+          setAsking(false);
+        }}
+        onSkip={() => setParting(false)}
+      />
+    );
+
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label">
@@ -59,13 +80,39 @@ export function HandoffFace({ handoff, more, early = true, onStay, onWhy }: { ha
         <span>{findCategory(data, block?.categoryId ?? null)?.name}</span>
       </div>
       <h2 className={bigText(what)}>{what}</h2>
-      {handoff.actionId && <p className="text-label text-pretty wrap-anywhere">For: {nameOfBlock(block)}</p>}
+      {handoff.actionId && (
+        <p className="text-label text-pretty wrap-anywhere">
+          For:{" "}
+          <button type="button" onClick={() => block && ui.openResult(block.id)} className="cursor-pointer text-left underline underline-offset-4 max-md:min-h-11">
+            {nameOfBlock(block)}
+          </button>
+        </p>
+      )}
       {onWhy ? (
         <InlineText label={`Why it matters, for ${name} too`} placeholder="Why does it matter?" value={handoff.why} onChange={onWhy} className="text-body md:text-title" />
       ) : (
         handoff.why && <p className="text-body text-pretty wrap-anywhere line-clamp-4 md:text-title">{handoff.why}</p>
       )}
-      {due || (asking && !back) ? (
+      {asked ? (
+        <>
+          <p className="mt-3 text-title font-medium text-pretty">Ask {name}: “Will you take this on?”</p>
+          <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label={`What did ${name} say?`}>
+            <Button
+              variant={early ? "primary" : "secondary"}
+              onClick={() => {
+                onStay?.();
+                update((draft) => saidYes(draft, handoff.id), `${name} has it now`);
+              }}
+            >
+              They said yes
+            </Button>
+            <Button variant="ghost" onClick={() => update((draft) => takeBack(draft, handoff.id), "It's yours again")}>
+              Not this time
+            </Button>
+            {more}
+          </div>
+        </>
+      ) : due || (asking && !back) ? (
         <>
           <p className="mt-3 text-title font-medium text-pretty">Ask {name}: “{questionFor(handoff)}”</p>
           <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label={`How is it going with ${name}?`}>
@@ -88,6 +135,17 @@ export function HandoffFace({ handoff, more, early = true, onStay, onWhy }: { ha
             >
               Needs me
             </Button>
+            {handoff.actionId && (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  onStay?.();
+                  setParting(true);
+                }}
+              >
+                Part of it
+              </Button>
+            )}
             <Button
               variant="secondary"
               onClick={() => {
@@ -129,16 +187,15 @@ export function HandoffFace({ handoff, more, early = true, onStay, onWhy }: { ha
   );
 }
 
-/** Solving it together: what they need goes into the plan, so it isn't another thing to remember */
-function Help({ name, text, onText, onAdd, onSkip }: { name: string; text: string; onText: (text: string) => void; onAdd: () => void; onSkip: () => void }) {
-  const question = `What does ${name} need from you?`;
+/** One more thing to say. What they need goes into the plan, so it isn't another thing to remember. */
+function OneLine({ question, add: label, text, onText, onAdd, onSkip }: { question: string; add: string; text: string; onText: (text: string) => void; onAdd: () => void; onSkip: () => void }) {
   const add = () => text.trim() && onAdd();
   return (
     <div className="flex flex-col gap-3 [--aui-placeholder:#fff]">
       <InlineText autoFocus label={question} placeholder={question} value={text} onChange={onText} onDone={add} className={bigText(text || question)} />
       <div className="flex flex-wrap gap-2">
         <Button disabled={!text.trim()} onClick={add}>
-          Add it to the plan
+          {label}
         </Button>
         <Button variant="ghost" onClick={onSkip}>
           Not now

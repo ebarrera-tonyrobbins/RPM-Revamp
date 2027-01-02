@@ -1,5 +1,5 @@
 import { addDays, mondayOf, weekOf } from "../dates";
-import { LIFE_COLORS, type Action, type Block, type Data, type Day, type Project, type Slot } from "./types";
+import { LIFE_COLORS, type Action, type Block, type Data, type Day, type Handoff, type Project, type Slot } from "./types";
 import { newDay, newWeek } from "./make";
 
 /* Questions screens ask about the data. They only read. */
@@ -76,6 +76,11 @@ export const projectBlocks = (data: Data, project: Project) => data.blocks.filte
 /** Is a time free for this long? */
 export const isFree = (data: Data, day: Day, start: number, length: number, except?: string) =>
   slotsOn(data, day).every((slot) => slot.id === except || slot.start === null || start + length <= slot.start || start >= slot.start + slot.length);
+
+/** Someone who has a whole Result right now, or was asked to take it */
+export const handedOver = (data: Data, blockId: string) => data.handoffs.find((one) => one.blockId === blockId && one.actionId === null && one.status !== "done");
+/** "With Ana", or "Asking Ana" until she said yes */
+export const withWhom = (data: Data, handoff: Handoff | undefined) => (handoff ? `${handoff.status === "asked" ? "Asking" : "With"} ${findPerson(data, handoff.personId)?.name.trim() || "someone"}` : "");
 
 /** Check-ins that are due, today or before, for what's still in play */
 export const checkInsDue = (data: Data, day: Day) =>

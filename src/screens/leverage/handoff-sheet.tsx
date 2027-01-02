@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
+import { ActionList } from "@/components/shared/action-list";
 import { Icon } from "@/components/shared/icon";
 import { Lit } from "@/components/shared/lit";
 import { Sheet } from "@/components/shared/sheet";
@@ -12,10 +13,11 @@ import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { colorOf, findBlock, nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Day, Handoff } from "@/lib/data/types";
+import { duration, today } from "@/lib/dates";
 import { bigText, MenuWord } from "../today/bits";
 import { HandoffFace } from "./face";
-import { checksLeft, firstCheck, handOver, isBack, messageFor, nameOf, notYet, personNamed, takeBack, thanksFor, whatOf } from "./handoffs";
-import { copy, Message, useMessage } from "./message";
+import { checksLeft, firstCheck, freeOrKeep, handOver, isBack, messageFor, nameOf, notYet, personNamed, takeBack, thanksFor, timeAhead, whatOf } from "./handoffs";
+import { copy, Message, messageOf } from "./message";
 import { Detail, When } from "./when";
 import { Who } from "./who";
 
@@ -26,24 +28,10 @@ const ROUND = "press float absolute top-4 right-4 z-20 flex size-11 cursor-point
 /** Giving someone a Result and its why, while it stays yours to look after */
 export function HandoffSheet({ blockId, actionId, handoffId, onClose }: HandoffSheetProps) {
   const data = useData();
-  useFocusBack();
   const block = findBlock(data, blockId);
   const handoff = data.handoffs.find((one) => one.id === handoffId) ?? data.handoffs.find((one) => one.blockId === blockId && one.actionId === actionId);
   if (!block) return null;
   return handoff ? <Given key={handoff.id} block={block} handoff={handoff} onClose={onClose} /> : <Giving block={block} actionId={actionId} onClose={onClose} />;
-}
-
-/** Over a Result, the shared Sheet takes that one for something opened on top and doesn't give the focus back */
-function useFocusBack() {
-  // Opened from a menu, that's the button of the menu, since its items are gone by then
-  const [from] = useState(() => document.activeElement?.closest(".ui-dm")?.querySelector<HTMLElement>('[aria-haspopup="menu"]') ?? (document.activeElement as HTMLElement | null));
-  useEffect(
-    () => () =>
-      void window.setTimeout(() => {
-        if (document.activeElement === document.body && from?.isConnected) from.focus({ preventScroll: true });
-      }, 30),
-    [from],
-  );
 }
 
 /* ---- Handing it over ---- */
@@ -72,11 +60,13 @@ function Giving({ block, actionId, onClose }: { block: Block; actionId: string |
   const data = useData();
   const field = useId();
   const what = whatOf(data, { blockId: block.id, actionId });
-  const [draft, change] = useDraft(`hand-${block.id}-${actionId}`, { name: "", why: block.purpose, due: null, days: null });
+  const [draft, change] = useDraft(`hand-${block.id}-${actionId}`, { name: "", why: block.purpose, due: block.by, days: null });
   const { name, why, due } = draft;
-  const days = draft.days ?? [firstCheck(due, !actionId)];
+  // Before it's needed: the day it's due, or else the next time that's planned for it
+  const planned = data.slots.flatMap((slot) => (slot.blockId === block.id && slot.day && slot.day >= today() ? [slot.day] : [])).sort()[0] ?? null;
+  const days = draft.days ?? [firstCheck(due ?? planned, !actionId)];
   // The draft stays, so Undo and taking it back bring these words back too
-  const give = () => update((data) => void handOver(data, { personId: personNamed(data, name), blockId: block.id, actionId, why: why.trim(), due, days }), `${name} can take it from here`);
+  const give = () => update((data) => void handOver(data, { personId: personNamed(data, name), blockId: block.id, actionId, why: why.trim(), due, days }), `Ready to ask ${name}`);
   return (
     <Sheet
       label={`Hand over: ${what}`}
@@ -141,8 +131,8 @@ function Given({ block, handoff, onClose }: { block: Block; handoff: Handoff; on
   const name = nameOf(data, handoff.personId);
   const now = useToday();
   const back = isBack(data, handoff);
-  const ask = useMessage(`ask-${handoff.id}`, messageFor(data, handoff));
-  const thanks = useMessage(`thanks-${handoff.id}`, thanksFor(data, handoff));
+  const ask = messageOf(handoff, "message", messageFor(data, handoff));
+  const thanks = messageOf(handoff, "thanks", thanksFor(data, handoff));
   const message = back ? thanks : ask;
   const change = (next: Partial<Handoff>, merge?: string) =>
     update(
@@ -154,6 +144,8 @@ function Given({ block, handoff, onClose }: { block: Block; handoff: Handoff; on
     );
   const words = <Message title={back ? `Tell ${name} what it meant` : `Your message to ${name}`} message={message} />;
   const fresh = handoff.status === "asked";
+  const time = timeAhead(data, handoff);
+  const length = time.reduce((sum, slot) => sum + slot.length, 0);
 
   return (
     <Sheet
@@ -178,6 +170,21 @@ function Given({ block, handoff, onClose }: { block: Block; handoff: Handoff; on
         </Lit>
         <div className="flex flex-col gap-9 px-5 py-7 md:px-10 md:py-9">
           {(fresh || back) && words}
+          {!back && time.length > 0 && !handoff.freed && (
+            <section className="settle">
+              <p className="text-body text-pretty">
+                {length > 0 ? `${duration(length)} of Block Time is` : "Its Block Time is"} still yours. Do you want it back?
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => update((draft) => freeOrKeep(draft, handoff.id, true), "That time is free")}>
+                  Free that time
+                </Button>
+                <Button variant="ghost" onClick={() => update((draft) => freeOrKeep(draft, handoff.id, false))}>
+                  Keep it
+                </Button>
+              </div>
+            </section>
+          )}
           {!back && (
             <>
               <section aria-label="Details">
@@ -204,6 +211,12 @@ function Given({ block, handoff, onClose }: { block: Block; handoff: Handoff; on
                   }
                 />
               </section>
+              {!handoff.actionId && !fresh && (
+                <section>
+                  <SectionTitle>Where it stands</SectionTitle>
+                  <ActionList block={block} />
+                </section>
+              )}
               {!fresh && words}
             </>
           )}

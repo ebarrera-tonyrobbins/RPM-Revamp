@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/shared/icon";
-import { undo, useStore } from "@/lib/data/store";
+import { hush, undo, useStore } from "@/lib/data/store";
 
 const online = (tell: () => void) => {
   window.addEventListener("online", tell);
@@ -18,16 +18,28 @@ const online = (tell: () => void) => {
 export function Notice() {
   const { notice } = useStore();
   const [place, setPlace] = useState<Element | null>(null);
+  const since = useRef({ at: 0, open: 0 });
+  useEffect(() => void (since.current.at = Date.now()), [notice]);
   useEffect(() => {
-    const find = () => setPlace([...document.querySelectorAll("dialog[open]")].at(-1) ?? null);
+    const find = () => {
+      const open = [...document.querySelectorAll("dialog[open]")];
+      // A message from before has nothing to say about what opens now
+      if (open.length > since.current.open && Date.now() - since.current.at > 600) hush();
+      since.current.open = open.length;
+      setPlace(open.at(-1) ?? null);
+    };
     find();
     const watch = new MutationObserver(find);
     watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
     return () => watch.disconnect();
   }, []);
 
+  // In a sheet it stays above the buttons at the bottom
+  // Sizes, not where things are on the screen, since a sheet may still be sliding in
+  const foot = notice && place?.querySelector<HTMLElement>("[data-foot]");
+  const sheet = place as HTMLElement | null;
   const message = (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[60] flex justify-center md:bottom-8">
+    <div role="status" aria-live="polite" style={foot && sheet ? { bottom: window.innerHeight - sheet.offsetTop - sheet.offsetHeight + foot.offsetHeight + 12 } : undefined} className="pointer-events-none fixed inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[60] flex justify-center md:bottom-8">
       {notice && (
         <div key={notice.text} className="settle pointer-events-auto flex max-w-md min-w-0 items-center gap-1 rounded-full bg-ink py-1 pr-1 pl-4 text-label text-surface shadow-float">
           <span className="min-w-0 py-2 pr-3">{notice.text}</span>

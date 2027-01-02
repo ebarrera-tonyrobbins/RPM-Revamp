@@ -11,7 +11,7 @@ import { LENGTHS } from "@/components/shared/action-list";
 import { Tip } from "@/components/shared/tip";
 import { moveSlot } from "@/lib/data/actions";
 import { newAction, newId } from "@/lib/data/make";
-import { categoriesOf, colorOf, mustsOf, nameOfBlock } from "@/lib/data/select";
+import { categoriesOf, colorOf, handedOver, mustsOf, nameOfBlock, withWhom } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Action, Block, Day, Slot } from "@/lib/data/types";
 import { clock, duration, inSentence } from "@/lib/dates";
@@ -27,6 +27,7 @@ export function PlanRow({ block, day, tip }: { block: Block; day: Day; /** Expla
   const [all, setAll] = useState(false);
   const [adding, setAdding] = useState(false);
   const slots = blockTimeOn(data, block.id, day);
+  const handoff = handedOver(data, block.id);
   const open = openActions(block);
   const shown = all || adding ? open : open.slice(0, SHOWN);
   const edit = (change: (found: Block) => void, merge?: string) =>
@@ -48,7 +49,12 @@ export function PlanRow({ block, day, tip }: { block: Block; day: Day; /** Expla
       {/* After what and why comes how, so Enter goes on to the actions */}
       <InlineText id={`why-${block.id}`} label={`Why it's a must: ${nameOfBlock(block)}`} placeholder="Why is it a must?" value={block.purpose} onChange={(purpose) => edit((found) => (found.purpose = purpose), `why-${block.id}`)} onDone={() => setAdding(true)} className="mt-0.5 text-body text-muted" />
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6">
-        {block.categoryId ? <CategoryLabel id={block.categoryId} /> : categoriesOf(data).length ? <CategoryPicker value="" onChange={(id) => edit((found) => (found.categoryId = id))} /> : <span />}
+        {handoff ? (
+          <span className="flex flex-wrap items-center gap-x-3 text-caption text-muted">
+            <CategoryLabel id={block.categoryId} />
+            {withWhom(data, handoff)}
+          </span>
+        ) : block.categoryId ? <CategoryLabel id={block.categoryId} /> : categoriesOf(data).length ? <CategoryPicker value="" onChange={(id) => edit((found) => (found.categoryId = id))} /> : <span />}
         <div className="flex flex-wrap items-center gap-x-4">
           {(slots.length ? slots : [null]).map((slot) => (
             <TimeOf key={slot?.id ?? "none"} slot={slot} block={block} day={day} />
