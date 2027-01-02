@@ -68,6 +68,28 @@ test("a whole Result goes to someone new, by keyboard", async ({ page }) => {
   await expect(page.getByText(/^With Rosa\. Next check-in/)).toBeVisible();
 });
 
+test("the focus goes back to where the sheet was opened from, also over a Result", async ({ page }) => {
+  await open(page, "/today?result=sales");
+  const from = page.getByRole("button", { name: "With Ana" });
+  await from.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Send the updated proposal, with Ana" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(from).toBeFocused();
+});
+
+test("another day to check in, from the calendar", async ({ page }) => {
+  await open(page, "/today?result=sales");
+  await press(page, "With Ana");
+  const word = sheet(page).getByRole("button", { name: "Another day" });
+  await word.click();
+  await page.getByRole("menuitem", { name: /^Another day/ }).click();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(word).toBeFocused();
+  expect((await saved(page)).handoffs[0].checkIns.map((check) => check.day)).toEqual([today(), addDays(today(), 7)]);
+});
+
 test("what's being filled in survives closing and a reload", async ({ page }) => {
   await handAction(page);
   await sheet(page).getByRole("button", { name: "Andre" }).click();

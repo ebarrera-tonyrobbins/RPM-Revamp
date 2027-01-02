@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Icon } from "@/components/shared/icon";
 import { Lit } from "@/components/shared/lit";
 import { Sheet } from "@/components/shared/sheet";
@@ -26,10 +26,24 @@ const ROUND = "press float absolute top-4 right-4 z-20 flex size-11 cursor-point
 /** Giving someone a Result and its why, while it stays yours to look after */
 export function HandoffSheet({ blockId, actionId, handoffId, onClose }: HandoffSheetProps) {
   const data = useData();
+  useFocusBack();
   const block = findBlock(data, blockId);
   const handoff = data.handoffs.find((one) => one.id === handoffId) ?? data.handoffs.find((one) => one.blockId === blockId && one.actionId === actionId);
   if (!block) return null;
   return handoff ? <Given key={handoff.id} block={block} handoff={handoff} onClose={onClose} /> : <Giving block={block} actionId={actionId} onClose={onClose} />;
+}
+
+/** Over a Result, the shared Sheet takes that one for something opened on top and doesn't give the focus back */
+function useFocusBack() {
+  // Opened from a menu, that's the button of the menu, since its items are gone by then
+  const [from] = useState(() => document.activeElement?.closest(".ui-dm")?.querySelector<HTMLElement>('[aria-haspopup="menu"]') ?? (document.activeElement as HTMLElement | null));
+  useEffect(
+    () => () =>
+      void window.setTimeout(() => {
+        if (document.activeElement === document.body && from?.isConnected) from.focus({ preventScroll: true });
+      }, 30),
+    [from],
+  );
 }
 
 /* ---- Handing it over ---- */

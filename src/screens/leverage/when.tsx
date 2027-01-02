@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/shared/icon";
 import { useToday } from "@/components/shared/use-now";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -23,8 +23,15 @@ export const Detail = ({ name, children }: { name: ReactNode; children: ReactNod
 export function When({ due, days, onDue, onDays }: { due: Day | null; days: Day[]; onDue: (day: Day | null) => void; onDays: (days: Day[]) => void }) {
   const now = useToday();
   const [picking, setPicking] = useState(false);
-  const add = (day: Day) => {
+  const word = useId();
+  // The keyboard goes on from the word that opens this, once the calendar or a day is gone
+  const settle = () => window.setTimeout(() => document.getElementById(word)?.focus(), 30);
+  const leave = () => {
     setPicking(false);
+    settle();
+  };
+  const add = (day: Day) => {
+    leave();
     if (!days.includes(day)) onDays([...days, day].sort());
   };
   const away = due ? daysBetween(now, due) : 0;
@@ -46,19 +53,23 @@ export function When({ due, days, onDue, onDays }: { due: Day | null; days: Day[
           {days.map((day) => (
             <li key={day} className="flex min-h-11 items-center gap-1 text-label md:min-h-9">
               {day < now ? "When you can" : Math.abs(daysBetween(now, day)) < 7 ? capital(inSentence(day)) : format(day, { weekday: "short", month: "long", day: "numeric" })}
-              <IconButton size="sm" label={`Don't check in ${inSentence(day)}`} icon={<Icon name="close" size={14} />} onClick={() => onDays(days.filter((one) => one !== day))} />
+              <IconButton size="sm" label={`Don't check in ${inSentence(day)}`} icon={<Icon name="close" size={14} />} onClick={() => {
+                  onDays(days.filter((one) => one !== day));
+                  settle();
+                }}
+              />
             </li>
           ))}
           <li className="pr-1">
             {picking ? (
-              <AnotherDay now={now} onPick={add} onLeave={() => setPicking(false)} />
+              <AnotherDay now={now} onPick={add} onLeave={leave} />
             ) : (
               <DropdownMenu
                 align="end"
                 title="When will you check in?"
                 items={[...ideas.map((idea) => ({ label: idea.label, description: format(idea.day, { weekday: "long", month: "long", day: "numeric" }), disabled: days.includes(idea.day), onSelect: () => add(idea.day) })), { label: "Another day", divider: true, onSelect: () => setPicking(true) }]}
                 trigger={({ triggerProps }) => (
-                  <MenuWord {...triggerProps} className="text-muted hover:text-ink">
+                  <MenuWord {...triggerProps} id={word} className="text-muted hover:text-ink">
                     {days.length ? "Another day" : "Choose a day"}
                   </MenuWord>
                 )}
