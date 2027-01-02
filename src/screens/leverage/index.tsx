@@ -40,6 +40,8 @@ export function LeverageScreen() {
   };
   // What's on the light isn't said twice
   const rest = out.filter((one) => one !== first);
+  // A whole Result that came back: saying it's reached comes first, then the thank-you
+  const toReach = Boolean(first && back.includes(first) && !first.actionId && !findBlock(data, first.blockId)?.achievedOn);
   const thanked = back.filter((one) => one !== first);
   const holding = data.people.filter((person) => rest.some((one) => one.personId === person.id));
   const others = data.people.filter((person) => !holding.includes(person));
@@ -62,7 +64,7 @@ export function LeverageScreen() {
                 onStay={() => setPicked(first.id)}
                 more={
                   <>
-                    <Button variant={back.includes(first) ? "primary" : "ghost"} className={back.includes(first) ? "" : "max-md:-ml-3.5!"} onClick={() => open(first)}>
+                    <Button variant={toReach ? "secondary" : back.includes(first) ? "primary" : "ghost"} className={back.includes(first) ? "" : "max-md:-ml-3.5!"} onClick={() => open(first)}>
                       {back.includes(first) ? `Thank ${short(nameOf(data, first.personId))}` : "Open"}
                     </Button>
                     {picked && due.length > 0 && !due.includes(first) && (
