@@ -73,7 +73,7 @@ export function VisionLight({
         <div {...box("vision")}>
           {question("vision")}
           <div className={`font-medium tracking-tight text-pretty ${size(vision)}`}>
-            <InlineText id={`${uid}-vision`} label="Vision" placeholder={asks.vision.question} value={vision} onChange={(value) => onChange("vision", value)} onDone={() => vision.trim() && !purpose.trim() && writeIn(`${uid}-purpose`)} />
+            <InlineText lines id={`${uid}-vision`} label="Vision" placeholder={asks.vision.question} value={vision} onChange={(value) => onChange("vision", value)} onDone={() => vision.trim() && !purpose.trim() && writeIn(`${uid}-purpose`)} />
           </div>
           {begun("vision") && <Ways of={of} />}
         </div>
@@ -81,7 +81,7 @@ export function VisionLight({
         <div {...box("purpose")} className={begun("vision") && !purpose.trim() ? "sr-only" : "mt-4 md:mt-5"}>
           {question("purpose")}
           <div className={`text-pretty ${purpose.length > 260 ? "text-body" : "text-heading"}`}>
-            <InlineText id={`${uid}-purpose`} label="Purpose" placeholder={asks.purpose.question} value={purpose} onChange={(value) => onChange("purpose", value)} />
+            <InlineText lines id={`${uid}-purpose`} label="Purpose" placeholder={asks.purpose.question} value={purpose} onChange={(value) => onChange("purpose", value)} />
           </div>
           {begun("purpose") && <WhyHelp about={{ id: id || "life", categoryId: id, result: vision, purpose, actions: [] }} onUse={(value) => onChange("purpose", value)} />}
         </div>

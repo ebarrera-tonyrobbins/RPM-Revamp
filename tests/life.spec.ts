@@ -540,3 +540,14 @@ test("very long words and many of everything fit at every width", async ({ page 
   await expect(field(page, "Role 12")).toBeVisible();
   await fitsAcross(page);
 });
+
+test("line breaks in a vision stay, and Shift and Enter makes one", async ({ page }) => {
+  await open(page, "/life");
+  const vision = page.getByRole("textbox", { name: "Vision" }).first();
+  await vision.fill("We laugh every day.\n\nNobody is in a hurry.");
+  await vision.press("End");
+  await vision.press("Shift+Enter");
+  await page.keyboard.type("And there's music.");
+  await page.reload();
+  await expect(vision).toHaveValue("We laugh every day.\n\nNobody is in a hurry.\nAnd there's music.");
+});

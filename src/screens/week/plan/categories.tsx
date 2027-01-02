@@ -60,12 +60,12 @@ function OneCategory({ category }: { category: Category }) {
     <li className={`${colorOf(data, category.id)} border-b border-line pt-5 pb-3`}>
       <CategoryLabel id={category.id} className="text-label" />
       <div className="mt-1 text-heading font-medium tracking-tight text-pretty">
-        <InlineText label={`${category.name}: what do I want here?`} placeholder="What do I want here?" value={category.vision} onChange={write("vision")} />
+        <InlineText lines label={`${category.name}: what do I want here?`} placeholder="What do I want here?" value={category.vision} onChange={write("vision")} />
       </div>
       {/* Its why comes up once there's something to have a why for */}
       {(category.vision || category.purpose) && (
         <div className="text-body text-pretty text-muted">
-          <InlineText label={`${category.name}: why do I want it?`} placeholder="Why do I want it?" value={category.purpose} onChange={write("purpose")} />
+          <InlineText lines label={`${category.name}: why do I want it?`} placeholder="Why do I want it?" value={category.purpose} onChange={write("purpose")} />
         </div>
       )}
       {(roles.length > 0 || year.length > 0 || quarter.length > 0) && (

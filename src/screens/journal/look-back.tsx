@@ -103,7 +103,7 @@ export function LookBack({ span: spanId, part }: { span: string; part: string })
               <h2 className="flex flex-wrap items-center gap-x-3 text-label text-muted">
                 The life you want here <CategoryLabel id={part} />
               </h2>
-              <p className="mt-1 max-w-prose text-heading text-pretty wrap-anywhere">{category.vision}</p>
+              <p className="mt-1 max-w-prose whitespace-pre-line text-heading text-pretty wrap-anywhere">{category.vision}</p>
             </section>
           )}
           {few ? (

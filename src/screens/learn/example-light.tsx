@@ -74,10 +74,10 @@ function Writing({ write, words, why }: { write: NonNullable<Example["write"]>; 
   return (
     <>
       <div className={big(words)}>
-        <InlineText label="My vision" placeholder="What do I want my life to be like?" value={words} onChange={(text) => update((draft) => void (draft.vision = text), { merge: "life-vision" })} onDone={() => document.getElementById("learn-why")?.focus()} />
+        <InlineText lines label="My vision" placeholder="What do I want my life to be like?" value={words} onChange={(text) => update((draft) => void (draft.vision = text), { merge: "life-vision" })} onDone={() => document.getElementById("learn-why")?.focus()} />
       </div>
       <div className="mt-3">
-        <InlineText id="learn-why" label="My purpose" placeholder="Why do I want that?" value={why} className="text-title" onChange={(text) => update((draft) => void (draft.purpose = text), { merge: "life-purpose" })} />
+        <InlineText lines id="learn-why" label="My purpose" placeholder="Why do I want that?" value={why} className="text-title" onChange={(text) => update((draft) => void (draft.purpose = text), { merge: "life-purpose" })} />
       </div>
     </>
   );

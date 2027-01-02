@@ -59,6 +59,8 @@ export function messageFor(data: Data, handoff: Handoff): string {
     handoff.why.trim() && `Why it matters: ${ends(handoff.why)}`,
     handoff.actionId && `What I'd love for you to take on: ${ends(whatOf(data, handoff))} Find your own way to do it.`,
     ideas.length && `Here's where I'd start, but find your own way:\n${ideas.map((action) => `- ${action.text.trim()}`).join("\n")}`,
+    // Time of Your Life, Day 7 track 6: asking for ideas is part of handing it over
+    !handoff.actionId && "Can you think of anything I haven't?",
     when,
     "Will you take this on?",
   ]

@@ -19,10 +19,10 @@ export function DrivingForce({ titleId }: { titleId: string }) {
           Connect to your driving force <Tip id="vision" />
         </h2>
         <div className="text-display font-medium tracking-tight text-pretty">
-          <InlineText label="Vision: what do you ultimately want for your life?" placeholder="What do you ultimately want for your life?" value={vision} onChange={write("vision")} />
+          <InlineText lines label="Vision: what do you ultimately want for your life?" placeholder="What do you ultimately want for your life?" value={vision} onChange={write("vision")} />
         </div>
         <div className="text-heading text-pretty">
-          <InlineText label="Purpose: why do you want all that?" placeholder="Why do you want all that?" value={purpose} onChange={write("purpose")} />
+          <InlineText lines label="Purpose: why do you want all that?" placeholder="Why do you want all that?" value={purpose} onChange={write("purpose")} />
         </div>
         {!vision && !purpose && <p className="text-label">A first honest line is enough. You can change it every week, or come back to it.</p>}
       </div>

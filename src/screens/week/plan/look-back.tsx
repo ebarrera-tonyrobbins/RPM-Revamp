@@ -33,7 +33,7 @@ export function LookBack({ week }: PartProps) {
       <section>
         <SectionTitle as="h3">What didn&apos;t happen, and why?</SectionTitle>
         <div className="mt-1">
-          <InlineText label="What didn't happen, and why?" placeholder="Just so you know for next time" value={missed} onChange={(text) => update((draft) => void (weekIn(draft, week).missed = text), { merge: "missed" })} className="text-body" />
+          <InlineText lines label="What didn't happen, and why?" placeholder="Just so you know for next time" value={missed} onChange={(text) => update((draft) => void (weekIn(draft, week).missed = text), { merge: "missed" })} className="text-body" />
         </div>
       </section>
       <Unfinished week={week} />

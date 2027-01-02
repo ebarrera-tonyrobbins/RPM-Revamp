@@ -40,10 +40,10 @@ One working draft of the whole product, on branch `build/full-draft`. Started Ja
 | 1 | Daily loop | Capture, Result opened in full, Today, morning planning, rough day, close the day | done |
 | 2 | Weekly loop | Everything captured, grouping, guided weekly plan, 3 to Thrive, calendar with day, week and month | done |
 | 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | built with the first structure and reviewed. Esteban hasn't chosen yet |
-| 4 | Life and proof | My Life, Projects, Leverage, Journal | works, fixing what the review found |
+| 4 | Life and proof | My Life, Projects, Leverage, Journal | done |
 | 5 | AI | Server route, every step with a by-hand version | built, never tried with the real Claude because there's no key yet |
-| 6 | Around it | Import, settings, Learn RPM, search | settings and import done, Learn RPM with search building |
-| 7 | Polish | Motion, dark mode, accessibility, empty, error, offline, back after a month | not started |
+| 6 | Around it | Import, settings, Learn RPM, search | works, in review |
+| 7 | Polish | Motion, dark mode, accessibility, empty, error, offline, back after a month | started |
 
 ## The first visit: three structures
 
@@ -69,6 +69,11 @@ Ours, so they're easy to change:
 - Handing something over starts as asking. It's only with them once they said yes. The first check-in is suggested halfway to the day it's needed.
 - When a whole Result is handed over, its Block Time stays until the person says to free it.
 - A Result with someone else never pushes the person's own Results off the top of Today.
+- Putting a part of life away asks once whether its open Results are set aside too. Two parts can be put together, and deleting one asks where its Results go.
+- An outcome remembers the day it was written. Once its year or its 90 days have passed, it asks "Still what you want?", never as late or failed.
+- Look back shows three memories per year in "All of it", and leaves out days that only say who someone was.
+- From an old app, open Results from the last 21 days wait for the weekly plan. Older ones are set aside, and finished ones become wins.
+- The app refuses a sixth top Result. Search remembers the last 12 things opened, in this browser only.
 - Settings says what each one changes. In Light coaching an answer goes away once it's been read. Reminders are a calendar file the person adds themselves.
 - Taking a Result out of a week sends its Block Time to wait for a new day.
 
@@ -115,3 +120,4 @@ Each default is one value in `src/lib/product-choices.ts`.
 - **January 1, 2027:** First visit built as one page that grows, for both groups, and reviewed. The weekly loop's review is worked in. My Life, Projects, Journal and With others merged.
 - **January 2, 2027:** AI built, off by default and only on this computer. It's tested with a stand-in, not with the real Claude. Settings, account and calendar pages merged. Stage 4's review found 24 things. The ones about hand-offs, Today and This Week are fixed. My Life, Projects and Journal are being fixed on a branch. Import and Learn RPM with search are being built.
 - **January 2, 2027:** Bringing in old plans merged, with the same file for a full copy out and back in. Tested with invented files only, since there is no real export yet. What we need from the RPM team is at the end of [import-format.md](import-format.md#what-we-need-from-the-rpm-team).
+- **January 2, 2027:** Learn RPM, search and four guided tours merged, and the fixes to My Life, Projects and Journal. Stage 4 is done. [Pictures](pictures/life-and-proof.jpg). Every part now exists ([pictures](pictures/settings-import-learn.jpg)), and two new reviewers are going through the whole product: one against the course, one for access and odd conditions. Tests now start at 10 in the morning whatever the real time is, since some only passed in the evening. `AT=21:00` tries another hour.
