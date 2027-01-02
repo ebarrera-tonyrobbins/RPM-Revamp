@@ -25,6 +25,8 @@
   --aui-primary: #1b1a18;
   --aui-on-primary: #ffffff;
   --aui-focus: #1b1a18;
+  /* A chosen day or option. Color is kept for parts of life. */
+  --aui-blue: var(--aui-primary);
 
   /* Status. Danger is only for deleting. Nothing is ever red for being late. */
   --aui-danger: #b42318;

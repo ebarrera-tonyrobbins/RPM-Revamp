@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import { useKeyboardRoom } from "@/screens/capture/use-keyboard-room";
+import { useKeyboardRoom } from "./use-keyboard-room";
 
 /*
  * A wide dialog that scrolls inside, so the light can reach its top edge. On a phone it rises from the bottom.

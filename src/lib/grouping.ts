@@ -21,7 +21,9 @@ export const LIFE_AREAS: LifeArea[] = [
 
 /** A spoken or typed rant, split into separate thoughts */
 export function splitThoughts(text: string): string[] {
+  // The dot in "Dr. Smith" doesn't end a thought
   return text
+    .replace(/\b(Dr|Mr|Mrs|Ms|St|Jr|Sr|vs|approx)\.\s/gi, "$1\u0000")
     .split(/[\n;•]+|,\s+|\.\s+|\?\s+|!\s+|\s+(?:and then|and also|oh and|and i (?:also )?(?:need|have|want|should|gotta)(?: to)?|also i (?:need|have|want|should)(?: to)?)\s+/i)
     .map((line) =>
       line
@@ -30,6 +32,7 @@ export function splitThoughts(text: string): string[] {
         .replace(/^(?:um+|uh+|so|well|okay|ok|oh|and|then|also|plus)[, ]+/i, "")
         .replace(/^i (?:also )?(?:need|have|want|should|gotta|really need)(?: to)?\s+/i, "")
         .replace(/[.,]+$/, "")
+        .replace(/\u0000/g, ". ")
         .trim(),
     )
     .filter((line) => line.length > 1)

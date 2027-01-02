@@ -178,7 +178,7 @@ export function ActionList({ block, mustsOnly = false, canAdd = true }: { block:
       {!shown.length && <p className="py-2 text-label text-muted">{mustsOnly ? "No musts yet. Star the few actions that matter most." : "What could get you there? List everything. You won't need it all."}</p>}
       {canAdd && !mustsOnly && (
         <form onSubmit={add} className="mt-3 flex items-center gap-2">
-          <TextField className="flex-1" aria-label="New action" placeholder="What else could get me there?" value={text} enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
+          <TextField className="flex-1" aria-label="New action" placeholder={block.actions.length ? "What else could get me there?" : "What could get me there?"} value={text} enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
           <Button type="submit" variant="secondary" disabled={!text.trim()}>
             Add
           </Button>

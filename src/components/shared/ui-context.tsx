@@ -14,7 +14,7 @@ export type Ui = {
   openResult: (id: string) => void;
   /** Opens Capture. A day is filled in when the person is clearly planning that day. */
   openCapture: (day?: Day) => void;
-  /** Opens an empty time on the calendar, or an appointment that's already there */
+  /** Opens an empty time on the calendar, or a slot that's already there. For new time for a known Result, pass a slot that isn't saved yet. */
   openTime: (at: { day: Day; start: number | null; slot?: Slot }) => void;
   openCloseDay: (day?: Day) => void;
   /** Opens handing something off, or a hand-off that already exists */

@@ -86,7 +86,7 @@ function Inside({ children }: { children: ReactNode }) {
       go: (to) => router.push(to),
       openResult: (id) => {
         const now = new URLSearchParams(window.location.search);
-        if (now.get("result") === id) return;
+        if (now.get("result") === id) return setOver(null);
         const already = now.has("result");
         now.set("result", id);
         setOver(null);

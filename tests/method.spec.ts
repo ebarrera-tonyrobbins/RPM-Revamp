@@ -64,6 +64,7 @@ test("setting a Result aside keeps it", () => {
 test("a rant becomes separate thoughts in a few groups", () => {
   const thoughts = splitThoughts("call mom, book the dentist and pay the mortgage. run on Saturday");
   expect(thoughts.length).toBeGreaterThanOrEqual(3);
+  expect(splitThoughts("Call Dr. Smith. Pay rent")).toEqual(["Call Dr. Smith", "Pay rent"]);
   const groups = groupByRules(thoughts.map((text, i) => ({ id: String(i), text })));
   expect(groups.flatMap((group) => group.ids)).toHaveLength(thoughts.length);
 });

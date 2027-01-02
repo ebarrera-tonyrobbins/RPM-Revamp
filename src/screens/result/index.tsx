@@ -19,7 +19,7 @@ import { duration, fromDay, toDay } from "@/lib/dates";
 import { soundsLikeTask } from "@/lib/grouping";
 import { BlockTime, onDay } from "./block-time";
 import { More } from "./more";
-import { Sheet } from "./sheet";
+import { Sheet } from "@/components/shared/sheet";
 
 export type ResultSheetProps = { id: string; onClose: () => void };
 

@@ -290,7 +290,7 @@ body.dragging {
   .phone-end {
     padding-bottom: calc(7rem + env(safe-area-inset-bottom));
   }
-  .ui-button.ui-button {
+  .ui-button.ui-button.ui-button {
     --radius: 999px;
   }
   .ui-button[data-size="sm"] {
@@ -338,7 +338,7 @@ body.dragging {
     overscroll-behavior: contain;
     animation: sheet 0.32s var(--rpm-ease) both !important;
   }
-  .ui-dm__panel .ui-dm__item {
+  .ui-dm__panel .ui-dm__item.ui-dm__item {
     min-height: 48px;
     padding-inline: 14px;
     font-size: 16px;

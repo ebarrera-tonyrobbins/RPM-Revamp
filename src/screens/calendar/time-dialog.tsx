@@ -21,7 +21,7 @@ import type { Block, Data, Slot } from "@/lib/data/types";
 import { clock, duration, fromDay, toDay } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
 import { nextFree, onDay, whenWords } from "@/screens/result/block-time";
-import { useKeyboardRoom } from "@/screens/capture/use-keyboard-room";
+import { useKeyboardRoom } from "@/components/shared/use-keyboard-room";
 
 export type TimeDialogProps = { day: string; start: number | null; slot?: Slot; onClose: () => void };
 

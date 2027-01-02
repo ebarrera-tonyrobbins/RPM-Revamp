@@ -15,7 +15,7 @@ import type { Item } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
 import { DayChoice } from "./day-choice";
 import { pieces, readDraft, writeDraft } from "./draft";
-import { useKeyboardRoom } from "./use-keyboard-room";
+import { useKeyboardRoom } from "@/components/shared/use-keyboard-room";
 
 export type CaptureSheetProps = { day?: string; onClose: () => void };
 
