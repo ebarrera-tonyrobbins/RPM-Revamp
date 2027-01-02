@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CategoryPicker } from "@/components/shared/category";
 import { Lit } from "@/components/shared/lit";
 import { InlineText } from "@/components/shared/text";
@@ -21,17 +21,19 @@ import { More } from "./more";
 export function Light({ project, step, onReach, onStar }: { project: Project; step: Step; onReach: () => void; onStar: () => void }) {
   const data = useData();
   const use = usePlan();
-  const [arriving] = useState(() => arrivalOf(project.id));
+  const arriving = useRef(arrivalOf(project.id));
   const [writing, setWriting] = useState(false);
   const edit = (next: Partial<Project>, merge?: string) =>
     update((draft) => void draft.projects.forEach((one) => one.id === project.id && Object.assign(one, next)), { merge: merge && `project-${merge}-${project.id}` });
   useEffect(() => {
-    if (!arriving) return;
-    const field = document.querySelector<HTMLTextAreaElement>(`#project-${arriving}`);
+    if (!arriving.current) return;
+    const field = document.getElementById(`project-${arriving.current}-${project.id}`) as HTMLTextAreaElement | null;
     field?.focus();
     // From a plan the words are already there, ready to be written over
-    if (arriving === "result") field?.select();
-  }, [arriving]);
+    if (arriving.current === "result") field?.select();
+    // Only the first time. Coming back to this page later leaves the cursor alone.
+    arriving.current = null;
+  }, [project.id]);
   const reached = project.achievedOn;
   const plan = data.plans.find((one) => one.id === planId(project.id));
 
@@ -49,24 +51,24 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
         </div>
         <h2 onFocus={() => setWriting(true)} onBlur={() => setWriting(false)} className={`${project.result.length > 90 ? "text-heading" : "text-result"} font-medium tracking-tight text-pretty`}>
           <InlineText
-            id="project-result"
+            id={`project-result-${project.id}`}
             label="Result: what do I really want?"
             placeholder="What do I really want?"
             value={project.result}
             onChange={(result) => edit({ result }, "result")}
-            onDone={() => !project.purpose.trim() && document.getElementById("project-why")?.focus()}
+            onDone={() => !project.purpose.trim() && document.getElementById(`project-why-${project.id}`)?.focus()}
           />
         </h2>
         {!writing && !reached && soundsLikeTask(project.result) && <p className="mt-1 text-label">That sounds like something to do. What would it give you?</p>}
         <div className={`mt-3 flex items-start gap-1 ${project.purpose ? "" : "border-b border-white/30 pb-1.5"}`}>
           <div className="min-w-0 flex-1">
             <InlineText
-              id="project-why"
+              id={`project-why-${project.id}`}
               label="Purpose: why is it a must?"
               placeholder="Why is it a must?"
               value={project.purpose}
               onChange={(purpose) => edit({ purpose }, "why")}
-              onDone={() => document.getElementById("project-idea")?.focus()}
+              onDone={() => document.getElementById(`project-idea-${project.id}`)?.focus()}
               className="text-title"
             />
           </div>

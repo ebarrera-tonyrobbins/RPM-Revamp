@@ -74,7 +74,14 @@ function PlanSheet({ plan, rename, onClose }: { plan: SavedPlan; rename: boolean
       footer={
         <>
           <p className="text-label text-pretty text-muted max-md:hidden">You can change any of it once it&apos;s a project.</p>
-          <Button size="lg" className="max-md:flex-1" onClick={() => use(plan)}>
+          <Button
+            size="lg"
+            className="max-md:flex-1"
+            onClick={() => {
+              onClose();
+              use(plan);
+            }}
+          >
             Start a project with this
           </Button>
         </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/shared/icon";
 import { Page } from "@/components/shared/page";
 import { useToday } from "@/components/shared/use-now";
@@ -19,6 +19,8 @@ export function ProjectsScreen() {
   const now = useToday();
   const open = openProjects(data);
   const [writing, setWriting] = useState(isWriting);
+  // This page stays around, hidden, after someone goes to the project they started
+  useEffect(() => () => setWriting(isWriting()), []);
   const starting = writing || !open.length;
   const first = starting ? null : featuredOf(data, open, now);
 

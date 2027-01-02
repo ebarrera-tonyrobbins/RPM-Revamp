@@ -39,7 +39,7 @@ export function ProjectScreen({ id }: { id: string }) {
         </EmptyNote>
       </Page>
     );
-  return <Open project={project} />;
+  return <Open key={project.id} project={project} />;
 }
 
 function Open({ project }: { project: Project }) {
@@ -50,7 +50,11 @@ function Open({ project }: { project: Project }) {
   const [adding, setAdding] = useState(false);
   const [starring, setStarring] = useState(false);
   const [party, setParty] = useState(false);
-  useEffect(arrived, []);
+  // A page someone leaves stays around, hidden. What was going on in it is over by then.
+  useEffect(() => {
+    arrived();
+    return () => setShaping(null);
+  }, []);
 
   const { results, ideas, groups } = partsOf(data, project, shaping);
   const step = nextStep(data, project, now, shaping);
@@ -61,8 +65,9 @@ function Open({ project }: { project: Project }) {
   };
   const star = () => {
     setStarring(true);
-    document.getElementById("key-results")?.scrollIntoView({ behavior: isStill() ? "auto" : "smooth" });
-    document.querySelector<HTMLElement>("[data-star]")?.focus({ preventScroll: true });
+    const list = document.getElementById(`key-results-${project.id}`);
+    list?.scrollIntoView({ behavior: isStill() ? "auto" : "smooth" });
+    list?.querySelector<HTMLElement>("[data-star]")?.focus({ preventScroll: true });
   };
   const showResults = results.length > 0 || adding;
   const hasThoughts = ideas.length + groups.length > 0;

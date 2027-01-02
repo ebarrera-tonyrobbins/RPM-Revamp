@@ -58,7 +58,7 @@ export function KeyResults({ project, shaping, starring, adding, onAdding }: { p
   );
 
   return (
-    <section id="key-results" className="scroll-mt-24">
+    <section id={`key-results-${project.id}`} className="scroll-mt-24">
       <SectionTitle>
         Key Results <Tip id="project" />
       </SectionTitle>
