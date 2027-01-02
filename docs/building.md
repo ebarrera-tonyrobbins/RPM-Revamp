@@ -56,6 +56,8 @@ Plain words, short sentences, as you'd say them to a friend. Sentence case in bu
 | Category name, or choosing one | `<CategoryLabel>`, `<CategoryPicker>` |
 | One-minute answers | `<Tip id>` from `@/lib/learn/tips` |
 | Drag, swipe, talk, glide | `useDrag`, `useSwipe`, `useDictation`, `useSettle` (and `intoPile`) |
+| Help from Claude | `ask(step, input)` from `@/lib/ai/client`. It gives back null when AI is off, slow or wrong, and then the screen goes on without it. `<AiInvite>` asks once, `<Reading>` shows it's busy, and `ResultHelp`, `WhyHelp` and `ActionHelp` are ready to use. |
+| Who has a Result | `handedOver` and `withWhom` from `@/lib/data/select` |
 | Empty places | `<EmptyNote>`: what goes here, and one way to start |
 | Buttons, fields, dialogs, menus and so on | `@/components/ui/*` (affectUI, MIT items only). Don't edit these files. |
 

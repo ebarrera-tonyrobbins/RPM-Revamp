@@ -38,16 +38,16 @@ One working draft of the whole product, on branch `build/full-draft`. Started Ja
 |---|---|---|---|
 | 0 | Foundation | Data shapes, data layer, tokens with dark mode, shared components, frame, addresses, browser tests | done |
 | 1 | Daily loop | Capture, Result opened in full, Today, morning planning, rough day, close the day | done |
-| 2 | Weekly loop | Everything captured, grouping, guided weekly plan, 3 to Thrive, calendar with day, week and month | in review |
-| 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | building |
-| 4 | Life and proof | My Life, Projects, Leverage, Journal | building |
-| 5 | AI | Server route, every step with a by-hand version | not started |
-| 6 | Around it | Import, settings, Learn RPM, search | not started |
+| 2 | Weekly loop | Everything captured, grouping, guided weekly plan, 3 to Thrive, calendar with day, week and month | done |
+| 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | built with the first structure and reviewed. Esteban hasn't chosen yet |
+| 4 | Life and proof | My Life, Projects, Leverage, Journal | works, fixing what the review found |
+| 5 | AI | Server route, every step with a by-hand version | built, never tried with the real Claude because there's no key yet |
+| 6 | Around it | Import, settings, Learn RPM, search | settings done, the rest building |
 | 7 | Polish | Motion, dark mode, accessibility, empty, error, offline, back after a month | not started |
 
 ## The first visit: three structures
 
-Pictures: [one page](pictures/first-visit-1-one-page.jpg), [the other two](pictures/first-visit-2-and-3.jpg), [all on a phone](pictures/first-visit-phones.jpg). None is approved yet.
+Pictures: [one page](pictures/first-visit-1-one-page.jpg), [the other two](pictures/first-visit-2-and-3.jpg), [all on a phone](pictures/first-visit-phones.jpg). None is approved yet. The draft is built with the first one: [pictures](pictures/first-visit.jpg).
 
 1. **One page that grows (recommended).** It opens with one sentence: "Right now I want more from my family, health, love..." Picking a word turns the page that color. What they want and why sit at the top from then on. They empty their head below it, the thoughts gather into a few groups, and one becomes the first Result. Then the page turns into Today.
 2. **Inside an empty Today.** The real app from the first second, with the big card waiting for their first words. Most honest about what the app is, but a lot of empty app to face on a first day, and grouping has no natural place.
@@ -63,7 +63,26 @@ Ours, so they're easy to change:
 - When a Result is reached, its leftover actions become "not needed".
 - From the planning day on, the guided plan suggests next week.
 - Two thoughts make a group. One alone goes to "Everything else".
+- "Nothing planned here lately" shows on a category after 21 days, as plain information.
+- Thoughts captured while planning today go to the week, like any other.
+- The first plan starts at least an hour from now, and late in the evening it goes to tomorrow at 9.
+- Handing something over starts as asking. It's only with them once they said yes. The first check-in is suggested halfway to the day it's needed.
+- When a whole Result is handed over, its Block Time stays until the person says to free it.
+- A Result with someone else never pushes the person's own Results off the top of Today.
+- Settings says what each one changes. In Light coaching an answer goes away once it's been read. Reminders are a calendar file the person adds themselves.
 - Taking a Result out of a week sends its Block Time to wait for a new day.
+
+## How the AI works
+
+[Pictures](pictures/ai.jpg). The answers in them are written for a test, not by the real Claude.
+
+- **Off until someone says yes.** Their words leave the browser when Claude helps, so the app asks once, where it would help first.
+- **What it does:** tells thoughts apart in a long rant, suggests groups and names, notices when a Result sounds like a task, asks for the why, offers words and actions, finds what fits on a rough day, and looks for what good moments have in common.
+- **Nothing counts until the person picks it.** It never schedules, sends or shares, and it may not quote Tony.
+- **Everything works without it.** When it's off, slow or wrong, the built-in rules and questions do the job. Full days and quiet categories are always plain rules.
+- **Only on the computer it runs on.** The address `/api/ai` answers on localhost only, so a phone on the same wifi gets the simple rules. It has a limit per minute and per day.
+- **To turn it on:** put `ANTHROPIC_API_KEY=` and the key in a file named `.env.local` in this folder, and start the app again. Every use costs money on that key.
+- **Model:** Claude Opus 5.6, which keeps what's sent for 30 days under Anthropic's rules. If it declines to answer, another Claude model may step in.
 
 ## Open questions and their defaults
 
@@ -93,3 +112,5 @@ Each default is one value in `src/lib/product-choices.ts`.
 - **January 1, 2027:** Today merged. The daily loop works from start to finish and goes to a separate reviewer.
 - **January 1, 2027:** The daily loop's review found 5 serious problems and about 18 smaller ones. All the serious ones are fixed: typing that got lost between actions, closing the day without asking about the Result, a button that could be misread, opening a closed day again, and reached Results vanishing from the plan. Stage 1 is done. [Pictures](pictures/daily-loop.jpg).
 - **January 1, 2027:** This Week, gathering, 3 to Thrive, the guided plan, the hours and the calendar merged. The weekly loop works from start to finish and goes to a separate reviewer. [Pictures](pictures/weekly-loop.jpg). My Life, Projects, Journal and Leverage started on their own branches.
+- **January 1, 2027:** First visit built as one page that grows, for both groups, and reviewed. The weekly loop's review is worked in. My Life, Projects, Journal and With others merged.
+- **January 2, 2027:** AI built, off by default and only on this computer. It's tested with a stand-in, not with the real Claude. Settings, account and calendar pages merged. Stage 4's review found 24 things. The ones about hand-offs, Today and This Week are fixed. My Life, Projects and Journal are being fixed on a branch. Import and Learn RPM with search are being built.
