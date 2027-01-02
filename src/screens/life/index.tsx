@@ -40,9 +40,9 @@ export function LifeScreen() {
         <VisionLight
           label="My vision and purpose"
           above={
-            <p className="mb-24 flex items-center gap-1 text-label md:mb-4">
+            <div className="mb-24 flex items-center gap-1 text-label md:mb-4">
               My vision <Tip id="vision" />
-            </p>
+            </div>
           }
           vision={data.vision}
           purpose={data.purpose}

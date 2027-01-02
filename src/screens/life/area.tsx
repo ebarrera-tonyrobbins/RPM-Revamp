@@ -59,7 +59,7 @@ export function AreaParts({ area, drag, grip }: { area: Area; drag: Drag | null;
   };
 
   return (
-    <section aria-label={area}>
+    <section aria-label={area} data-drop={parts.length ? undefined : `area:${area}`} className="rounded-card">
       <SectionTitle>
         {area} {area === "Personal" && <Tip id="categories" />}
       </SectionTitle>

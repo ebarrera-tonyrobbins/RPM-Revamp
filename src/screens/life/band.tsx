@@ -14,11 +14,11 @@ import { aliveIn, edit, isBare, nameOfPart, quietLately, remove } from "./parts"
 /** One part of life in its own color. The colors run into each other, because it's one life. */
 export function Band({ id, color, drag, grip, children }: { id: string; color: string; drag?: Drag | null; grip?: object; children: ReactNode }) {
   return (
-    <li data-drop={id} {...grip} className={`life-${color} group relative ${drag ? "z-50" : ""}`}>
+    <li data-drop={id} {...grip} className={`life-${color} relative rounded-card ${drag ? "z-50" : ""}`}>
       <div
         data-glide={drag ? undefined : id}
         className={`relative grid gap-x-10 gap-y-5 px-5 py-7 md:grid-cols-[minmax(0,1fr)_15rem] md:px-10 md:py-9 ${drag ? "lifted rounded-card bg-life-soft" : ""}`}
-        style={drag ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
+        style={drag ? { transform: `translateY(${drag.dy}px)` } : undefined}
       >
         {children}
       </div>

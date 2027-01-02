@@ -137,7 +137,7 @@ export function Lines({
               <li key={item.id} {...common} className="group flex max-w-full items-center">
                 {/* As wide as its words, not as wide as an empty field */}
                 {words(item, i, `${className} min-w-0 [&>textarea]:w-0 [&>textarea]:min-w-full!`)}
-                <span className="-mr-0.5 -ml-1 opacity-0 group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100">
+                <span className="-mr-2 ml-0.5 opacity-0 group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:group-focus-within:pointer-events-auto">
                   <IconButton size="sm" label={`Remove ${name}`} icon={<Icon name="close" size={12} />} onMouseDown={(e) => e.preventDefault()} onClick={() => drop(item)} />
                 </span>
               </li>
