@@ -31,6 +31,7 @@ export const newThought = (text: string, extra: Partial<Thought> = {}): Thought 
   text,
   day: null,
   groupId: null,
+  categoryId: "",
   resting: false,
   createdOn: today(),
   ...extra,

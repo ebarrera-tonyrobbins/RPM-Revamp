@@ -126,7 +126,11 @@ test("something that comes up while looking at a category waits in Gather", asyn
   await reload(page);
   const thoughts = (await saved(page)).thoughts.filter((one) => ["Book the cabin", "Ask Johnny about Saturday"].includes(one.text));
   expect(thoughts).toHaveLength(2);
-  expect(thoughts.every((one) => one.day === null && !one.resting)).toBe(true);
+  expect(thoughts.every((one) => one.day === null && !one.resting && one.categoryId === "family")).toBe(true);
+  // They belong together already, so Gather keeps them together
+  await page.goto("/week");
+  await page.getByRole("button", { name: "Gather these" }).click();
+  await expect.poll(async () => (await saved(page)).groups[0]).toMatchObject({ name: "Keeper of the Family Flame", categoryId: "family" });
 });
 
 test("an unfinished Result can come along, be set aside or be let go", async ({ page }) => {

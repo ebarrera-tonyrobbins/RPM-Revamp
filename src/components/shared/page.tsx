@@ -35,7 +35,7 @@ export function Page({
           </button>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[27px] leading-8 font-medium tracking-tight">{title}</h1>
+          <h1 className="text-[27px] leading-8 text-balance wrap-anywhere max-[340px]:text-heading font-medium tracking-tight">{title}</h1>
           {sub && <div className="mt-0.5 text-label text-muted">{sub}</div>}
         </div>
         <div className="flex shrink-0 items-center gap-1 md:hidden">{ui.corner}</div>

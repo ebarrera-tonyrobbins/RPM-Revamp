@@ -15,7 +15,7 @@ import { FULL } from "./three/others";
 import { Choice, Pick } from "./three/rows";
 
 /** 3 to Thrive: the week's top Results, chosen and ordered. Used on This Week and inside the weekly plan. */
-export function Three({ week }: { /** Any day in the week, usually its Monday */ week: Day }) {
+export function Three({ week, titled = true }: { /** Any day in the week, usually its Monday */ week: Day; /** false when the page already says it */ titled?: boolean }) {
   const data = useData();
   const box = useRef<HTMLDivElement>(null);
   const picks = topOf(data, week);
@@ -47,9 +47,11 @@ export function Three({ week }: { /** Any day in the week, usually its Monday */
 
   return (
     <section ref={box}>
-      <SectionTitle>
-        3 to Thrive <Tip id="thrive" />
-      </SectionTitle>
+      {titled && (
+        <SectionTitle>
+          3 to Thrive <Tip id="thrive" />
+        </SectionTitle>
+      )}
       {!picks.length && !rest.length ? (
         <EmptyNote>Your top three come from the week&apos;s Results. Turn what&apos;s on your mind into a Result first.</EmptyNote>
       ) : (

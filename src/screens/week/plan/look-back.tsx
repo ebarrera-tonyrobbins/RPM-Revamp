@@ -14,7 +14,7 @@ import type { PartProps } from "./parts";
 import { Unfinished } from "./unfinished";
 
 /** Stage 3 starts by learning from the week before: what to celebrate, what didn't happen and why, and what's still unfinished. */
-export function LookBack({ week, caught }: PartProps) {
+export function LookBack({ week }: PartProps) {
   const data = useData();
   const before = addDays(week, -7);
   const { missed } = weekPlan(data, week);
@@ -30,7 +30,7 @@ export function LookBack({ week, caught }: PartProps) {
           <InlineText label="What didn't happen, and why?" placeholder="Just so you know for next time" value={missed} onChange={(text) => update((draft) => void (weekIn(draft, week).missed = text), { merge: "missed" })} className="text-body" />
         </div>
       </section>
-      <Unfinished week={week} caught={caught} />
+      <Unfinished week={week} />
     </div>
   );
 }

@@ -81,8 +81,8 @@ export type Slot = {
   importId?: string;
 };
 
-/** A captured thought. It waits for the week, unless the person picked a day. */
-export type Thought = { id: string; text: string; day: Day | null; groupId: string | null; resting: boolean; createdOn: Day; importId?: string };
+/** A captured thought. It waits for the week, unless the person picked a day. categoryId is only there when it was captured for a category. */
+export type Thought = { id: string; text: string; day: Day | null; groupId: string | null; categoryId: string; resting: boolean; createdOn: Day; importId?: string };
 /** A temporary cluster of captured thoughts. It goes away when it becomes a Result. */
 export type Group = { id: string; name: string; categoryId: string };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Icon } from "@/components/shared/icon";
 import { EmptyNote } from "@/components/shared/text";
 import { useUi } from "@/components/shared/ui-context";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { makeResult, weekIn } from "@/lib/data/actions";
 import { blocksInWeek, colorOf, findBlock, nameOfBlock, openBlocks, waitingSlots } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import type { Day } from "@/lib/data/types";
+import type { Block, Day } from "@/lib/data/types";
 import { duration, weekOf } from "@/lib/dates";
 import { cut, fullDays, sayMove, toDay, weekday } from "./hours/moves";
 import { Appointments, NARROW, ResultHours, WIDE } from "./hours/rows";
@@ -18,7 +18,7 @@ import { SlotButton, type Board } from "./hours/slot-menu";
 import { DayShape, useMost } from "./hours/week-shape";
 
 /** Hours committed to each Result, day by day, before anything has a clock time. Used on This Week and inside the weekly plan. */
-export function Hours({ week }: { /** Any day in the week, usually its Monday */ week: Day }) {
+export function Hours({ week, more }: { /** Any day in the week, usually its Monday */ week: Day; /** A menu beside each Result, where this is the week's own list of them */ more?: (block: Block) => ReactNode }) {
   const data = useData();
   const ui = useUi();
   const now = useToday();
@@ -35,7 +35,7 @@ export function Hours({ week }: { /** Any day in the week, usually its Monday */
   const follow = (id: string) => requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-slot-id="${id}"]`)?.focus({ preventScroll: true }));
   const board: Board = { days, drag, handle, follow };
 
-  const blocks = blocksInWeek(data, week).filter((block) => !block.achievedOn || data.slots.some((slot) => slot.blockId === block.id && slot.day && days.includes(slot.day)));
+  const blocks = blocksInWeek(data, week).filter((block) => more || !block.achievedOn || data.slots.some((slot) => slot.blockId === block.id && slot.day && days.includes(slot.day)));
   const open = new Set(openBlocks(data).map((block) => block.id));
   const waiting = days[6] < now ? [] : waitingSlots(data).filter((slot) => open.has(slot.blockId ?? ""));
 
@@ -92,7 +92,7 @@ export function Hours({ week }: { /** Any day in the week, usually its Monday */
       </div>
       <ul>
         {blocks.map((block) => (
-          <ResultHours key={block.id} block={block} board={board} wide={wide} />
+          <ResultHours key={block.id} block={block} board={board} wide={wide} more={more?.(block)} />
         ))}
         <Appointments board={board} wide={wide} />
       </ul>

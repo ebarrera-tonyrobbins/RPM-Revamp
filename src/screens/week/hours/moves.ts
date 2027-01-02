@@ -1,8 +1,9 @@
 import { dropSlot, giveTime, moveSlot } from "@/lib/data/actions";
-import { blockMinutesOn, blocksInWeek, isFree, mustsOf, nameOfBlock, openBlocks, slotsOf, slotsOn } from "@/lib/data/select";
+import { blockMinutesOn, blocksInWeek, isFree, nameOfBlock, openBlocks, slotsOf, slotsOn } from "@/lib/data/select";
 import { update } from "@/lib/data/store";
 import type { Block, Data, Day, Slot } from "@/lib/data/types";
 import { clock, duration, format, fromDay, inSentence, minuteNow, today } from "@/lib/dates";
+import { goodLength } from "@/screens/result/block-time";
 import { CHOICES } from "@/lib/product-choices";
 
 /* What someone can do with hours, said once for the wide grid, the phone and the menus */
@@ -20,8 +21,7 @@ export const cut = (text: string, most = 40) => (text.length > most ? `${text.sl
 export function usualLength(data: Data, block: Block, days: Day[]): number {
   const last = slotsOf(data, block.id).filter((slot) => slot.day && days.includes(slot.day)).at(-1);
   if (last) return last.length;
-  const musts = mustsOf(block).reduce((sum, action) => sum + action.minutes, 0);
-  return musts ? Math.min(Math.max(Math.ceil(musts / STEP) * STEP, STEP), 120) : 60;
+  return goodLength(block);
 }
 
 /** One tap: a day gets time for a Result, without an hour. Returns the new slot's id. */

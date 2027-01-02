@@ -8,14 +8,14 @@ import { useUi } from "@/components/shared/ui-context";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { EmptyNote } from "@/components/shared/text";
+import { EmptyNote, SectionTitle } from "@/components/shared/text";
 import { blocksInWeek, weekPlan } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { addDays, daysBetween, format, mondayOf } from "@/lib/dates";
 import { Gather } from "./gather";
 import { Hours } from "./hours";
-import { Others } from "./three/others";
+import { More, Outside } from "./three/others";
 import { SetAside } from "./three/set-aside";
 import { Top } from "./three/top";
 
@@ -66,8 +66,17 @@ export function WeekScreen() {
       <div key={week} className="flex flex-col gap-14 md:gap-16">
         <Top week={week} name={name} planPath={at("/week/plan")} past={past} changing={choosing} onChanging={(on) => setChanging(on ? week : null)} />
         {!planned && gather}
-        <Others week={week} name={name} choosing={choosing} canChange={!past} />
-        {results > 0 && <Hours week={week} />}
+        <section className="empty:hidden">
+          {results > 0 && (
+            <>
+              <SectionTitle>Results for {name}</SectionTitle>
+              <div className="mt-2">
+                <Hours week={week} more={(block) => !past && !choosing && !block.achievedOn && <More block={block} week={week} name={name} />} />
+              </div>
+            </>
+          )}
+          {!past && <Outside week={week} name={name} />}
+        </section>
         {past && !results && <EmptyNote>Nothing was planned for {name}.</EmptyNote>}
         {planned && gather}
         {!past && <SetAside />}

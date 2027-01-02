@@ -7,18 +7,18 @@ import { InlineText } from "@/components/shared/text";
 import { IconButton } from "@/components/ui/icon-button";
 import { capture } from "@/lib/data/actions";
 import { newCategory } from "@/lib/data/make";
-import { categoriesOf, colorOf, nextColor } from "@/lib/data/select";
+import { categoriesOf, colorOf, nextColor, weekThoughts } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Category, Item } from "@/lib/data/types";
+import { today } from "@/lib/dates";
 import { LIFE_AREAS } from "@/lib/grouping";
 import { Catch } from "./catch";
-import type { PartProps } from "./parts";
 
 const and = (some: string[]) => new Intl.ListFormat("en-US").format(some);
 const words = (items: Item[]) => items.map((item) => item.text.trim()).filter(Boolean);
 
 /** Stage 2. Every part of life in the person's own words, with one open line for whatever comes to mind. */
-export function Categories({ caught, onCatch }: PartProps) {
+export function Categories() {
   const data = useData();
   const categories = categoriesOf(data);
   const [starting] = useState(!categories.length);
@@ -31,7 +31,7 @@ export function Categories({ caught, onCatch }: PartProps) {
           {areas.length > 1 && <h3 className="pb-1 text-label text-muted">{some[0].area}</h3>}
           <ul>
             {some.map((category) => (
-              <OneCategory key={category.id} category={category} caught={caught} onCatch={onCatch} />
+              <OneCategory key={category.id} category={category} />
             ))}
           </ul>
         </section>
@@ -40,21 +40,14 @@ export function Categories({ caught, onCatch }: PartProps) {
   );
 }
 
-function OneCategory({ category, caught, onCatch }: { category: Category } & Pick<PartProps, "caught" | "onCatch">) {
+function OneCategory({ category }: { category: Category }) {
   const data = useData();
   const roles = words(category.roles);
   const outcomes = words(category.ninetyDays);
-  const mine = data.thoughts.filter((thought) => caught[thought.id] === category.id).reverse();
+  const mine = weekThoughts(data, today()).filter((thought) => thought.categoryId === category.id).reverse();
   // Their vision for it, or the purpose when that's what they wrote
   const key = !category.vision && category.purpose ? "purpose" : "vision";
-  const keep = (text: string) => {
-    let id = "";
-    update((draft) => {
-      capture(draft, [text]);
-      id = draft.thoughts[0].id;
-    });
-    onCatch(id, category.id);
-  };
+  const keep = (text: string) => update((draft) => capture(draft, [text], null, category.id));
   return (
     <li className={`${colorOf(data, category.id)} border-b border-line pt-5 pb-3`}>
       <CategoryLabel id={category.id} className="text-label" />

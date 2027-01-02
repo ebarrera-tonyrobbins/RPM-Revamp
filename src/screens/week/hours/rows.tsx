@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Dot } from "@/components/shared/category";
 import { Icon } from "@/components/shared/icon";
 import { useUi } from "@/components/shared/ui-context";
@@ -19,7 +20,7 @@ export const NARROW = "grid grid-cols-7 gap-x-1";
 const sum = (slots: Slot[]) => slots.reduce((all, slot) => all + slot.length, 0);
 
 /** One Result across the week. Wide: its name, then its days. On a phone: its name, with seven round days for the thumb under it. */
-export function ResultHours({ block, board, wide }: { block: Block; board: Board; wide: boolean }) {
+export function ResultHours({ block, board, wide, more }: { block: Block; board: Board; wide: boolean; more?: ReactNode }) {
   const data = useData();
   const ui = useUi();
   const now = useToday();
@@ -31,7 +32,7 @@ export function ResultHours({ block, board, wide }: { block: Block; board: Board
   const name = (
     <button type="button" onClick={() => ui.openResult(block.id)} className="press -my-1 -ml-2 block min-w-0 flex-1 cursor-pointer rounded-control px-2 py-1 text-left hover:bg-subtle">
       <span className={`line-clamp-2 font-medium text-pretty wrap-anywhere ${wide ? "text-label" : "text-body"} ${block.achievedOn ? "text-muted" : ""}`}>{nameOfBlock(block)}</span>
-      <span className={`mt-0.5 wrap-anywhere text-muted line-clamp-2 ${wide ? "text-caption" : "text-label"}`}>{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>
+      <span className={`mt-0.5 wrap-anywhere text-muted line-clamp-3 ${wide ? "text-caption" : "text-label"}`}>{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>
       <span className="mt-1 flex items-center gap-1.5 text-caption text-life-ink">
         <Dot />
         <span className="truncate">{findCategory(data, block.categoryId)?.name || "No category yet"}</span>
@@ -52,7 +53,10 @@ export function ResultHours({ block, board, wide }: { block: Block; board: Board
   if (wide)
     return (
       <li className={`${colorOf(data, block.categoryId)} ${WIDE} items-center border-b border-line py-3`}>
-        <div className="flex min-w-0 pr-4">{name}</div>
+        <div className="flex min-w-0 items-start pr-4">
+          {name}
+          {more}
+        </div>
         {cells}
       </li>
     );
@@ -61,6 +65,7 @@ export function ResultHours({ block, board, wide }: { block: Block; board: Board
       <div className="flex items-start gap-3">
         {name}
         <span className="shrink-0 text-body text-muted tabular-nums">{total > 0 && duration(total)}</span>
+        {more}
       </div>
       <div className={`${NARROW} mt-3`}>{cells}</div>
     </li>

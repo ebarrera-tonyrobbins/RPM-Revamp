@@ -144,7 +144,7 @@ test("a group becomes a Result with its why, and only then joins the week", asyn
   await page.getByRole("button", { name: "Make Call Mom a must" }).click();
   await join.click();
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.getByRole("button", { name: /^Mom feels loved/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Mom feels loved/ }).first()).toBeVisible();
   const data = await saved(page);
   const made = data.blocks.at(-1)!;
   expect(made).toMatchObject({ result: "Mom feels loved", purpose: "She has always been there for me", categoryId: "family" });

@@ -29,7 +29,7 @@ export function nextFree(data: Data, from: Day, length: number, skip: (Day | nul
 }
 
 /** As long as the musts take, in half hours, from half an hour to two hours. An hour when nobody knows yet. */
-const goodLength = (block: Block) => {
+export const goodLength = (block: Block) => {
   const musts = mustsOf(block).reduce((sum, action) => sum + action.minutes, 0);
   return musts ? Math.min(Math.max(Math.ceil(musts / 30) * 30, 30), 120) : 60;
 };

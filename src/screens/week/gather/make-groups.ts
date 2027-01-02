@@ -10,7 +10,13 @@ export type Made = { name: string; ids: string[]; categoryId: string };
  * It can take its time, and if it throws, nothing has changed yet.
  */
 export async function makeGroups(data: Data, thoughts: Thought[]): Promise<Made[]> {
-  return groupByRules(thoughts).map((group) => ({ ...group, categoryId: categoryLike(data, group.name) }));
+  // Two or more captured for the same category already belong together
+  const own = categoriesOf(data)
+    .map((category) => ({ name: category.name, categoryId: category.id, ids: thoughts.filter((thought) => thought.categoryId === category.id).map((thought) => thought.id) }))
+    .filter((group) => group.ids.length > 1);
+  const taken = new Set(own.flatMap((group) => group.ids));
+  const rest = groupByRules(thoughts.filter((thought) => !taken.has(thought.id))).map((group) => ({ ...group, categoryId: categoryLike(data, group.name) }));
+  return [...own, ...rest];
 }
 
 /** The common part of life most of a category's own words are about */

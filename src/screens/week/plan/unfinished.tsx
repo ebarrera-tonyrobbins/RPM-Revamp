@@ -26,14 +26,14 @@ function stillOpen(data: Data, week: Day): string[] {
 }
 
 /** What's left can come along, be set aside or be let go. All three are fine. */
-export function Unfinished({ week, caught }: Pick<PartProps, "week" | "caught">) {
+export function Unfinished({ week }: Pick<PartProps, "week">) {
   const data = useData();
   const now = useToday();
   // The list stays as it was when this opened, so a row that comes along doesn't jump away
   const [ids] = useState(() => stillOpen(data, week));
   const blocks = ids.flatMap((id) => data.blocks.find((block) => block.id === id && !block.resting && !block.achievedOn) ?? []);
   const out = blocks.filter((block) => !inWeek(data, week, block.id));
-  const thoughts = weekThoughts(data, now).filter((thought) => !caught[thought.id]);
+  const thoughts = weekThoughts(data, now).filter((thought) => !thought.categoryId || thought.createdOn < now);
   if (!blocks.length && !thoughts.length) return null;
   const some = thoughts.length === 1 ? "One thought is" : `${thoughts.length} thoughts are`;
   const ofThem = new Set(thoughts.map((thought) => thought.id));

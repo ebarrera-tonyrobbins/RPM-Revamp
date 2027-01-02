@@ -18,9 +18,6 @@ export type PartId = "force" | "categories" | "back" | "projects" | "gather" | "
 export type PartProps = {
   week: Day;
   go: (id: PartId) => void;
-  /** Thoughts captured while looking at a category, by thought id. Only remembered while the page is open. */
-  caught: Record<string, string>;
-  onCatch: (thoughtId: string, categoryId: string) => void;
 };
 type Part = {
   id: PartId;
@@ -125,7 +122,7 @@ export const PARTS: Part[] = [
     tip: "thrive",
     line: (data, week) => list(thriveOf(data, week).map(nameOfBlock)),
     none: "Not chosen yet",
-    View: ({ week }) => <Three week={week} />,
+    View: ({ week }) => <Three week={week} titled={false} />,
   },
   {
     id: "win",

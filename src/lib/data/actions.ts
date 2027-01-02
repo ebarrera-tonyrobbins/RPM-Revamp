@@ -16,14 +16,16 @@ export const weekIn = (draft: Data, day: Day) => (draft.weeks[mondayOf(day)] ??=
 const block = (draft: Data, id: string) => draft.blocks.find((one) => one.id === id);
 
 /** Captured thoughts go to the week unless the person picks a day */
-export function capture(draft: Data, texts: string[], day: Day | null = null) {
-  draft.thoughts.unshift(...texts.map((text) => newThought(text, { day })));
+export function capture(draft: Data, texts: string[], day: Day | null = null, categoryId = "") {
+  draft.thoughts.unshift(...texts.map((text) => newThought(text, { day, categoryId })));
 }
 
 /** Turns thoughts into a Result's plan. They leave the captured list, since they now live in the Result. */
 export function makeResult(draft: Data, thoughtIds: string[] = [], extra: Partial<Block> = {}): string {
   const taken = draft.thoughts.filter((thought) => thoughtIds.includes(thought.id));
-  const made = newBlock({ ...extra, actions: [...taken.map((thought) => newAction(thought.text)), ...(extra.actions ?? [])] });
+  // Captured for one category, so the Result belongs there too
+  const shared = taken.length > 0 && taken.every((thought) => thought.categoryId === taken[0].categoryId) ? taken[0].categoryId : "";
+  const made = newBlock({ ...extra, categoryId: extra.categoryId || shared, actions: [...taken.map((thought) => newAction(thought.text)), ...(extra.actions ?? [])] });
   draft.blocks.push(made);
   draft.thoughts = draft.thoughts.filter((thought) => !thoughtIds.includes(thought.id));
   return made.id;

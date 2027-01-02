@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
+import { CategoryLabel } from "@/components/shared/category";
 import { InlineText } from "@/components/shared/text";
 import type { Drag } from "@/components/shared/use-drag";
 import { useToday } from "@/components/shared/use-now";
@@ -100,6 +101,7 @@ export function ThoughtRow({
             className={`slip press -mx-2 block w-fit max-w-[calc(100%+1rem)] cursor-[inherit] rounded-control px-2 py-1.5 text-left text-body max-md:py-2 ${drag ? "" : "hover:bg-subtle"}`}
           >
             <span className="line-clamp-3 wrap-anywhere">{thought.text}</span>
+            {thought.categoryId && !thought.groupId && <CategoryLabel id={thought.categoryId} className="mt-0.5 text-caption" />}
             {thought.day && thought.day < now && <span className="block text-caption text-muted">Was for {inSentence(thought.day)}</span>}
           </button>
         </div>

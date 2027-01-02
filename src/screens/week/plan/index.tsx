@@ -45,7 +45,6 @@ function Plan({ week }: { week: Day }) {
 
   const [open, setOpen] = useState<PartId | null>(() => (planned ? null : (parts[at(plan.step)]?.id ?? "force")));
   const [ending, setEnding] = useState(false);
-  const [caught, setCaught] = useState<Record<string, string>>({});
   const section = useRef<HTMLElement>(null);
   const keep = useOpening(open, section, titleId);
 
@@ -73,7 +72,7 @@ function Plan({ week }: { week: Day }) {
   const stages = [...new Set(ahead.map((part) => part.stage))].map((stage) => ({ stage, parts: ahead.filter((part) => part.stage === stage) }));
 
   return (
-    <Page title={<span className="max-[340px]:text-heading">Plan your week</span>} sub={<WeekChoice week={week} />}>
+    <Page title="Plan your week" sub={<WeekChoice week={week} />}>
       {parts.slice(0, reached + 1).map((part) =>
         part.id === open ? (
           <section key={part.id} ref={section} aria-labelledby={titleId} className="settle scroll-mt-4 py-3 md:scroll-mt-20">
@@ -91,7 +90,7 @@ function Plan({ week }: { week: Day }) {
                   </h2>
                   {part.sub?.(week, data) && <p className="mt-2 max-w-[38rem] text-body text-pretty text-muted">{part.sub(week, data)}</p>}
                 </header>
-                <part.View week={week} go={go} caught={caught} onCatch={(thought, category) => setCaught((now) => ({ ...now, [thought]: category }))} />
+                <part.View week={week} go={go} />
               </>
             ) : (
               <DrivingForce titleId={titleId} />
