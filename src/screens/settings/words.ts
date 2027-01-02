@@ -17,7 +17,7 @@ export function whyThisDay(day: number) {
       : day === 5
         ? "Some people don’t leave work on Friday until it’s done. Any day is fine, as long as you keep it."
         : "Pick the day and time you’re at your best, and keep it.";
-  return `${change} ${why} The hour is for your reminder, if you want one.`;
+  return `${change} ${why} The hour is for your reminder.`;
 }
 export const WHY_MORNING = "When your morning reminder comes, if you want one. Nothing else depends on it yet.";
 export const WHY_EVENING = "Today turns to what was great, and helps you close the day. A rough day only keeps what fits before it.";
