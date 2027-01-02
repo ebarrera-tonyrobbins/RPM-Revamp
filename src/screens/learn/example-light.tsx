@@ -22,7 +22,8 @@ export function ExampleLight({ example: fresh }: { example: Example }) {
   return (
     <div className={color}>
       <Lit up={example.invented ? 0.35 : 0.6} aria-label={says} className="px-5 pt-5 pb-7 md:px-10 md:pt-8 md:pb-10">
-        <p className="text-label">{says}</p>
+        {/* On a phone the light is beside it */}
+        <p className="text-label text-pretty max-md:max-w-[45%]">{says}</p>
         <div className="mt-24 md:mt-5 md:max-w-[62%]">
           {write ? <Writing write={write} words={words} why={why ?? ""} /> : <Words words={words} why={why} />}
           {lines && (

@@ -20,7 +20,7 @@ export function Questions({ example }: { example: Example }) {
   return (
     <div className={example.color}>
       <Lit up={0.6} aria-label={example.says} className="px-5 pt-5 pb-7 md:px-10 md:pt-9 md:pb-10">
-        <p className="text-caption">{example.says}</p>
+        <p className="text-caption text-pretty max-md:max-w-[45%]">{example.says}</p>
         <dl className="mt-24 flex flex-col gap-6 md:mt-6 md:max-w-[62%]">
           {asks.map(
             ({ ask, text, look }) =>

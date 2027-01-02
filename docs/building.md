@@ -25,7 +25,7 @@ Calm, warm, alive, and real software.
 - **Each screen has one main thing and one obvious next step.** One primary button per surface. If you can remove something, remove it.
 - **The person's own words are the biggest thing on the screen.** The app's words are small and muted. No explaining paragraphs: put the explanation in a `<Tip>`.
 - **Color means a part of life.** Never decoration, never importance. Always beside the category's name.
-- **One light per screen** (`<Lit>`), behind the one thing that matters most. Everything else is quiet. Words on it stay in the left 60% on desktop, and below the top 35% on a phone.
+- **One light per screen** (`<Lit>`), behind the one thing that matters most. Everything else is quiet. From `md:` up, words on it stay in the left 60%. Below that they stay under the top 35%. The light switches at the same width, so don't narrow words at any other one. Mark words that can get long with `data-words`, and the light ends above them.
 - Weight 500 for titles, 400 for the rest. Hierarchy comes from size and ink, not from boxes. Prefer space and a hairline over a card. Never a card inside a card.
 - **Rejected already, don't bring back:** a sidebar layout (no fixed side panels at all), pages as zooming circles, handwriting or paper, anything like a slide deck, onboarding or flows that ask one question per screen with Next buttons.
 - **Motion has three jobs:** settle thoughts into groups, connect a Result to a day, celebrate. Nothing else moves beyond a press and a fade. Everything has a still version (`isStill()`, and the global rule handles CSS).
@@ -66,7 +66,7 @@ Styles are Tailwind with our tokens: `text-display result heading title body lab
 ## Every screen also handles
 
 - Empty, very full (30 thoughts, 12 Results, a day with 14 hours), and very long text (a 200-character Result, a long word without spaces).
-- 1440, 768, 390 and 320 pixels wide. Touch targets of 44px on a phone. Nothing that only works on hover.
+- 1440, 768, 390 and 320 pixels wide. Touch targets of 44px wherever a thumb is used: `thumb:` covers phones and every touch screen, `max-md:` only the narrow ones. What people write gets `dir="auto"`. Nothing that only works on hover.
 - Keyboard: everything reachable, focus visible, Escape closes, arrow keys where there's dragging. Whatever can be dragged or swiped can also be done with a button or menu.
 - Screen readers: real headings in order, labels on icon buttons, names that say which item ("Done: Call Mom").
 - Reload: nothing typed is lost. Write to the store as people type, not on a Save button.

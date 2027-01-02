@@ -28,7 +28,7 @@ test.describe("words on the light", () => {
     test(`are easy to read on ${path}, at every width`, async ({ page }) => {
       await still(page);
       await open(page, path);
-      for (const width of [560, 600, 720, 767, 768, 1024]) {
+      for (const width of [320, 390, 560, 600, 720, 767, 768, 1024]) {
         await at(page, width, 900);
         const { all, low } = await faint(page);
         expect(all.length, `words at ${width}`).toBeGreaterThan(0);
@@ -50,6 +50,7 @@ test.describe("words on the light", () => {
       await still(page);
       const data = color === "rose" || color === "gold" ? long() : sampleData();
       data.categories.forEach((one) => (one.color = color));
+      if (color === "rose" || color === "sky") data.settings.theme = "dark";
       await open(page, "/learn?result=kids", data);
       await page.getByRole("button", { name: "I got this Result" }).click();
       await expect(page.getByRole("dialog", { name: "You got your Result" })).toBeVisible();

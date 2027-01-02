@@ -59,7 +59,7 @@ export function ResultSheet({ id, onClose }: ResultSheetProps) {
       </button>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <Lit up={closeness(block)} className="rounded-none px-5 pt-4 pb-7 md:px-10 md:pt-5 md:pb-10">
-          <div className="flex justify-end pr-13 md:pr-6">
+          <div className="flex justify-end pr-13 md:pr-6 md:thumb:pr-8">
             <More block={block} onClose={onClose} className={ROUND} />
           </div>
           <div className="flex flex-col pt-18 md:max-w-[62%] md:pt-2">

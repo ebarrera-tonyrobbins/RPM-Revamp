@@ -291,6 +291,9 @@ test("Light: an answer goes away once it's been read", async ({ page }) => {
   await tip.click();
   await expect(page.getByRole("dialog").getByText(/^From /)).toBeVisible();
   await page.keyboard.press("Escape");
+  // It stays for as long as the focus is on it, so nobody loses their place
+  await expect(page.getByRole("button", { name: label })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: label })).toHaveCount(0);
   await page.reload();
   await expect(page.locator("h1").first()).toBeVisible();
