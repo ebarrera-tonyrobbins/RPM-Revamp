@@ -1,9 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Icon } from "@/components/shared/icon";
 import { useUi } from "@/components/shared/ui-context";
 import { Button } from "@/components/ui/button";
-import { say, useData } from "@/lib/data/store";
+import { useData } from "@/lib/data/store";
 import { format } from "@/lib/dates";
 import { giveFile } from "./give-file";
 import { Say } from "./part";
@@ -12,15 +13,22 @@ import { exportAll, exportReadable } from "./transfer";
 /** Gives them everything they have, and says where it went */
 export function CopyButton({ label, readable, primary }: { label: string; /** A file for people, not for RPM */ readable?: boolean; primary?: boolean }) {
   const data = useData();
+  const [given, setGiven] = useState("");
   const give = () => {
     const copy = (readable ? exportReadable : exportAll)(data);
     giveFile(copy);
-    say(`${copy.name} is with your downloads`);
+    setGiven(copy.name);
   };
   return (
-    <Button variant={primary ? "primary" : "secondary"} icon={<Icon name="download" />} onClick={give}>
-      {label}
-    </Button>
+    <div className="flex min-w-0 flex-col items-start gap-1.5">
+      <Button variant={primary ? "primary" : "secondary"} icon={<Icon name="download" />} onClick={give}>
+        {label}
+      </Button>
+      {/* Said right here, because a notice at the bottom can cover what comes next */}
+      <p role="status" className="text-label text-pretty wrap-anywhere empty:hidden">
+        {given && `${given} is with your downloads`}
+      </p>
+    </div>
   );
 }
 
