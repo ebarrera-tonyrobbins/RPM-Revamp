@@ -42,7 +42,7 @@ export function SettingsScreen({ aiStatus }: { aiStatus?: ReactNode }) {
         <Part {...part("ai")} name="AI" now={settings.ai ? "When you ask" : "Off"}>
           <Ai status={aiStatus} />
         </Part>
-        <Part {...part("reminders")} name="Reminders" now={wanted.length ? capital(`${new Intl.ListFormat("en-US").format(wanted)}, through your calendar`) : "None"}>
+        <Part {...part("reminders")} name="Reminders" now={wanted.length ? capital(`${new Intl.ListFormat("en-US").format(wanted)}, once in your calendar`) : "None"}>
           <Reminders />
         </Part>
         <PartLink id="calendars" name="Calendars" now="Not possible yet" onGo={go} />

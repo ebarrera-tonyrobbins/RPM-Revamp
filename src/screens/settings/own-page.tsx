@@ -20,8 +20,15 @@ export function useReturn() {
 /** A part of Settings with a page of its own. Its arrow does what the browser's Back does, so Settings is as they left it. */
 export function OwnPage({ title, children }: { title: string; children: ReactNode }) {
   const ui = useUi();
-  const [came] = useState(() => left !== "");
-  const go = (path: string) => (path === HOME && came ? window.history.back() : ui.go(path));
+  const [from] = useState(() => left);
+  useEffect(() => {
+    left = from;
+    return () => {
+      // Gone somewhere else, so there's no row to come back to
+      if (window.location.pathname !== HOME) left = "";
+    };
+  }, [from]);
+  const go = (path: string) => (path === HOME && from ? window.history.back() : ui.go(path));
   return (
     <UiContext.Provider value={{ ...ui, go }}>
       <Page title={title} back={{ label: "Settings", path: HOME }}>

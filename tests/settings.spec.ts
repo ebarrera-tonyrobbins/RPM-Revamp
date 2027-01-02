@@ -106,6 +106,17 @@ test("the arrow on a page of its own does what Back does", async ({ page }) => {
   await expect(page).toHaveURL(/\/today$/);
 });
 
+test("the arrow never leads to a page visited after Settings", async ({ page }) => {
+  await open(page, "/settings");
+  await row(page, "calendars").click();
+  await press(page, "Open the RPM calendar");
+  await expect(page).toHaveURL(/\/week\/calendar/);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Calendars", exact: true })).toBeVisible();
+  await press(page, "Back to Settings");
+  await expect(page).toHaveURL(/\/settings$/);
+});
+
 test("the arrow leads to Settings for someone who came straight to a page", async ({ page }) => {
   await open(page, "/settings/calendars");
   await press(page, "Back to Settings");

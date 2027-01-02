@@ -12,7 +12,7 @@ export function Ai({ status }: { status?: ReactNode }) {
   return (
     <>
       <div className="w-full">
-        <Switch placement="end" className="switch-row" label="Let AI help when I ask" checked={ai} onChange={(e) => change({ ai: e.target.checked })} />
+        <Switch placement="end" label="Let AI help when I ask" checked={ai} onChange={(e) => change({ ai: e.target.checked })} />
         {status && ai && (
           <p role="status" className="mt-1 text-label text-pretty text-muted">
             {status}

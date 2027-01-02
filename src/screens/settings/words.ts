@@ -1,5 +1,6 @@
 import type { Data, Settings } from "@/lib/data/types";
 import { clock } from "@/lib/dates";
+import { photoOf } from "./photo";
 
 /* What the settings say about themselves, in plain words */
 
@@ -12,7 +13,7 @@ export function whyThisDay(day: number) {
   const change = early ? `On ${name} you plan the week you’re already in.` : `${day === 0 ? "On Sunday" : `From ${name} on`}, RPM offers to plan the week ahead.`;
   const why =
     day === 0
-      ? "Tony does his on Sunday afternoon, with a weekend of ideas to work from. Any day is fine, as long as you keep it."
+      ? "Tony Robbins does his on Sunday afternoon, with a weekend of ideas to work from. Any day is fine, as long as you keep it."
       : day === 5
         ? "Some people don’t leave work on Friday until it’s done. Any day is fine, as long as you keep it."
         : "Pick the day and time you’re at your best, and keep it.";
@@ -55,7 +56,6 @@ export function whatGoes(data: Data): string[] {
   const actions = data.blocks.reduce((sum, block) => sum + block.actions.length, 0);
   const moments = data.wins.filter((win) => win.kind === "moment").length;
   const driving = data.vision.trim() || data.purpose.trim() ? "your vision and purpose" : "";
-  const photo = "photo" in data.settings && data.settings.photo;
   return [
     both(count(data.blocks.length, "Result"), count(actions, "action"), ", with "),
     both(count(data.categories.length, "part of life", "parts of life"), driving, ", with "),
@@ -64,7 +64,7 @@ export function whatGoes(data: Data): string[] {
     both(count(data.wins.length - moments, "win"), count(moments, "magic moment")),
     data.slots.length || Object.keys(data.weeks).length || Object.keys(data.days).length ? "Every day and week you planned, with its Block Time and appointments" : "",
     both(count(data.people.length, "person", "people"), data.people.length && data.handoffs.length ? "what you handed off" : ""),
-    data.settings.name.trim() || photo ? `Your ${both(data.settings.name.trim() && "name", photo ? "photo" : "", ", ")}, and these settings` : "These settings",
+    new Intl.ListFormat("en-US").format([data.settings.name.trim() && "your name", photoOf(data.settings) && "your photo", "these settings"].filter(Boolean)),
   ]
     .filter(Boolean)
     .map((line) => line[0].toUpperCase() + line.slice(1));

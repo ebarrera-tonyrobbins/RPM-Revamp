@@ -30,13 +30,14 @@ export function You() {
         <div className="text-title font-medium md:max-w-[62%]">
           <InlineText label="Your name" placeholder="Your name" value={settings.name} onChange={(name) => change({ name }, { merge: "name" })} />
         </div>
-        <p className="text-result leading-[1.35] font-medium tracking-tight text-pretty md:max-w-[64%]">
+        {/* Not a paragraph, because the menus open inside it */}
+        <div className="text-result leading-[1.35] font-medium tracking-tight text-pretty md:max-w-[64%]">
           I plan my week on{" "}
           <Word name="Planning day" now={DAYS[planningDay]} options={[1, 2, 3, 4, 5, 6, 0].map((day) => ({ label: DAYS[day], on: day === planningDay, pick: () => change({ planningDay: day }) }))} /> at{"\u00a0"}
           <Time name="Planning time" now={planningTime} from={5 * H} to={23 * H} onPick={(planningTime) => change({ planningTime })} />. My mornings start at{"\u00a0"}
           <Time name="Mornings start" now={morningTime} from={4 * H} to={12 * H} onPick={(morningTime) => change({ morningTime })} /> and my evenings at{"\u00a0"}
           <Time name="Evenings start" now={eveningTime} from={15 * H} to={23 * H + 30} onPick={(eveningTime) => change({ eveningTime })} />.
-        </p>
+        </div>
       </Lit>
       <dl className="mt-6 grid gap-x-8 gap-y-5 md:mt-7 md:grid-cols-[1.35fr_1fr_1.15fr]">
         <Why word={`${DAYS[planningDay]} at ${clock(planningTime)}`}>{whyThisDay(planningDay)}</Why>
