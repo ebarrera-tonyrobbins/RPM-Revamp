@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { sampleData } from "@/lib/data/sample";
 import { TIPS, type TipId } from "@/lib/learn/tips";
 import { fitsAcross, open, saved } from "./helpers";
 import { findTopic, sourceOf, TOPICS, topicOfTip } from "@/lib/learn/topics";
@@ -107,4 +108,120 @@ test("the vision can start here too", async ({ page }) => {
   await page.keyboard.type("Because mine was quiet");
   await expect(page.getByLabel("My purpose")).toHaveValue("Because mine was quiet");
   expect(await saved(page)).toMatchObject({ vision: "A loud, warm house", purpose: "Because mine was quiet" });
+});
+
+/* ---- Tours. They need <Tour/> in the frame. ---- */
+const line = (page: Page) => page.getByRole("region", { name: /week the RPM way|3 to Thrive|to-do into a Result|Star the few/ }).getByRole("status");
+const start = async (page: Page, name: RegExp) => {
+  await page.goto("/learn");
+  await page.getByRole("button", { name }).click();
+};
+
+test("tour: see your week, and give a Result time", async ({ page }) => {
+  await open(page, "/learn");
+  await start(page, /^See your week the RPM way/);
+  await expect(line(page)).toContainText("Start here");
+  await expect(page).toHaveURL(/\/week$/);
+  await fitsAcross(page);
+  await page.getByRole("button", { name: "Go on" }).click();
+  await expect(line(page)).toContainText("says why");
+  // A reload goes on where they were
+  await page.reload();
+  await expect(line(page)).toContainText("says why");
+  await page.getByRole("button", { name: "Go on" }).click();
+  await expect(line(page)).toContainText("waits here");
+  await page.getByRole("button", { name: "Go on" }).click();
+  await expect(line(page)).toContainText("when it happens");
+  const before = (await saved(page)).slots.length;
+  // On a keyboard the cursor is already on the free day
+  await expect(page.locator("button:focus")).toHaveAccessibleName(/^Give \S+ time for/);
+  await page.keyboard.press("Enter");
+  await expect(line(page)).toContainText("belongs to the Result now");
+  expect((await saved(page)).slots.length).toBe(before + 1);
+  await page.getByRole("region", { name: /week the RPM way/ }).getByRole("button", { name: "Done" }).click();
+  await expect(line(page)).toHaveCount(0);
+  await page.reload();
+  await expect(line(page)).toHaveCount(0);
+});
+
+test("tour: find your 3 to Thrive", async ({ page }) => {
+  const data = sampleData();
+  const [monday] = Object.keys(data.weeks);
+  data.weeks[monday].thrive = [];
+  await open(page, "/week?tour=thrive", data);
+  await expect(line(page)).toContainText("If you only got three");
+  await page.getByRole("button", { name: "Choose them" }).click();
+  for (const name of ["Connect with my kids", "Make John feel special", "Get ten lead donors"]) await page.getByRole("button", { name: new RegExp(`^Choose ${name}`) }).click();
+  await expect(line(page)).toContainText("Would you be happy with only these");
+  await page.getByRole("button", { name: "These are the ones" }).click();
+  await expect(line(page)).toContainText("Press Done");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(line(page)).toContainText("give one of them time");
+  expect((await saved(page)).weeks[monday].thrive).toEqual(["kids", "john", "donors"]);
+  await page.getByRole("button", { name: "Skip this" }).click();
+  await expect(line(page)).toContainText("These lead your week now");
+});
+
+test("tour: turn a to-do into a Result", async ({ page }) => {
+  await open(page, "/week?tour=result");
+  await expect(line(page)).toContainText("Call Mom about her birthday");
+  await page.getByRole("button", { name: "More for Call Mom about her birthday" }).click();
+  await page.getByRole("menuitem", { name: "Turn into a Result" }).click();
+  await expect(line(page)).toContainText("What do you want to have");
+  await page.getByLabel("Result: what do I really want from this?").fill("Mom feels loved on her birthday");
+  await page.getByLabel("Result: what do I really want from this?").press("Enter");
+  await expect(line(page)).toContainText("One honest line");
+  await page.keyboard.type("She did this for me forty times");
+  await page.getByRole("button", { name: "That's why" }).click();
+  await page.getByRole("button", { name: /^Add to (this|next) week$/ }).click();
+  await expect(line(page)).toContainText("Now you have something you want");
+  expect((await saved(page)).blocks.some((block) => block.result === "Mom feels loved on her birthday" && block.actions.some((action) => action.text === "Call Mom about her birthday"))).toBe(true);
+});
+
+test("tour: star the few that matter most", async ({ page }) => {
+  await open(page, "/week?tour=musts");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(line(page)).toContainText("Read your why first");
+  await page.getByRole("button", { name: "Go on" }).click();
+  await expect(line(page)).toContainText("Give it a star");
+  await page.locator("button:focus").press("Enter");
+  await expect(line(page)).toContainText("what the musts take");
+  await page.getByRole("button", { name: "Good to know" }).click();
+  await expect(line(page)).toContainText("still moves you closer");
+});
+
+test("a tour never blocks: leave it, or go elsewhere and come back", async ({ page }) => {
+  await open(page, "/week?tour=week");
+  await expect(line(page)).toBeVisible();
+  await page.locator("h1").click();
+  await page.keyboard.press("Escape");
+  await expect(line(page)).toHaveCount(0);
+
+  await page.goto("/week?tour=week");
+  await expect(line(page)).toContainText("Start here");
+  await page.getByRole("button", { name: "My Life", exact: true }).filter({ visible: true }).or(page.getByRole("link", { name: "My Life", exact: true }).filter({ visible: true })).first().click();
+  await expect(line(page)).toContainText("goes on at This Week");
+  await page.getByRole("button", { name: "Take me there" }).click();
+  await expect(line(page)).toContainText("Start here");
+  await page.getByRole("button", { name: "Leave the tour" }).click();
+  await expect(line(page)).toHaveCount(0);
+});
+
+test("a tour without anything to show says what's needed, and goes on once that's done", async ({ page }) => {
+  await open(page, "/week?tour=result", "empty");
+  await expect(line(page)).toContainText("Write a few things down first");
+  await page.getByRole("button", { name: "Write them down" }).click();
+  await page.keyboard.type("Fix the bike");
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await expect(line(page)).toContainText("“Fix the bike” is something to do");
+});
+
+test("no tour starts by itself", async ({ page }) => {
+  await open(page, "/week");
+  await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(line(page)).toHaveCount(0);
+  await page.goto("/week?tour=no-such-thing");
+  await page.waitForTimeout(500);
+  await expect(line(page)).toHaveCount(0);
 });

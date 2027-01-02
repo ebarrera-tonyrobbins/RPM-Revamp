@@ -13,6 +13,7 @@ import { CHOICES } from "@/lib/product-choices";
 import { BackAgain } from "@/screens/back-again";
 import { TimeDialog } from "@/screens/calendar/time-dialog";
 import { CaptureSheet } from "@/screens/capture";
+import { Tour } from "@/screens/learn/tour";
 import { HandoffSheet } from "@/screens/leverage/handoff-sheet";
 import { ResultSheet } from "@/screens/result";
 import { SearchDialog } from "@/screens/search";
@@ -180,6 +181,7 @@ function Inside({ children }: { children: ReactNode }) {
           }}
         />
       )}
+      {nav && <Tour />}
       <Notice />
     </UiContext.Provider>
   );
