@@ -21,6 +21,7 @@ export type Drag = {
  * Drag with a mouse right away, or by touch after a short press, so swiping still scrolls.
  * Spread handle(id) on what can be dragged. Mark places to drop with data-drop="name". Escape cancels.
  * When what's dragged sits inside a place to drop, put handle() on the whole row, or the lifted row counts as the place.
+ * By touch, keep the element that was pressed on the page while it's lifted: take it away and the browser ends the drag.
  * Always offer the same move without dragging: a menu, a button or arrow keys.
  */
 export function useDrag({ onDrop, onMove }: { onDrop: (drag: Drag) => void; onMove?: (drag: Drag) => void }) {
@@ -72,6 +73,8 @@ export function useDrag({ onDrop, onMove }: { onDrop: (drag: Drag) => void; onMo
     const scroll = () => {
       frame = requestAnimationFrame(scroll);
       const edge = scroller === document.scrollingElement ? { top: 0, bottom: window.innerHeight } : scroller.getBoundingClientRect();
+      // Outside the part that scrolls, like over the day names of the calendar, it stays put
+      if (now.y < edge.top || now.y > edge.bottom) return;
       const by = now.y < edge.top + 64 ? -8 : now.y > edge.bottom - 64 ? 8 : 0;
       if (!by) return;
       const was = scroller.scrollTop;
@@ -94,6 +97,8 @@ export function useDrag({ onDrop, onMove }: { onDrop: (drag: Drag) => void; onMo
       if (e.pointerId !== event.pointerId) return;
       const was = active;
       end();
+      // The click comes right after letting go. Let go over something else and there is none, so this can't wait for it.
+      window.setTimeout(() => (justDragged.current = false), 60);
       if (was) calls.current.onDrop(now);
     };
     const key = (e: KeyboardEvent) => {

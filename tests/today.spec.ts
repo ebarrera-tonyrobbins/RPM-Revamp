@@ -107,7 +107,7 @@ test("the whole day opens in place, and a Result can be chosen there", async ({ 
   await open(page, "/today");
   await page.getByRole("button", { name: /^The whole day/ }).click();
   const whole = page.getByRole("region", { name: "The whole day" });
-  await expect(whole.getByText("He's been carrying a lot.")).toBeVisible();
+  await expect(whole.getByText("He's been carrying a lot.").first()).toBeVisible();
   await whole.getByRole("listitem").filter({ hasText: "Make John feel special" }).getByRole("button").first().click();
   await expect(focus(page)).toHaveText("Make John feel special tonight");
 });
