@@ -32,7 +32,7 @@ export function GroupCard({ group, thoughts, week, onResult, onMore, row }: { gr
   const shown = all ? thoughts : thoughts.slice(0, thoughts.length === SHOWN + 1 ? SHOWN + 1 : SHOWN);
 
   return (
-    <section data-drop={group.id} aria-label={name} className={`${colorOf(data, group.categoryId)} -m-3 flex flex-col rounded-card p-3`}>
+    <section data-drop={group.id} aria-label={name} className={`${colorOf(data, group.categoryId)} -m-3 flex min-w-0 flex-col rounded-card p-3`}>
       <header className="arriving flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <h3 className="text-heading font-medium tracking-tight">
@@ -79,14 +79,14 @@ export function GroupCard({ group, thoughts, week, onResult, onMore, row }: { gr
         </button>
       )}
       {thoughts.length > 0 && (
-        <div className="arriving mt-3 flex min-h-11 items-center justify-between gap-5">
+        <div className="arriving mt-3 flex min-h-11 items-center justify-between gap-5 [&>.ui-button]:shrink-0">
           {group.name !== LOOSE && (
             <Button size="sm" variant="secondary" aria-label={`Turn ${name} into a Result`} onClick={onResult}>
               Turn into a Result
             </Button>
           )}
           {CHOICES.groupsShowCategory && findCategory(data, group.categoryId) && (
-            <div className="min-w-0">
+            <div className="flex min-w-0 flex-1 justify-end">
               <CategoryPicker allowNone align="end" value={group.categoryId} onChange={(categoryId) => edit({ categoryId })}>
                 <CategoryLabel id={group.categoryId} />
               </CategoryPicker>

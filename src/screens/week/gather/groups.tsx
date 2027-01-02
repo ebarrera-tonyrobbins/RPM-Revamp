@@ -66,7 +66,7 @@ export function Groups({ box, groups, loose, week, pile, onResult }: { /** What 
           <ul>{loose.map(row)}</ul>
         </section>
       )}
-      <div className="grid gap-x-12 gap-y-12 pt-5 @min-[38rem]:grid-cols-2 @min-[60rem]:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-12 pt-5 @min-[38rem]:grid-cols-2 @min-[60rem]:grid-cols-3">
         {groups.map(({ group, thoughts }) => (
           <GroupCard key={group.id} group={group} thoughts={thoughts} week={week} row={row} onMore={() => setOpened(opened + 1)} onResult={() => onResult({ groupId: group.id })} />
         ))}

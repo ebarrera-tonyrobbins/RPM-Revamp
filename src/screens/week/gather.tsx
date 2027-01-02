@@ -34,6 +34,7 @@ const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const css = `
 [data-piling] .slip { background: var(--aui-surface); box-shadow: var(--aui-shadow-card); transition: background-color 0.2s, box-shadow 0.2s; }
 .gather :is(.row, .extra) { transition: border-color 0.3s, opacity 0.3s; }
+.gather:is([data-piling], [data-settling]) { margin-inline: -12px; padding-inline: 12px; overflow-x: clip; }
 .gather:is([data-piling], [data-settling]) .row { border-color: transparent; }
 .gather:is([data-piling], [data-settling]) .extra { opacity: 0; }
 [data-piling] .arriving { opacity: 0; transition: opacity 0.2s; }

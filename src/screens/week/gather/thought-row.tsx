@@ -97,7 +97,7 @@ export function ThoughtRow({
             aria-describedby={onStep ? "thought-keys" : undefined}
             onClick={write}
             onKeyDown={keys}
-            className="slip press -mx-2 block w-fit max-w-[calc(100%+1rem)] cursor-[inherit] rounded-control px-2 py-1.5 text-left text-body hover:bg-subtle max-md:py-2"
+            className={`slip press -mx-2 block w-fit max-w-[calc(100%+1rem)] cursor-[inherit] rounded-control px-2 py-1.5 text-left text-body max-md:py-2 ${drag ? "" : "hover:bg-subtle"}`}
           >
             <span className="line-clamp-3 wrap-anywhere">{thought.text}</span>
             {thought.day && thought.day < now && <span className="block text-caption text-muted">Was for {inSentence(thought.day)}</span>}

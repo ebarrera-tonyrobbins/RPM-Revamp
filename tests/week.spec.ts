@@ -25,6 +25,8 @@ const withGroups = (): Data => {
 /** Drags with a mouse, or by touch after a short press */
 async function drag(page: Page, from: Locator, to: Locator, phone: boolean) {
   await from.scrollIntoViewIfNeeded();
+  // Where things are going to be, not where they are halfway through a glide
+  await page.waitForFunction(() => !document.getAnimations().some((one) => one.id === "settle"));
   const start = (await from.boundingBox())!;
   const end = (await to.boundingBox())!;
   const a = { x: start.x + 20, y: start.y + start.height / 2 };
@@ -68,6 +70,7 @@ test("a thought can be deleted, set aside and given a day, and each can be undon
   };
   await pick("Delete");
   await expect(thought(page, "Call Mom")).toBeHidden();
+  await expect(thought(page, "Buy a gift")).toBeFocused();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(thought(page, "Call Mom")).toBeVisible();
   await pick("Set aside");
@@ -84,6 +87,10 @@ test("thoughts gather into a few groups, and Undo brings the list back", async (
   await page.getByRole("button", { name: "Gather these" }).click();
   await expect(page.getByText("7 thoughts, really 4 things, and 1 on its own")).toBeVisible();
   await expect(group(page, "Home").getByRole("listitem")).toHaveCount(2);
+  await expect(page.locator("[data-settling]")).toHaveCount(0);
+  const size = page.viewportSize()!;
+  await fitsAcross(page);
+  await page.setViewportSize(size);
   const data = await saved(page);
   expect(data.groups.length).toBeLessThanOrEqual(5);
   expect(data.groups.find((one) => one.name === "Family")?.categoryId).toBe("family");
@@ -239,7 +246,7 @@ test("a week that isn't planned leads to its plan, and a started one continues",
   await page.evaluate((text) => localStorage.setItem("rpm-data", text), JSON.stringify(data));
   await page.goto("/week");
   await expect(page.getByText("You started planning this week.")).toBeVisible();
-  await page.getByRole("button", { name: "Pick up where you left off" }).click();
+  await page.getByRole("button", { name: "Keep planning" }).click();
   await expect(page).toHaveURL("/week/plan");
 });
 

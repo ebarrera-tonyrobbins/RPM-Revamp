@@ -100,6 +100,13 @@ export function useSettle(box: RefObject<HTMLElement | null>, change: string, pi
   return useCallback((drag: Drag) => void (dropped.current = { id: drag.id, x: drag.x - drag.grabX, y: drag.y - drag.grabY }), []);
 }
 
+/** What someone was on is about to leave, so the focus goes to its neighbor */
+export function passFocus(id: string) {
+  const all = [...document.querySelectorAll(".slip[id]")].map((el) => el.id);
+  const at = all.indexOf(id);
+  const next = all[at + 1] ?? all[at - 1];
+  if (next) keepFocus(next);
+}
 /** The element someone was on moved to another place on the page, so the focus follows it */
 export const keepFocus = (id: string) =>
   window.setTimeout(() => {

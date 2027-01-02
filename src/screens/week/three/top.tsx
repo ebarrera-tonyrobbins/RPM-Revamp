@@ -24,7 +24,7 @@ export function Top({ week, name, planPath, past, changing, onChanging }: { week
   const planned = plan.plannedOn !== null;
   const goPlan = !planned && !past && (
     <Button size="lg" onClick={() => ui.go(planPath)}>
-      {plan.step ? "Pick up where you left off" : `Plan ${name}`}
+      {plan.step ? "Keep planning" : `Plan ${name}`}
     </Button>
   );
 

@@ -10,7 +10,7 @@ import { update, useData } from "@/lib/data/store";
 import type { Data, Day, Thought } from "@/lib/data/types";
 import { addDays, format, inSentence, nameOf } from "@/lib/dates";
 import { addGroup, change, removeThought, takeOut } from "./changes";
-import { keepFocus } from "./motion";
+import { keepFocus, passFocus } from "./motion";
 
 /** Results a thought can join: this week's first, then the other open ones */
 export const resultsToJoin = (data: Data, week: Day) => {
@@ -31,7 +31,12 @@ export function ThoughtMenu({ thought, week, onResult, onOtherDay }: { thought: 
     update((draft) => change(draft, thought.id, { groupId }), `Moved ${where}`);
     keepFocus(`thought-${thought.id}`);
   };
-  const giveDay = (day: Day) => update((draft) => change(draft, thought.id, { day }), `Waiting for you ${inSentence(day)}`);
+  /** It leaves the list */
+  const leave = (run: (draft: Data) => void, message: string) => {
+    passFocus(`thought-${thought.id}`);
+    update(run, message);
+  };
+  const giveDay = (day: Day) => leave((draft) => change(draft, thought.id, { day }), `Waiting for you ${inSentence(day)}`);
 
   return (
     <DropdownMenu
@@ -64,7 +69,7 @@ export function ThoughtMenu({ thought, week, onResult, onOtherDay }: { thought: 
                 label: "Add to a Result",
                 submenu: results.map((block) => ({
                   label: nameOfBlock(block),
-                  onSelect: () => update((draft) => takeOut(draft, [thought.id], () => addToResult(draft, block.id, [thought.id])), "Now part of that Result"),
+                  onSelect: () => leave((draft) => takeOut(draft, [thought.id], () => addToResult(draft, block.id, [thought.id])), "Now part of that Result"),
                 })),
               },
             ]
@@ -77,8 +82,8 @@ export function ThoughtMenu({ thought, week, onResult, onOtherDay }: { thought: 
             { label: "Another day", divider: true, onSelect: onOtherDay },
           ],
         },
-        { label: "Set aside", onSelect: () => update((draft) => change(draft, thought.id, { resting: true }), "Set aside") },
-        { label: "Delete", danger: true, divider: true, onSelect: () => update((draft) => removeThought(draft, thought.id), "Thought deleted") },
+        { label: "Set aside", onSelect: () => leave((draft) => change(draft, thought.id, { resting: true }), "Set aside") },
+        { label: "Delete", danger: true, divider: true, onSelect: () => leave((draft) => removeThought(draft, thought.id), "Thought deleted") },
       ]}
       trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`More for ${name}`} title="More" icon={<Icon name="more" />} />}
     />
