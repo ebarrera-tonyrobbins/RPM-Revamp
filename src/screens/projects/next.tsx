@@ -10,13 +10,14 @@ import { minutesOf, mustsOf, nameOfBlock } from "@/lib/data/select";
 import { quietly, update, useData } from "@/lib/data/store";
 import type { Block, Data, Day, Project, Slot } from "@/lib/data/types";
 import { duration } from "@/lib/dates";
+import { whenToCheck } from "@/screens/leverage/handoffs";
 import { nextFree, whenWords } from "@/screens/result/block-time";
-import { nextAction, nextStep, skipKey, type Step } from "./data/read";
-import { capital, nextLine, when } from "./words";
+import { isOpen, nextAction, nextStep, skipKey, type Step } from "./data/read";
+import { capital, nextLine, when, whoHas } from "./words";
 
-/** As long as the musts take, in half hours, from half an hour to two hours. An hour when nobody knows yet. */
+/** As long as the musts take that are still the person's own, in half hours, from half an hour to two hours. An hour when nobody knows yet. */
 const goodLength = (block: Block) => {
-  const musts = minutesOf(mustsOf(block));
+  const musts = minutesOf(mustsOf(block).filter(isOpen));
   return musts ? Math.min(Math.max(Math.ceil(musts / 30) * 30, 30), 120) : 60;
 };
 /** The first time that's free for a Result. Time that lost its day keeps its length. */
@@ -79,6 +80,22 @@ export function Next({ project, step: given, onReach, onStar, onOpen }: { projec
       </Shell>
     );
   }
+  if (step.kind === "with") {
+    const [first] = step.handoffs;
+    const who = whoHas(data, step.handoffs);
+    return (
+      <Shell title={nameOfBlock(step.block)} about={`${first.actionId ? `What's left is with ${who}` : `${who} has it`}. ${whenToCheck(first, now)}.`} onTitle={() => ui.openResult(step.block.id)}>
+        <Button size="lg" onClick={() => ui.openHandoff({ blockId: step.block.id, actionId: first.actionId, handoffId: first.id })}>
+          See how it&apos;s going
+        </Button>
+        {onOpen && (
+          <Button variant="ghost" onClick={onOpen}>
+            Open the project
+          </Button>
+        )}
+      </Shell>
+    );
+  }
   if (onOpen)
     return (
       <Shell title={line.lead}>
@@ -122,7 +139,7 @@ export function Next({ project, step: given, onReach, onStar, onOpen }: { projec
   return null;
 }
 
-function Shell({ title, about, onTitle, children }: { title: string; about?: string; onTitle?: () => void; children: ReactNode }) {
+export function Shell({ title, about, onTitle, children }: { title: string; about?: string; onTitle?: () => void; children: ReactNode }) {
   const words = <span className="line-clamp-3">{title}</span>;
   return (
     <section aria-label="Next" className="mt-6 border-t border-white/25 pt-4 md:mt-7">

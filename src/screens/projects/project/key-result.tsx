@@ -9,15 +9,15 @@ import { useToday } from "@/components/shared/use-now";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { dayIn } from "@/lib/data/actions";
-import { blocksInWeek, blocksOn, colorOf, findPerson, nameOfBlock } from "@/lib/data/select";
+import { blocksInWeek, blocksOn, colorOf, nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block } from "@/lib/data/types";
 import { addDays, mondayOf } from "@/lib/dates";
 import { joinWeek } from "@/screens/week/gather/changes";
 import { leaveProject } from "../data/changes";
-import { handoffOf, nextAction, timeOf } from "../data/read";
+import { handoffOf, heldBy, nextAction, timeOf } from "../data/read";
 import { slotFor } from "../next";
-import { capital, when } from "../words";
+import { capital, when, whoHas } from "../words";
 
 const LINK = "press -mx-1.5 inline-flex min-h-11 max-w-full cursor-pointer items-center rounded-small px-1.5 text-left md:min-h-8 hover:bg-subtle";
 
@@ -31,6 +31,7 @@ export function KeyResult({ block, fresh, starring, first, last, grip, drag, onK
   const name = nameOfBlock(block);
   const slot = timeOf(data, block.id, now);
   const handoff = handoffOf(data, block.id);
+  const held = heldBy(data, block);
   const action = nextAction(block);
   const edit = (change: Partial<Block>, merge?: string) => update((draft) => void draft.blocks.forEach((one) => one.id === block.id && Object.assign(one, change)), { merge });
   const openTime = () => {
@@ -87,12 +88,12 @@ export function KeyResult({ block, fresh, starring, first, last, grip, drag, onK
           )}
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 text-label text-muted max-md:w-full max-md:pl-8 md:w-60 md:shrink-0 md:flex-col md:items-start md:pt-0.5">
-          {handoff && (
-            <button type="button" onClick={() => ui.openHandoff({ blockId: block.id, actionId: null, handoffId: handoff.id })} className={`${LINK} text-ink`}>
-              With {findPerson(data, handoff.personId)?.name ?? "someone"}
+          {held.length > 0 && (
+            <button type="button" onClick={() => ui.openHandoff({ blockId: block.id, actionId: held[0].actionId, handoffId: held[0].id })} className={`${LINK} text-ink`}>
+              With {whoHas(data, held)}
             </button>
           )}
-          {(slot || !handoff) && (
+          {(slot || !held.length) && (
             <button type="button" aria-label={slot?.day ? `${capital(when(slot))} for ${name}. Change` : `Give ${name} ${slot ? "a new day" : "time"}`} onClick={openTime} className={`${LINK} ${slot?.day ? "text-ink" : block.must ? "font-medium text-life-ink" : ""}`}>
               {slot?.day ? capital(when(slot)) : slot ? "Needs a new day" : "Needs time"}
             </button>

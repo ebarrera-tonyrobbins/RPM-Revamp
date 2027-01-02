@@ -158,6 +158,15 @@ export function keepPlan(draft: Data, projectId: string) {
   if (at < 0) draft.plans.unshift(plan);
   else draft.plans[at] = { ...plan, name: draft.plans[at].name };
 }
+/** The same as words to paste anywhere */
+export const planAsText = (plan: SavedPlan) =>
+  [
+    [plan.name.trim() || "A plan without a name", plan.purpose.trim() && `Why: ${plan.purpose.trim()}`],
+    ...plan.results.map((one, i) => [`${i + 1}. ${one.result}${one.must ? " (a must)" : ""}`, one.purpose.trim() && `   Why: ${one.purpose.trim()}`, ...one.actions.map((action) => `   - ${action.text.trim()}${action.must ? " (a must)" : ""}`)]),
+  ]
+    .map((part) => part.filter(Boolean).join("\n"))
+    .join("\n\n");
+
 export function startFromPlan(draft: Data, plan: SavedPlan): string {
   const id = startProject(draft, { result: plan.name, purpose: plan.purpose, categoryId: plan.categoryId });
   for (const one of plan.results) draft.blocks.push(newBlock({ ...one, projectId: id, categoryId: plan.categoryId, actions: one.actions.map(({ text, ...rest }) => newAction(text, rest)) }));

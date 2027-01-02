@@ -10,13 +10,23 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { colorOf, findCategory } from "@/lib/data/select";
-import { update, useData } from "@/lib/data/store";
+import { say, update, useData } from "@/lib/data/store";
 import type { SavedPlan } from "@/lib/data/types";
+import { planAsText } from "../data/changes";
 import { many } from "../words";
 import { usePlan } from "./start";
 
 const nameOf = (plan: SavedPlan) => plan.name.trim() || "A plan without a name";
 const remove = (id: string) => update((draft) => void (draft.plans = draft.plans.filter((one) => one.id !== id)), "Plan deleted");
+
+/** Only onto their own clipboard. Nothing is sent anywhere. */
+const copy = (plan: SavedPlan) =>
+  Promise.resolve()
+    .then(() => navigator.clipboard.writeText(planAsText(plan)))
+    .then(
+      () => say("Copied. Paste it wherever you like."),
+      () => say("Copying isn't possible here. The plan is still yours to look at."),
+    );
 
 /** Plans that worked once, ready to be used again */
 export function Plans() {
@@ -47,6 +57,7 @@ export function Plans() {
               items={[
                 { label: "Look at it", onSelect: () => setLooking({ id: plan.id, rename: false }) },
                 { label: "Rename", onSelect: () => setLooking({ id: plan.id, rename: true }) },
+                { label: "Copy this plan", description: "As words to paste anywhere", onSelect: () => void copy(plan) },
                 { label: "Delete", danger: true, divider: true, onSelect: () => remove(plan.id) },
               ]}
               trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`More for ${nameOf(plan)}`} title="More" icon={<Icon name="more" />} />}

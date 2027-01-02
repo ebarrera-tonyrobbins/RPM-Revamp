@@ -15,7 +15,7 @@ import { IdeaRow } from "./idea-row";
 
 const SHOWN = 14;
 
-/** Loose thoughts first, then the groups. Drag a thought to another group or onto a Result, or use its menu or the arrow keys. */
+/** The groups first, each asking for its words, then what's loose. Drag a thought to another group or onto a Result, or use its menu or the arrow keys. */
 export function Groups({ box, project, ideas, groups, shaping, onShaping, pile }: { /** What the thoughts move in */ box: RefObject<HTMLDivElement | null>; project: Project; ideas: Action[]; groups: Block[]; shaping: string | null; onShaping: (id: string | null) => void; /** They were just gathered, so they start as a pile, here in this box */ pile: { x: number; y: number } | null }) {
   const data = useData();
   const [all, setAll] = useState(false);
@@ -23,6 +23,8 @@ export function Groups({ box, project, ideas, groups, shaping, onShaping, pile }
   const [said, setSaid] = useState("");
   const { open } = partsOf(data, project, shaping);
   const grouped = groups.length > 0;
+  /** One group at a time is the next thing to write in */
+  const asked = shaping ?? groups.find((group) => !group.result.trim())?.id;
   const shown = all || ideas.length <= SHOWN + 2 ? ideas : ideas.slice(0, SHOWN);
   const land = useSettle(box, [opened, all, ideas.map((one) => one.id), ...groups.map((group) => [group.id, ...group.actions.map((one) => one.id)])].join("|"), pile);
 
@@ -52,7 +54,7 @@ export function Groups({ box, project, ideas, groups, shaping, onShaping, pile }
   });
   const step = (idea: Action, by: number) => {
     const at = groups.findIndex((group) => group.id === homeOf(idea.id));
-    const to = groups[at < 0 ? (by > 0 ? 0 : -1) : at + by];
+    const to = at < 0 ? groups.at(by > 0 ? 0 : -1) : groups[at + by];
     if (to) move(idea, to.id);
   };
   const row = (idea: Action) => (
@@ -75,16 +77,6 @@ export function Groups({ box, project, ideas, groups, shaping, onShaping, pile }
       <p id="idea-keys" hidden>
         Left and right arrows move it to another group.
       </p>
-      {ideas.length > 0 && (
-        <section data-drop={grouped ? "loose" : undefined} aria-label={grouped ? "Not in a group yet" : "Thoughts"} className={grouped ? "-mx-3 mb-9 rounded-card px-3" : ""}>
-          <ul>{shown.map(row)}</ul>
-          {shown.length < ideas.length && (
-            <button type="button" onClick={() => setAll(true)} className="arriving press -mx-2 flex min-h-12 cursor-pointer items-center rounded-control px-2 text-label text-muted hover:bg-subtle hover:text-ink">
-              Show all {ideas.length}
-            </button>
-          )}
-        </section>
-      )}
       {grouped && (
         <div className="grid grid-cols-1 gap-x-12 gap-y-12 pt-5 @min-[38rem]:grid-cols-2">
           {groups.map((group) => (
@@ -92,6 +84,7 @@ export function Groups({ box, project, ideas, groups, shaping, onShaping, pile }
               key={group.id}
               project={project}
               group={group}
+              asked={group.id === asked}
               others={groups.filter((one) => one.id !== group.id)}
               results={open}
               row={row}
@@ -111,6 +104,17 @@ export function Groups({ box, project, ideas, groups, shaping, onShaping, pile }
             </button>
           </div>
         </div>
+      )}
+      {ideas.length > 0 && (
+        <section data-drop={grouped ? "loose" : undefined} aria-label={grouped ? "Not in a group yet" : "Thoughts"} className={grouped ? "-mx-3 mt-12 rounded-card px-3" : ""}>
+          {grouped && <h3 className="arriving mb-1 text-label font-medium text-muted">On {ideas.length === 1 ? "its" : "their"} own</h3>}
+          <ul>{shown.map(row)}</ul>
+          {shown.length < ideas.length && (
+            <button type="button" onClick={() => setAll(true)} className="arriving press -mx-2 flex min-h-12 cursor-pointer items-center rounded-control px-2 text-label text-muted hover:bg-subtle hover:text-ink">
+              Show all {ideas.length}
+            </button>
+          )}
+        </section>
       )}
       <p aria-live="polite" className="sr-only">
         {said}

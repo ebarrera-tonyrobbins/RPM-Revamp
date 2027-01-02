@@ -16,6 +16,7 @@ import { usePlan } from "../list/start";
 import { Next } from "../next";
 import { ByWhen } from "./by-when";
 import { More } from "./more";
+import { asksForPart, PartOfLife } from "./part-of-life";
 
 /** What the project is for, in the person's own words, and under it the one thing that would move it */
 export function Light({ project, step, onReach, onStar }: { project: Project; step: Step; onReach: () => void; onStar: () => void }) {
@@ -23,6 +24,8 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
   const use = usePlan();
   const arriving = useRef(arrivalOf(project.id));
   const [writing, setWriting] = useState(false);
+  const [whying, setWhying] = useState(false);
+  const picker = useRef<HTMLDivElement>(null);
   const edit = (next: Partial<Project>, merge?: string) =>
     update((draft) => void draft.projects.forEach((one) => one.id === project.id && Object.assign(one, next)), { merge: merge && `project-${merge}-${project.id}` });
   useEffect(() => {
@@ -44,7 +47,7 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
       </div>
       <div className="pt-20 md:max-w-[62%] md:pt-0">
         <div className="mb-1 flex flex-wrap items-center gap-x-5">
-          <div className="flex max-w-full min-w-0">
+          <div ref={picker} className="flex max-w-full min-w-0">
             <CategoryPicker value={project.categoryId} onChange={(categoryId) => update((draft) => changeCategory(draft, project.id, categoryId))} allowNone />
           </div>
           {!reached && <ByWhen value={project.by} onChange={(by) => edit({ by })} />}
@@ -61,7 +64,7 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
         </h2>
         {!reached && <ResultHelp about={{ ...project, actions: project.ideas }} writing={writing} onUse={(result) => edit({ result })} />}
         <div className={`mt-3 flex items-start gap-1 ${project.purpose ? "" : "border-b border-white/30 pb-1.5"}`}>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1" onFocus={() => setWhying(true)} onBlur={() => setWhying(false)}>
             <InlineText
               id={`project-why-${project.id}`}
               label="Purpose: why is it a must?"
@@ -94,6 +97,8 @@ export function Light({ project, step, onReach, onStar }: { project: Project; st
               </Button>
             </div>
           </section>
+        ) : asksForPart(data, project) ? (
+          !whying && <PartOfLife project={project} onDone={() => picker.current?.querySelector("button")?.focus({ preventScroll: true })} />
         ) : (
           <Next project={project} step={step} onReach={onReach} onStar={onStar} />
         )}
