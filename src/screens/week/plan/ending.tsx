@@ -65,7 +65,7 @@ export function Ending({ week, onChange, onGather }: { week: Day; onChange: () =
   const name = data.settings.name.trim();
   return (
     <main id="main" className="phone-end mx-auto w-full max-w-[52rem] px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-20 md:px-8 md:pt-10">
-      <Lit up={0.75} className={`life-dusk bloom ${LIGHT_ON_TOP} flex min-h-[min(38rem,76dvh)] flex-col px-5 pt-6 pb-8 md:px-12 md:pt-12 md:pb-12`}>
+      <Lit up={0.75} className={`${colorOf(data, shown[0]?.categoryId)} bloom ${LIGHT_ON_TOP} flex min-h-[min(38rem,76dvh)] flex-col px-5 pt-6 pb-8 md:px-12 md:pt-12 md:pb-12`}>
         <div className="mt-auto pt-32 md:max-w-[66%] md:pt-0">
           <p className="settle text-label" style={{ animationDelay: "250ms" }}>
             {weekDates(week)}

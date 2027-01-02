@@ -29,7 +29,7 @@ export function ThisFar({ week }: { week: Day }) {
   return (
     <div className="mb-12">
       {results.length > 0 && (
-        <Lit up={0.75} className={`life-dusk settle ${LIGHT_ON_TOP} px-5 pt-28 pb-7 md:px-12 md:pt-10 md:pb-11`}>
+        <Lit up={0.75} className={`${colorOf(data, results.at(-1)?.categoryId)} settle ${LIGHT_ON_TOP} px-5 pt-28 pb-7 md:px-12 md:pt-10 md:pb-11`}>
           <h3 className="text-label">Your Results for {when}</h3>
           <ul aria-label={`Results for ${when}`} className={`mt-4 flex flex-col md:max-w-[66%] ${results.length > FEW ? "gap-4" : "gap-6"}`}>
             {results.map((block) => (

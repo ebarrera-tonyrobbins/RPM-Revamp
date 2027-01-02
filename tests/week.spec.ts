@@ -352,3 +352,27 @@ test("a top Result keeps its why in the table of hours", async ({ page }) => {
   await expect(page.getByRole("button", { name: `Connect with my kids and have fun with them ${why}` }).first()).toBeVisible();
   await expect(page.getByText(why)).toHaveCount(2);
 });
+
+test("on Sunday, a Result made for next week is one tap away", async ({ page }) => {
+  const sunday = addDays(monday, 6);
+  await page.clock.setFixedTime(new Date(`${sunday}T10:00:00`));
+  const data = sampleData();
+  data.weeks = { [monday]: { ...data.weeks[monday], plannedOn: monday } };
+  await open(page, "/week", data);
+  await expect(page.getByRole("button", { name: /in next week$/ })).toHaveCount(0);
+  await field(page, /^Add a thought$/).fill("Fix the gate");
+  await page.keyboard.press("Enter");
+  const made = { ...data.blocks[0], id: "made" };
+  await page.evaluate(
+    ([next, block]) => {
+      const now = JSON.parse(localStorage.getItem("rpm-data")!);
+      now.blocks.push(block);
+      now.weeks[next as string] = { blockIds: ["made"], thrive: [], ahead: [], missed: "", step: null, plannedOn: null };
+      localStorage.setItem("rpm-data", JSON.stringify(now));
+    },
+    [addDays(monday, 7), made] as const,
+  );
+  await page.reload();
+  await page.getByRole("button", { name: "1 Result in next week" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Next Week" })).toBeVisible();
+});

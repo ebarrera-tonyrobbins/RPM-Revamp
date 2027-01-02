@@ -49,7 +49,19 @@ export function WeekScreen() {
 
   const turn = (to: Day) => ui.go(`/week?day=${to}`);
   // Before the week is planned, what's on your mind comes first. After that, the plan does.
-  const gather = !past && <Gather week={next} adds={!results} />;
+  const waiting = next === week ? 0 : blocksInWeek(data, next).length;
+  const gather = !past && (
+    <div>
+      <Gather week={next} adds={!results} />
+      {/* From planning day on, what's made here joins the week ahead. This leads there. */}
+      {waiting > 0 && (
+        <button type="button" onClick={() => turn(next)} className="press -mx-2 mt-4 flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-label hover:bg-subtle">
+          {waiting === 1 ? "1 Result" : `${waiting} Results`} in {nameOf(next)}
+          <Icon name="right" size={14} className="text-muted" />
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <Page
