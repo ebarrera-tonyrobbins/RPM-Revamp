@@ -1,0 +1,157 @@
+"use client";
+
+import { Dot } from "@/components/shared/category";
+import { Icon } from "@/components/shared/icon";
+import { useUi } from "@/components/shared/ui-context";
+import { useToday } from "@/components/shared/use-now";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { colorOf, findCategory, nameOfBlock, slotsOn } from "@/lib/data/select";
+import { useData } from "@/lib/data/store";
+import type { Block, Day, Slot } from "@/lib/data/types";
+import { clock, duration, format } from "@/lib/dates";
+import { give, short, weekday } from "./moves";
+import { SlotButton, type Board } from "./slot-menu";
+
+/** The same seven columns everywhere, so every hour stands under its day */
+export const WIDE = "grid grid-cols-[minmax(13rem,1fr)_repeat(7,minmax(0,4.25rem))] gap-x-1 lg:grid-cols-[minmax(16rem,1fr)_repeat(7,minmax(0,6rem))]";
+export const NARROW = "grid grid-cols-7 gap-x-1";
+
+const sum = (slots: Slot[]) => slots.reduce((all, slot) => all + slot.length, 0);
+
+/** One Result across the week. Wide: its name, then its days. On a phone: its name, with seven round days for the thumb under it. */
+export function ResultHours({ block, board, wide }: { block: Block; board: Board; wide: boolean }) {
+  const data = useData();
+  const ui = useUi();
+  const now = useToday();
+  const { days, drag } = board;
+  const mine = data.slots.filter((slot) => slot.kind === "block" && slot.blockId === block.id);
+  const total = sum(mine.filter((slot) => slot.day && days.includes(slot.day)));
+  const moving = drag && mine.some((slot) => slot.id === drag.id);
+
+  const name = (
+    <button type="button" onClick={() => ui.openResult(block.id)} className="press -my-1 -ml-2 block min-w-0 flex-1 cursor-pointer rounded-control px-2 py-1 text-left hover:bg-subtle">
+      <span className={`line-clamp-2 font-medium text-pretty wrap-anywhere ${wide ? "text-label" : "text-body"} ${block.achievedOn ? "text-muted" : ""}`}>{nameOfBlock(block)}</span>
+      <span className={`mt-0.5 wrap-anywhere text-muted line-clamp-2 ${wide ? "text-caption" : "text-label"}`}>{block.achievedOn ? "You got this" : block.purpose || "Why is it a must?"}</span>
+      <span className="mt-1 flex items-center gap-1.5 text-caption text-life-ink">
+        <Dot />
+        <span className="truncate">{findCategory(data, block.categoryId)?.name || "No category yet"}</span>
+        {wide && total > 0 && (
+          <span className="ml-auto shrink-0 pl-2 text-label text-muted tabular-nums">
+            {duration(total)} <span className="sr-only">in all</span>
+          </span>
+        )}
+      </span>
+    </button>
+  );
+  const cells = days.map((day) => (
+    <div key={day} data-drop={day >= now ? day : undefined} className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-small outline-0! ${moving && drag.over === day ? "bg-life-soft" : ""} ${day < now ? "opacity-55" : ""}`}>
+      <Cell block={block} day={day} board={board} wide={wide} />
+    </div>
+  ));
+
+  if (wide)
+    return (
+      <li className={`${colorOf(data, block.categoryId)} ${WIDE} items-center border-b border-line py-3`}>
+        <div className="flex min-w-0 pr-4">{name}</div>
+        {cells}
+      </li>
+    );
+  return (
+    <li className={`${colorOf(data, block.categoryId)} border-b border-line py-4`}>
+      <div className="flex items-start gap-3">
+        {name}
+        <span className="shrink-0 text-body text-muted tabular-nums">{total > 0 && duration(total)}</span>
+      </div>
+      <div className={`${NARROW} mt-3`}>{cells}</div>
+    </li>
+  );
+}
+
+function Cell({ block, day, board, wide }: { block: Block; day: Day; board: Board; wide: boolean }) {
+  const data = useData();
+  const ui = useUi();
+  const now = useToday();
+  const slots = slotsOn(data, day).filter((slot) => slot.kind === "block" && slot.blockId === block.id);
+  const letter = format(day, { weekday: "narrow" });
+
+  if (!slots.length) {
+    if (day < now || block.achievedOn) return wide ? null : <span aria-hidden="true" className="flex size-11 max-w-full items-center justify-center text-label text-muted">{letter}</span>;
+    return (
+      <button
+        type="button"
+        aria-label={`Give ${weekday(day)} time for ${nameOfBlock(block)}`}
+        onClick={() => board.follow(give(data, block, day, board.days))}
+        className={`press flex w-full cursor-pointer items-center justify-center ${wide ? "h-10 rounded-small text-line-strong/60 hover:bg-life-soft hover:text-life-ink focus-visible:text-life-ink" : "aspect-square max-w-11 rounded-full bg-subtle text-label text-muted"}`}
+      >
+        {wide ? <Icon name="plus" size={14} /> : letter}
+      </button>
+    );
+  }
+  if (wide)
+    return slots.map((slot) => (
+      <SlotButton key={slot.id} slot={slot} look="chip" board={board}>
+        <span>{duration(slot.length)}</span>
+        {slot.start !== null && <span className="text-[11px] leading-3.5 font-normal">{clock(slot.start)}</span>}
+      </SlotButton>
+    ));
+  if (slots.length === 1)
+    return (
+      <SlotButton slot={slots[0]} look="round" board={board}>
+        <span>{short(slots[0].length)}</span>
+      </SlotButton>
+    );
+  return (
+    <DropdownMenu
+      className="w-full justify-center"
+      title={`${weekday(day)}, ${duration(sum(slots))} in all`}
+      items={slots.map((slot) => ({ label: duration(slot.length), description: slot.start === null ? "No hour yet" : `At ${clock(slot.start)}`, onSelect: () => ui.openTime({ day, start: slot.start, slot }) }))}
+      trigger={({ triggerProps }) => (
+        <button type="button" {...triggerProps} aria-label={`${weekday(day)}, ${duration(sum(slots))} in ${slots.length} parts: ${nameOfBlock(block)}`} className="press flex aspect-square w-full max-w-11 cursor-pointer items-center justify-center rounded-full bg-life text-label font-medium text-white tabular-nums">
+          {short(sum(slots))}
+        </button>
+      )}
+    />
+  );
+}
+
+/** What's already fixed, so nobody fills a day that's half gone */
+export function Appointments({ board: { days }, wide }: { board: Board; wide: boolean }) {
+  const data = useData();
+  const ui = useUi();
+  const now = useToday();
+  const on = (day: Day) => slotsOn(data, day).filter((slot) => slot.kind === "appointment");
+  if (!days.some((day) => on(day).length)) return null;
+  const cells = days.map((day) => {
+    const slots = on(day);
+    const minutes = sum(slots);
+    const looks = `hatched press flex cursor-pointer items-center justify-center border border-line text-label text-muted tabular-nums ${wide ? "h-10 w-full rounded-small" : "aspect-square w-full max-w-11 rounded-full"}`;
+    return (
+      <div key={day} className={`flex min-w-0 items-center justify-center ${day < now ? "opacity-55" : ""}`}>
+        {slots.length > 0 && (
+          <DropdownMenu
+            className="w-full justify-center"
+            title={weekday(day)}
+            items={slots.map((slot) => ({ label: slot.title || "Appointment", description: `${clock(slot.start ?? 0)}, ${duration(slot.length)}`, onSelect: () => ui.openTime({ day, start: slot.start, slot }) }))}
+            trigger={({ triggerProps }) => (
+              <button type="button" {...triggerProps} aria-label={`${weekday(day)}, ${duration(minutes)} of appointments`} className={looks}>
+                {wide ? duration(minutes) : short(minutes)}
+              </button>
+            )}
+          />
+        )}
+      </div>
+    );
+  });
+  const name = <span className="text-label text-muted">Appointments</span>;
+  return wide ? (
+    <li className={`${WIDE} items-center py-3`}>
+      {name}
+      {cells}
+    </li>
+  ) : (
+    <li className="py-4">
+      {name}
+      <div className={`${NARROW} mt-3`}>{cells}</div>
+    </li>
+  );
+}
