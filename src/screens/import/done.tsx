@@ -39,7 +39,7 @@ export function Done({ record, onOut }: { record: ImportRecord; onOut: () => voi
       <Lit up={0.85} className="life-dusk bloom flex min-h-[min(38rem,76dvh)] flex-col px-5 pt-6 pb-8 md:px-12 md:pt-12 md:pb-12">
         <div className="mt-auto pt-32 md:max-w-[62%] md:pt-0">
           <h1 className="settle text-display font-medium tracking-tight text-balance" style={{ animationDelay: "300ms" }}>
-            {name ? `It's all here, ${name}.` : "It's all here."}
+            {name ? `Your plans are here, ${name}.` : "Your plans are here."}
           </h1>
           <ul className="mt-7 flex flex-col gap-4 md:mt-8 md:gap-5">
             {shown.map(({ category, block }, i) => (

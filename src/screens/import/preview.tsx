@@ -82,7 +82,12 @@ export function Preview({ seen, source, less, room, onOther, onBring }: { seen: 
         <Places seen={seen} />
         <Remarks title="What we couldn't read" sub="This stays in your file. Fix it there and bring the file in again. Only what's new is added then." list={found.unread} />
         <Remarks title="Worth a look" sub="All of this comes along. You can fix it here afterwards." list={found.notes} />
-        {something && sorted.lists.categories.length > 3 && <div>{bring}</div>}
+        {something && sorted.lists.categories.length > 3 && (
+          <div className="flex flex-col items-start gap-3">
+            {!room && <p className="text-body text-pretty text-muted">It&apos;s still more than your browser can keep.</p>}
+            {bring}
+          </div>
+        )}
       </div>
     </>
   );

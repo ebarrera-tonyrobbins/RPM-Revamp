@@ -39,7 +39,7 @@ test("from the first visit: choose, look, bring in, and on to the week", async (
   expect((await saved(page)).categories).toHaveLength(0);
 
   await press(page, "Bring in my plans");
-  await title(page, "It's all here, Maya.");
+  await title(page, "Your plans are here, Maya.");
   const data = await saved(page);
   expect(data.welcomed).toBe(true);
   expect(data.vision).toContain("full of music");
@@ -65,7 +65,7 @@ test("nothing is scheduled without a yes, and nothing comes in late", async ({ p
   await times.click();
   await expect(page.getByText("They go on your calendar.")).toBeVisible();
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   const { slots } = await saved(page);
   expect(slots.map((one) => one.day).sort()).toEqual([addDays(today(), 2), addDays(today(), 5)]);
 });
@@ -74,7 +74,7 @@ test("Undo gives back the preview and leaves nothing behind", async ({ page }) =
   await open(page, "/import", own());
   await choose(page, aSmallFile());
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   await press(page, "Undo");
   await title(page, /^Your plans, back to/);
   const data = await saved(page);
@@ -103,7 +103,7 @@ test("rename, join and leave out, and a reload keeps those choices", async ({ pa
   await expect(name).toHaveValue("The best mom in town");
   await expect(page.getByText("The Studio stays in your file, with everything in it.")).toBeVisible();
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   const data = await saved(page);
   const names = data.categories.map((one) => one.name);
   expect(names).toContain("The best mom in town");
@@ -123,7 +123,7 @@ test("one Result can stay in the file or wait", async ({ page }) => {
   await press(page, /^Where “Theo loves reading” goes/);
   await page.getByText("Ready to choose", { exact: true }).last().click();
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   const { blocks } = await saved(page);
   expect(blocks.some((one) => one.result.startsWith("A Saturday"))).toBe(false);
   expect(blocks.find((one) => one.result === "Theo loves reading")?.resting).toBe(false);
@@ -196,7 +196,7 @@ test("the invented plans make room", async ({ page }) => {
   await choose(page, aSmallFile());
   await expect(page.getByText("The invented plans go away when yours come in.")).toBeVisible();
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   const data = await saved(page);
   expect(data.sample).toBe(false);
   expect(data.categories.map((one) => one.name).sort()).toEqual(["Body of an Athlete", "Mother of the Year", "Not sorted yet", "Old Band Days", "The Studio"]);
@@ -207,7 +207,7 @@ test("a table from a spreadsheet, with accents, other letters and semicolons", a
   await choose(page, sample("actions.csv"), "actions.csv");
   await expect(page.getByText("让每个孩子找到自己的声音")).toBeVisible();
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   const { blocks, categories } = await saved(page);
   expect(categories.map((one) => one.name)).toEqual(["Mère de l'année", "工作室"]);
   const saturday = blocks.find((one) => one.result.startsWith("Un samedi"))!;
@@ -239,7 +239,7 @@ test("a broken table brings what it can and names the rest", async ({ page }) =>
   await expect(page.getByText("“31/31/2026” isn't a date we can read, so it came without one.")).toBeVisible();
   await expect(page.getByText("A quotation mark there never closes.")).toBeVisible();
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   expect((await saved(page)).blocks).toHaveLength(4);
 });
 
@@ -317,9 +317,9 @@ test("ten years come in fast and are really saved", async ({ page }) => {
   await title(page, /^Your plans, back to/);
   expect(Date.now() - began).toBeLessThan(6000);
   await press(page, "Bring in my plans");
-  await title(page, "It's all here.");
+  await title(page, "Your plans are here.");
   await page.reload();
-  await title(page, "It's all here.");
+  await title(page, "Your plans are here.");
   const data = await saved(page);
   expect(data.wins.length).toBeGreaterThan(4000);
   expect(data.blocks.filter((one) => !one.resting)).toHaveLength(12);
@@ -332,7 +332,7 @@ test("when the browser has no room for it, it says so and brings the newest", as
   await choose(page, tenYears());
   await expect(page.getByText("Your browser doesn't have room for all of it.", { exact: false })).toBeVisible();
   await press(page, "Bring in my plans");
-  await title(page, "It's all here.");
+  await title(page, "Your plans are here.");
   await page.reload();
   const { wins } = await saved(page);
   expect(wins.length).toBeGreaterThan(100);
@@ -345,7 +345,7 @@ test("everything saved here comes back exactly as it was", async ({ page }) => {
   const file = exportAll(mine);
   expect(file).toMatchObject({ name: `rpm-plans-${today()}.json`, type: "application/json" });
   // The lines inside a category get new ids. Everything else is the same, letter by letter.
-  const plain = ({ imports: _imports, lastSeen: _seen, knowsRpm: _knows, categories, ...rest }: Data) => ({ ...rest, categories: categories.map((one) => JSON.parse(JSON.stringify(one, (key, value) => (Array.isArray(value) ? value.map((item) => item.text ?? item) : value)))) });
+  const plain = (data: Data) => ({ ...data, imports: null, lastSeen: null, knowsRpm: null, categories: data.categories.map((one) => JSON.parse(JSON.stringify(one, (key, value) => (Array.isArray(value) ? value.map((item) => item.text ?? item) : value)))) });
   const back = into(own(), file.text).data;
   expect(plain(back)).toEqual(plain(mine));
   // And a second time around
@@ -355,7 +355,7 @@ test("everything saved here comes back exactly as it was", async ({ page }) => {
   await choose(page, file.text, file.name);
   await title(page, /^Everything you saved on/);
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   expect(plain(await saved(page))).toEqual(plain(mine));
 });
 
@@ -392,6 +392,6 @@ test("it fits at every width, also with very long words", async ({ page }) => {
   await title(page, /^Your plans, back to/);
   await fitsAcross(page);
   await press(page, "Bring in my plans");
-  await title(page, /It's all here/);
+  await title(page, /^Your plans are here/);
   await fitsAcross(page);
 });
