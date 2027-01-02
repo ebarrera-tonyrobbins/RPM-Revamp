@@ -18,7 +18,7 @@ export function Celebration({ blockId, onClose }: { blockId: string; onClose: ()
   if (!block) return null;
   const left = block.actions.filter((action) => !settled(action)).length;
   return (
-    <dialog ref={dialog} onClose={onClose} aria-label="You got your Result" className={`${colorOf(data, block.categoryId)} lit bloom fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 backdrop:bg-transparent`}>
+    <dialog ref={dialog} onClose={onClose} aria-label="You got your Result" className={`${colorOf(data, block.categoryId)} lit bloom fixed! inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 backdrop:bg-transparent`}>
       <Atmosphere up={1} />
       <div className="mx-auto flex h-full max-w-2xl flex-col justify-end gap-5 md:mx-0 md:justify-center md:pl-[8vw] overflow-y-auto px-6 pt-16 pb-[calc(3rem+env(safe-area-inset-bottom))]">
         <p className="settle text-title" style={{ animationDelay: "350ms" }}>

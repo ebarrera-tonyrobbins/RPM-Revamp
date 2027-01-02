@@ -63,7 +63,10 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
     update(
       (state) => {
         const blockId = mine && fresh ? makeResult(state, [], { ...fresh, result: fresh.result.trim() }) : slot.blockId;
-        state.slots.push({ ...slot, blockId, title: mine ? "" : slot.title.trim() });
+        // Hours first, the clock later: time that was waiting for an hour that day gets this one, instead of a second one
+        const waiting = mine && slot.start !== null && state.slots.find((one) => one.kind === "block" && one.blockId === blockId && one.day === slot.day && one.start === null);
+        if (waiting) moveSlot(state, waiting.id, { start: slot.start, length: slot.length });
+        else state.slots.push({ ...slot, blockId, title: mine ? "" : slot.title.trim() });
       },
       `${mine ? "Block Time" : slot.title.trim()} set for ${whenWords(slot.day!, slot.start)}`,
     );

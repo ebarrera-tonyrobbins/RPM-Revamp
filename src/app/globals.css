@@ -294,7 +294,7 @@ body.dragging {
     --radius: 999px;
   }
   .ui-button[data-size="sm"] {
-    --h: 38px;
+    --h: 44px;
     --fs: 15px;
   }
   .ui-button[data-size="lg"],
@@ -306,7 +306,19 @@ body.dragging {
     flex: 1;
   }
   .ui-icb.ui-icb {
+    position: relative;
     border-radius: 999px;
+  }
+  /* Small controls keep their look and get a thumb-sized target */
+  .ui-icb.ui-icb.ui-icb::after {
+    content: "";
+    position: absolute;
+    inset: -6px -2px;
+  }
+  .ui-chk.ui-chk input {
+    inset: -10px;
+    width: 44px;
+    height: 44px;
   }
   .ui-seg:not([data-variant="underline"]) {
     --ui-seg-r: 999px;

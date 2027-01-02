@@ -7,7 +7,7 @@ export type Tip = { title: string; text: string[]; source: string };
 export const TIPS = {
   capture: {
     title: "Get it out of your head",
-    text: ["A thought you keep in your head comes back all day, usually at the wrong time. Put it here and let it go.", "Most thoughts wait for your weekly plan. Only pick a day when it has to be that day."],
+    text: ["A thought you keep in your head goes round and round. Put it here and let it go.", "Most thoughts wait for your weekly plan. Only pick a day when it has to be that day."],
     source: "Time of Your Life, Day 6 track 2 and Day 8 track 5",
   },
   group: {
@@ -33,7 +33,7 @@ export const TIPS = {
   musts: {
     title: "The few that matter most",
     text: ["Star the few actions that make most of the difference. If the day falls apart, those are the ones you keep."],
-    source: "Time of Your Life, workbook pages 65 and 73",
+    source: "Time of Your Life, Day 6 track 7, and workbook pages 65 and 67",
   },
   minutes: {
     title: "How long will it really take?",
@@ -62,13 +62,13 @@ export const TIPS = {
   },
   picture: {
     title: "Picture it done",
-    text: ["Close your eyes and see this day finished, with these Results in your hands. It takes a few seconds and changes how you start."],
+    text: ["Close your eyes and see this day finished, with these Results in your hands. It takes a few seconds, and you go that much further."],
     source: "Time of Your Life, Day 6 track 11",
   },
   close: {
     title: "Celebrate first",
     text: ["Stop before you make another list. What was great? What do you want to remember? Then settle what's left, so nothing follows you to bed."],
-    source: "Time of Your Life, Day 6 tracks 4, 9 and 11",
+    source: "Time of Your Life, Day 6 tracks 4, 9 and 11. Celebrating before settling is our product choice.",
   },
   roughDay: {
     title: "When the day falls apart",
@@ -87,7 +87,7 @@ export const TIPS = {
   },
   roles: {
     title: "Who are you here?",
-    text: ["Name who you are in this part of life, in words that lift you. “Mom” is true. “Memory maker” moves you."],
+    text: ["Name who you are in this part of life, in words that lift you. In the course, a teacher becomes “a developer of the human spirit”."],
     source: "Time of Your Life, Day 3 tracks 10 and 11",
   },
   categoryThrive: {
@@ -117,7 +117,7 @@ export const TIPS = {
   },
   moments: {
     title: "Wins and magic moments",
-    text: ["A win is a Result you got. A magic moment is something you want to remember. Write both down, or the year turns into a blur."],
+    text: ["A win is something you achieved. A magic moment is something you want to remember. Write both down, or the year turns into a blur."],
     source: "Time of Your Life, Day 6 tracks 4 and 9",
   },
   ahead: {

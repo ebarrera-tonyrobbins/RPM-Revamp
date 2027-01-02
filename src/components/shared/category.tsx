@@ -5,6 +5,7 @@ import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { categoriesOf, colorOf, findCategory } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import { Icon } from "./icon";
+import { useUi } from "./ui-context";
 
 /** A dot in the category's color. Its name always sits nearby, so nobody has to tell colors apart. */
 export const Dot = ({ className = "" }: { className?: string }) => <span aria-hidden="true" className={`size-2 shrink-0 rounded-full bg-life-ink ${className}`} />;
@@ -25,13 +26,13 @@ export function CategoryLabel({ id, className = "text-caption" }: { id: string; 
 /** Choose which part of life something belongs to */
 export function CategoryPicker({ value, onChange, children, allowNone = false, align }: { value: string; onChange: (id: string) => void; children?: ReactNode; allowNone?: boolean; align?: "start" | "end" }) {
   const data = useData();
+  const ui = useUi();
   const category = findCategory(data, value);
   return (
     <DropdownMenu
       className="max-w-full min-w-0"
       align={align}
       title="Which part of life is this for?"
-      empty="You don't have categories yet. Add them in My Life."
       items={[
         ...categoriesOf(data).map((one) => ({
           label: one.name || "A category without a name",
@@ -43,6 +44,7 @@ export function CategoryPicker({ value, onChange, children, allowNone = false, a
           checked: one.id === value,
           onSelect: () => onChange(one.id),
         })),
+        ...(categoriesOf(data).length ? [] : [{ label: "Name the parts of your life", description: "In My Life. It takes a minute.", onSelect: () => ui.go("/life") }]),
         ...(allowNone && value ? [{ label: "No category", divider: true, onSelect: () => onChange("") }] : []),
       ]}
       trigger={({ triggerProps }) => (

@@ -64,7 +64,7 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
       title="How long will it take?"
       items={LENGTHS.map((minutes) => ({ label: duration(minutes), checked: minutes === action.minutes, onSelect: () => edit({ minutes }) }))}
       trigger={({ triggerProps }) => (
-        <button type="button" {...triggerProps} aria-label={`${duration(action.minutes)} for ${name}. Change`} className="press flex h-9 min-w-11 cursor-pointer items-center justify-center rounded-small px-1.5 text-caption text-muted tabular-nums hover:bg-subtle hover:text-ink">
+        <button type="button" {...triggerProps} aria-label={`${duration(action.minutes)} for ${name}. Change`} className="press flex h-11 min-w-11 md:h-9 cursor-pointer items-center justify-center rounded-small px-1.5 text-caption text-muted tabular-nums hover:bg-subtle hover:text-ink">
           {duration(action.minutes)}
         </button>
       )}
@@ -90,7 +90,7 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
           {tag && (
             <div className="text-caption text-muted">
               {handoff ? (
-                <button type="button" onClick={() => ui.openHandoff({ blockId: block.id, actionId: action.id, handoffId: handoff.id })} className="cursor-pointer py-1 underline underline-offset-2">
+                <button type="button" onClick={() => ui.openHandoff({ blockId: block.id, actionId: action.id, handoffId: handoff.id })} className="cursor-pointer py-1 underline max-md:-my-2 max-md:min-h-11 underline-offset-2">
                   {tag}
                 </button>
               ) : (

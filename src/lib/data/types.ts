@@ -24,6 +24,8 @@ export type Block = {
   /** Inside a project: one of the Results it can't do without */
   must: boolean;
   achievedOn: Day | null;
+  /** Block Time that became free when it was reached. It comes back if the Result is opened again. */
+  freed: Slot[];
   /** Set aside. Kept, but out of every plan until it's brought back. */
   resting: boolean;
   createdOn: Day;

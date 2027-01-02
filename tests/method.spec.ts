@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { achieve, capture, groupToResult, mark, moveSlot, rest, setThrive } from "@/lib/data/actions";
+import { achieve, capture, groupToResult, mark, moveSlot, reopen, rest, setThrive } from "@/lib/data/actions";
 import { emptyData } from "@/lib/data/make";
 import { sampleData } from "@/lib/data/sample";
 import { slotsOf, waitingSlots, weekThoughts } from "@/lib/data/select";
@@ -16,6 +16,14 @@ test("a Result can be won with actions left over", () => {
   expect(sales.achievedOn).toBe(today());
   expect(sales.actions.some((action) => action.status === "open")).toBe(true);
   expect(data.wins[0].text).toBe(sales.result);
+});
+
+test("a Result opened again gets its time back", () => {
+  const data = sampleData();
+  const before = slotsOf(data, "sales").map((slot) => slot.id).sort();
+  achieve(data, "sales");
+  reopen(data, "sales");
+  expect(slotsOf(data, "sales").map((slot) => slot.id).sort()).toEqual(before);
 });
 
 test("captured thoughts go to the week unless a day is picked", () => {

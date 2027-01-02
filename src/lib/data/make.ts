@@ -20,6 +20,7 @@ export const newBlock = (extra: Partial<Block> = {}): Block => ({
   by: null,
   must: false,
   achievedOn: null,
+  freed: [],
   resting: false,
   createdOn: today(),
   ...extra,

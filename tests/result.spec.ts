@@ -41,7 +41,7 @@ test("actions are reordered from the menu", async ({ page }) => {
 
 test("a Result is won with actions left over, and can be opened again", async ({ page }) => {
   await open(page, "/today?result=kids");
-  await page.getByRole("button", { name: "I got it" }).click();
+  await page.getByRole("button", { name: "I got this Result" }).click();
   await expect(page.getByText("3 actions are left over, and that's fine.")).toBeVisible();
   expect((await block(page, "kids"))!.achievedOn).toBe(today());
   await page.getByRole("button", { name: "Keep going" }).click();
@@ -51,7 +51,7 @@ test("a Result is won with actions left over, and can be opened again", async ({
   await page.goto("/today?result=kids");
   await expect(page.getByText("You got this today.")).toBeVisible();
   await page.getByRole("button", { name: "Open it again" }).click();
-  await expect(page.getByRole("button", { name: "I got it" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "I got this Result" })).toBeVisible();
   expect((await block(page, "kids"))!.achievedOn).toBeNull();
 });
 

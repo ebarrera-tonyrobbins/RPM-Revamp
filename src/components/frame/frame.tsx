@@ -6,7 +6,7 @@ import { Celebration } from "@/components/shared/celebration";
 import { UiContext, type Ui } from "@/components/shared/ui-context";
 import { findBlock } from "@/lib/data/select";
 import { emptyData } from "@/lib/data/make";
-import { quietly, replaceAll, undo, useData } from "@/lib/data/store";
+import { quietly, replaceAll, say, undo, useData } from "@/lib/data/store";
 import type { Day, Slot } from "@/lib/data/types";
 import { daysBetween, today } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
@@ -158,7 +158,15 @@ function Inside({ children }: { children: ReactNode }) {
       {over?.kind === "search" && <SearchDialog onClose={close} />}
       {above?.kind === "time" && <TimeDialog day={above.day} start={above.start} slot={above.slot} onClose={() => setAbove(null)} />}
       {above?.kind === "handoff" && <HandoffSheet blockId={above.blockId} actionId={above.actionId ?? null} handoffId={above.handoffId} onClose={() => setAbove(null)} />}
-      {over?.kind === "celebrate" && <Celebration blockId={over.blockId} onClose={close} />}
+      {over?.kind === "celebrate" && (
+        <Celebration
+          blockId={over.blockId}
+          onClose={() => {
+            close();
+            say("Kept in your Journal", true);
+          }}
+        />
+      )}
       <Notice />
     </UiContext.Provider>
   );

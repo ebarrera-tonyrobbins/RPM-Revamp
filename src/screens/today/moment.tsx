@@ -19,7 +19,7 @@ export function Moment({ label, small, children, action, onAction, onLeave, colo
         e.preventDefault();
         onLeave();
       }}
-      className={`${color} lit bloom fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 backdrop:bg-transparent`}
+      className={`${color} lit bloom fixed! inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 backdrop:bg-transparent`}
     >
       <Atmosphere up={1} />
       <div className="flex h-full max-w-3xl flex-col justify-end md:justify-center md:pl-[8vw]">

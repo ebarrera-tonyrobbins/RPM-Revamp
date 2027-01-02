@@ -65,12 +65,17 @@ export function achieve(draft: Data, id: string, day = today()) {
   found.achievedOn = day;
   draft.wins.unshift({ id: newId(), day, kind: "win", text: found.result, categoryId: found.categoryId, blockId: id });
   // Time still ahead for it is free again
-  draft.slots = draft.slots.filter((slot) => !(slot.kind === "block" && slot.blockId === id && (slot.day === null || slot.day > day)));
+  const ahead = (slot: Slot) => slot.kind === "block" && slot.blockId === id && (slot.day === null || slot.day > day);
+  found.freed = draft.slots.filter(ahead);
+  draft.slots = draft.slots.filter((slot) => !ahead(slot));
 }
 export function reopen(draft: Data, id: string) {
   const found = block(draft, id);
   if (!found) return;
   found.achievedOn = null;
+  // A day that has gone by in the meantime can't be used, so that time waits for a new one
+  for (const slot of found.freed) draft.slots.push(slot.day !== null && slot.day < today() ? { ...slot, day: null, start: null } : slot);
+  found.freed = [];
   draft.wins = draft.wins.filter((win) => win.blockId !== id || win.kind !== "win");
 }
 

@@ -195,7 +195,7 @@ function Foot({ block, onWin }: { block: Block; onWin: () => void }) {
           </Button>
         )}
         <Button size="lg" className="max-md:flex-1" icon={<Icon name="check" />} onClick={onWin}>
-          I got it
+          I got this Result
         </Button>
       </div>
     </>

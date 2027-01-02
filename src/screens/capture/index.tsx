@@ -41,6 +41,11 @@ export function CaptureSheet({ day: opened, onClose }: CaptureSheetProps) {
   const waiting = pieces(writing).length;
   const total = rows.filter((row) => row.text.trim()).length + waiting;
 
+  // Coming back to a draft: the cursor goes after what's there
+  useEffect(() => {
+    const el = field.current;
+    el?.setSelectionRange(el.value.length, el.value.length);
+  }, []);
   useEffect(() => writeDraft({ rows, text, day }), [rows, text, day]);
   useEffect(() => {
     field.current?.scrollIntoView({ block: "nearest" });
