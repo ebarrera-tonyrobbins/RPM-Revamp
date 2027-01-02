@@ -173,8 +173,8 @@ function Row({ handoff, now, onOpen }: { handoff: Handoff; now: string; onOpen: 
   const block = findBlock(data, handoff.blockId);
   return (
     <button type="button" onClick={onOpen} className={`${colorOf(data, block?.categoryId)} press -m-2 block w-[calc(100%+1rem)] cursor-pointer rounded-control p-2 text-left hover:bg-subtle`}>
-      <span className="block text-body font-medium text-pretty wrap-anywhere">{whatOf(data, handoff)}</span>
-      <span className="mt-0.5 block text-label text-pretty wrap-anywhere text-muted">{handoff.why || (handoff.actionId ? nameOfBlock(block) : "Why does it matter? Open it and say so.")}</span>
+      <span dir="auto" className="block text-body font-medium text-pretty wrap-anywhere">{whatOf(data, handoff)}</span>
+      <span dir="auto" className="mt-0.5 block text-label text-pretty wrap-anywhere text-muted">{handoff.why || (handoff.actionId ? nameOfBlock(block) : "Why does it matter? Open it and say so.")}</span>
       <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted">
         <CategoryLabel id={block?.categoryId ?? ""} />
         {handoff.due && <span>By {inSentence(handoff.due)}</span>}
@@ -199,7 +199,7 @@ function CameBack({ list, onOpen }: { list: Handoff[]; onOpen: (handoff: Handoff
             <li key={one.id} className={`${colorOf(data, findBlock(data, one.blockId)?.categoryId)} flex items-start gap-2.5 border-b border-line py-2.5 last:border-0`}>
               <Icon name="check" className="mt-1 text-life-ink md:mt-2.5" />
               <p className="min-w-0 flex-1 text-body text-pretty wrap-anywhere md:py-1.5">
-                {whatOf(data, one)} <span className="block text-label text-muted">{name}</span>
+                {whatOf(data, one)} <span dir="auto" className="block text-label text-muted">{name}</span>
               </p>
               <Button size="sm" variant="ghost" className="-mr-3! shrink-0" aria-label={`Thank ${name} for: ${whatOf(data, one)}`} onClick={() => onOpen(one)}>
                 Say thank you

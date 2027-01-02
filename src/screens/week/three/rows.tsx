@@ -39,7 +39,7 @@ export function Pick({ block, at, of, grip, drag, onKey, onPlace, onDrop }: Row 
           {at + 1}
         </span>
         <button type="button" aria-describedby="pick-keys" onKeyDown={onKey} onClick={() => ui.openResult(block.id)} className="press -m-2 min-w-0 flex-1 cursor-[inherit] rounded-control p-2 text-left hover:bg-subtle">
-          <span className="line-clamp-4 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{name}</span>
+          <span dir="auto" className="line-clamp-4 text-heading font-medium tracking-tight text-pretty wrap-anywhere">{name}</span>
           <Why block={block} />
         </button>
       </div>
@@ -64,7 +64,7 @@ export function Choice({ block, grip, drag, onTake }: Row & { onTake: () => void
     <Shell id={block.id} grip={grip} drag={drag}>
       <div className="min-w-0 flex-1">
         <button type="button" onClick={() => ui.openResult(block.id)} className="press -m-2 w-[calc(100%+1rem)] cursor-[inherit] rounded-control p-2 text-left hover:bg-subtle">
-          <span className="line-clamp-4 text-body font-medium text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
+          <span dir="auto" className="line-clamp-4 text-body font-medium text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
           <Why block={block} />
         </button>
       </div>
@@ -77,7 +77,7 @@ export function Choice({ block, grip, drag, onTake }: Row & { onTake: () => void
 
 const Why = ({ block }: { block: Block }) => (
   <>
-    <span className="mt-0.5 line-clamp-4 text-label text-pretty wrap-anywhere text-muted">{block.purpose || "Why is it a must? Open it and say so."}</span>
+    <span dir="auto" className="mt-0.5 line-clamp-4 text-label text-pretty wrap-anywhere text-muted">{block.purpose || "Why is it a must? Open it and say so."}</span>
     <span className="mt-1.5 flex">
       <CategoryLabel id={block.categoryId} />
     </span>

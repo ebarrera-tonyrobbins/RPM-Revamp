@@ -25,8 +25,8 @@ export function Reached() {
           {reached.map((project) => (
             <li key={project.id} className={`${colorOf(data, project.categoryId)} flex items-start gap-3`}>
               <button type="button" onClick={() => ui.go(`/projects/${project.id}`)} className="press -m-2 min-w-0 flex-1 cursor-pointer rounded-control p-2 text-left hover:bg-subtle">
-                <span className="line-clamp-4 text-body font-medium text-pretty wrap-anywhere">{nameOfProject(project)}</span>
-                {project.purpose && <span className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-muted">{project.purpose}</span>}
+                <span dir="auto" className="line-clamp-4 text-body font-medium text-pretty wrap-anywhere">{nameOfProject(project)}</span>
+                {project.purpose && <span dir="auto" className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-muted">{project.purpose}</span>}
                 <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-muted">
                   <CategoryLabel id={project.categoryId} />
                   <span>Got it {inSentence(project.achievedOn!)}</span>

@@ -17,8 +17,8 @@ export function Held({ live }: { live: Live }) {
   const up = window.matchMedia("(pointer: coarse)").matches;
   return createPortal(
     <div className={`${colorOf(data, findBlock(data, live.slot.blockId)?.categoryId)} pointer-events-none fixed top-0 left-0 z-50`} style={{ transform: `translate(clamp(0.5rem, ${live.x + (up ? -90 : 12)}px, 100vw - 15rem), ${live.y - (up ? 112 : 18)}px)` }}>
-      <div className="max-w-56 truncate rounded-small bg-life-soft px-2.5 py-2 text-caption font-medium text-life-ink shadow-float">{nameOfSlot(data, live.slot)}</div>
-      {words && <div className="mt-1 w-fit rounded-small bg-ink px-2 py-1 text-caption leading-4 font-medium text-surface">{words}</div>}
+      <div dir="auto" className="max-w-56 truncate rounded-small bg-life-soft px-2.5 py-2 text-caption font-medium text-life-ink shadow-float">{nameOfSlot(data, live.slot)}</div>
+      {words && <div dir="auto" className="mt-1 w-fit rounded-small bg-ink px-2 py-1 text-caption leading-4 font-medium text-surface">{words}</div>}
     </div>,
     document.body,
   );

@@ -8,6 +8,8 @@ import { CHOICES } from "@/lib/product-choices";
 import { useMinute, useToday } from "./use-now";
 
 const span = CHOICES.dayEnds - CHOICES.dayStarts;
+/** The hours under the line */
+const HOURS = [CHOICES.dayStarts, 12 * 60, 18 * 60, CHOICES.dayEnds];
 const at = (minutes: number) => `${(Math.min(Math.max(minutes - CHOICES.dayStarts, 0), span) / span) * 100}%`;
 
 /** The whole day at a glance: one line from morning to night, colored by part of life. Tapping it opens the day. */
@@ -22,7 +24,7 @@ export function DayRibbon({ day, selected, onOpen, open }: { day: Day; /** The R
       type="button"
       onClick={onOpen}
       aria-expanded={open}
-      aria-label={`The whole day: ${results} ${results === 1 ? "Result" : "Results"}. ${open ? "Close it" : "Open it"}`}
+      aria-label={`${HOURS.map(clock).join(", ")}: the whole day, ${results} ${results === 1 ? "Result" : "Results"}. ${open ? "Close it" : "Open it"}`}
       className="press block w-full cursor-pointer rounded-control px-1 py-2 text-left"
     >
       <span className="relative block h-3 rounded-full bg-subtle">
@@ -36,7 +38,7 @@ export function DayRibbon({ day, selected, onOpen, open }: { day: Day; /** The R
         {day === now && <span className="absolute -inset-y-1 w-0.5 rounded-full bg-ink ring-2 ring-page" style={{ left: at(minute) }} />}
       </span>
       <span className="relative mt-1.5 block h-4 text-[11px] leading-4 text-muted tabular-nums">
-        {[CHOICES.dayStarts, 12 * 60, 18 * 60, CHOICES.dayEnds].map((hour, i, { length }) => (
+        {HOURS.map((hour, i, { length }) => (
           <span key={hour} className={`absolute whitespace-nowrap ${i === 0 ? "" : i === length - 1 ? "-translate-x-full" : "-translate-x-1/2"}`} style={{ left: at(hour) }}>
             {clock(hour)}
           </span>

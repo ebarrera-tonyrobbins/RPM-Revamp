@@ -146,7 +146,7 @@ function Add({ project, adding, onAdding }: { project: Project; adding: boolean;
           onKeyDown={(e) => e.key === "Escape" && !text && onAdding(false)}
         >
           <Icon name="plus" className="text-muted" />
-          <input autoFocus aria-label="Add a Result" placeholder="What has to be true?" value={text} enterKeyHint="done" autoComplete="off" onChange={(e) => setText(e.target.value)} className="h-13 min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-(--aui-placeholder)" />
+          <input dir="auto" autoFocus aria-label="Add a Result" placeholder="What has to be true?" value={text} enterKeyHint="done" autoComplete="off" onChange={(e) => setText(e.target.value)} className="h-13 min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-(--aui-placeholder)" />
           {text.trim() && (
             <Button type="submit" size="sm" variant="secondary">
               Add

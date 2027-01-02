@@ -85,7 +85,7 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
                 <ul aria-label="Your thoughts" className="flex flex-wrap gap-2">
                   {all.map((thought) => (
                     <li key={thought.id} data-glide={thought.id} className="landed max-w-full">
-                      <span className="slip block rounded-control bg-surface px-3.5 py-2 text-body wrap-anywhere shadow-card">{thought.text}</span>
+                      <span dir="auto" className="slip block rounded-control bg-surface px-3.5 py-2 text-body wrap-anywhere shadow-card">{thought.text}</span>
                     </li>
                   ))}
                 </ul>
@@ -113,6 +113,7 @@ export function Words({ category, onResult }: { category: Category; onResult: ()
           <p className="mt-1 text-body text-pretty text-muted">For this or anything else, big or small, in any order.</p>
           <div className="mt-6 flex items-start gap-3 border-b border-line-strong pb-3 focus-within:border-ink">
             <textarea
+              dir="auto"
               id={WRITE}
               rows={open || data.words ? 4 : 2}
               aria-label="Everything on your mind"

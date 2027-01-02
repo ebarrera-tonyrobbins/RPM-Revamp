@@ -30,7 +30,7 @@ export const MARKS: { status: Status; label: string; about: string }[] = [
 ];
 export const LENGTHS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
 
-function Row({ block, action, grip, first, last, lifted, shift }: { block: Block; action: Action; grip: object; first: boolean; last: boolean; lifted: boolean; shift: number }) {
+function Row({ block, action, at, of, grip, lifted, shift }: { block: Block; action: Action; /** Its place in the list, from 0 */ at: number; /** How many there are */ of: number; grip: object; lifted: boolean; shift: number }) {
   const data = useData();
   const ui = useUi();
   const off = settled(action);
@@ -50,10 +50,10 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
   const shiftBy = (by: number) =>
     update((draft) => {
       const list = draft.blocks.find((one) => one.id === block.id)?.actions;
-      const at = list?.findIndex((one) => one.id === action.id) ?? -1;
-      if (!list || at < 0) return;
-      const [moved] = list.splice(at, 1);
-      list.splice(at + by, 0, moved);
+      const from = list?.findIndex((one) => one.id === action.id) ?? -1;
+      if (!list || from < 0) return;
+      const [moved] = list.splice(from, 1);
+      list.splice(from + by, 0, moved);
     });
   const toggle = () => set(action.status === "done" ? "open" : "done");
   const { by, ready, swipe } = useSwipe({ onRight: toggle, onLeft: () => set(action.status === "carried" ? "open" : "carried") });
@@ -65,7 +65,7 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
       title="How long will it take?"
       items={LENGTHS.map((minutes) => ({ label: duration(minutes), checked: minutes === action.minutes, onSelect: () => edit({ minutes }) }))}
       trigger={({ triggerProps }) => (
-        <button type="button" {...triggerProps} aria-label={`${duration(action.minutes)} for ${name}. Change`} className="press flex h-11 min-w-11 md:h-9 cursor-pointer items-center justify-center rounded-small px-1.5 text-caption text-muted tabular-nums hover:bg-subtle hover:text-ink">
+        <button type="button" {...triggerProps} aria-label={`${duration(action.minutes)} for ${name}. Change`} className="press flex h-11 min-w-11 thumb:-mt-0.5 md:h-9 cursor-pointer items-center justify-center rounded-small px-1.5 text-caption text-muted tabular-nums hover:bg-subtle hover:text-ink">
           {duration(action.minutes)}
         </button>
       )}
@@ -87,9 +87,9 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
           <Checkbox aria-label={`Done: ${name}`} checked={action.status === "done"} onChange={toggle} />
         </div>
         <div className="min-w-0 flex-1 pt-1.5 pb-1">
-          <InlineText label="Action" placeholder="An action" value={action.text} onChange={(text) => edit({ text }, `action-${action.id}`)} className={`text-body ${off ? "text-muted" : action.must ? "font-medium" : ""} ${action.status === "done" ? "line-through decoration-1" : ""}`} />
+          <InlineText label={`Action ${at + 1} of ${of}`} placeholder="An action" value={action.text} onChange={(text) => edit({ text }, `action-${action.id}`)} className={`text-body ${off ? "text-muted" : action.must ? "font-medium" : ""} ${action.status === "done" ? "line-through decoration-1" : ""}`} />
           {tag && (
-            <div className="text-caption text-muted">
+            <div className="text-caption wrap-anywhere text-muted">
               {handoff ? (
                 <button type="button" onClick={() => ui.openHandoff({ blockId: block.id, actionId: action.id, handoffId: handoff.id })} className="cursor-pointer py-1 underline max-md:-my-2 max-md:min-h-11 underline-offset-2">
                   {tag}
@@ -106,7 +106,7 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
           label={action.must ? `A must: ${name}. Make it optional` : `Make ${name} a must`}
           title={action.must ? "A must" : "Make it a must"}
           aria-pressed={action.must}
-          className="bg-transparent!"
+          className="bg-transparent! thumb:mt-1! thumb:ml-0.5!"
           icon={
             <span className={action.must ? "text-must" : "text-muted"}>
               <Star filled={action.must} />
@@ -117,11 +117,12 @@ function Row({ block, action, grip, first, last, lifted, shift }: { block: Block
         <DropdownMenu
           align="end"
           aria-label={`More for ${name}`}
+          className="thumb:mt-1 thumb:-mr-1.5 thumb:ml-2"
           items={[
             ...MARKS.map((one) => ({ label: one.label, description: one.about, checked: action.status === one.status, onSelect: () => set(one.status) })),
             { label: handoff ? "See the hand-off" : "Hand it to someone", description: "With its why, and a check-in", divider: true, onSelect: () => ui.openHandoff({ blockId: block.id, actionId: action.id, handoffId: handoff?.id }) },
-            { label: "Move up", divider: true, disabled: first, onSelect: () => shiftBy(-1) },
-            { label: "Move down", disabled: last, onSelect: () => shiftBy(1) },
+            { label: "Move up", divider: true, disabled: at === 0, onSelect: () => shiftBy(-1) },
+            { label: "Move down", disabled: at === of - 1, onSelect: () => shiftBy(1) },
             {
               label: "Delete",
               danger: true,
@@ -176,13 +177,13 @@ export function ActionList({ block, mustsOnly = false, canAdd = true }: { block:
     <div>
       <ul ref={list}>
         {shown.map((action, i) => (
-          <Row key={action.id} block={block} action={action} grip={handle(action.id)} first={i === 0} last={i === shown.length - 1} lifted={drag?.id === action.id} shift={drag?.dy ?? 0} />
+          <Row key={action.id} block={block} action={action} grip={handle(action.id)} at={i} of={shown.length} lifted={drag?.id === action.id} shift={drag?.dy ?? 0} />
         ))}
       </ul>
       {!shown.length && <p className="py-2 text-label text-muted">{mustsOnly ? "No musts yet. Star the few actions that matter most." : "What could get you there? List everything. You won't need it all."}</p>}
       {canAdd && !mustsOnly && (
         <form onSubmit={add} className="mt-3 flex items-center gap-2">
-          <TextField className="flex-1" aria-label="New action" placeholder={block.actions.length ? "What else could get me there?" : "What could get me there?"} value={text} enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
+          <TextField dir="auto" className="flex-1" aria-label="New action" placeholder={block.actions.length ? "What else could get me there?" : "What could get me there?"} value={text} enterKeyHint="done" onChange={(e) => setText(e.target.value)} />
           <Button type="submit" variant="secondary" disabled={!text.trim()}>
             Add
           </Button>

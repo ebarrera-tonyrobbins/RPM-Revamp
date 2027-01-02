@@ -23,6 +23,7 @@ export function Lines({
   category,
   part,
   one,
+  where,
   question,
   add,
   most,
@@ -37,6 +38,8 @@ export function Lines({
   part: ListPart;
   /** What one of them is called: "Role" */
   one: string;
+  /** Which list this is, when two have lines with the same name: "in a year" */
+  where?: string;
   /** The course's question, which starts an empty list */
   question: string;
   /** The full name of the button that adds one */
@@ -108,7 +111,7 @@ export function Lines({
   const words = (item: Item, i: number, look: string) => (
     <InlineText
       id={`${uid}-${item.id}`}
-      label={`${one} ${i + 1}`}
+      label={`${one} ${i + 1}${where ? ` ${where}` : ""}`}
       placeholder={one}
       value={item.text}
       onChange={(text) => type(item, text)}
@@ -129,7 +132,7 @@ export function Lines({
 
   const List = numbered ? "ol" : "ul";
   return (
-    <div className={flow ? "-mt-2 flex flex-wrap items-center" : numbered ? "-mt-2.5" : "-mt-2"}>
+    <div className={flow ? "-mt-2 thumb:-mt-1 flex flex-wrap items-center" : numbered ? "-mt-2.5" : "-mt-2"}>
       <List ref={box as never} className={flow ? "contents" : "flex flex-col"}>
         {shown.map((item, i) => {
           const name = item.text || one.toLowerCase();
@@ -137,7 +140,7 @@ export function Lines({
           const common = { onFocus: (e: { target: EventTarget }) => e.target instanceof HTMLTextAreaElement && (before.current = item.text), onKeyDown: (e: KeyboardEvent) => keys(e, item, i), onBlur: (e: { target: EventTarget }) => e.target instanceof HTMLTextAreaElement && leave(item) };
           if (flow)
             return (
-              <li key={item.id} {...common} className="group flex max-w-full items-center">
+              <li key={item.id} {...common} className="group flex max-w-full items-center thumb:min-h-11">
                 {/* As wide as its words, not as wide as an empty field */}
                 {words(item, i, `${className} min-w-0 [&>textarea]:w-0 [&>textarea]:min-w-full!`)}
                 <span className="-mr-2 ml-0.5 opacity-0 group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:group-focus-within:pointer-events-auto">
@@ -158,7 +161,7 @@ export function Lines({
                 <Icon name="grip" />
               </span>
               {numbered && <span className="w-5 shrink-0 py-2 text-heading text-life-ink tabular-nums">{i + 1}</span>}
-              <div className="min-w-0 flex-1 py-1.5">
+              <div className="min-w-0 flex-1 py-1.5 thumb:py-2">
                 {words(item, i, `${className} ${item.gotOn ? "text-muted" : ""}`)}
                 {under?.(item)}
               </div>

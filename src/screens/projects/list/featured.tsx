@@ -22,13 +22,13 @@ export function Featured({ project }: { project: Project }) {
       <div className="pt-24 md:max-w-[62%] md:pt-0">
         {(category || project.by) && (
           <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-label">
-            {category && <span className="min-w-0 truncate">{category.name || "A category without a name"}</span>}
+            {category && <span dir="auto" className="min-w-0 truncate">{category.name || "A category without a name"}</span>}
             {project.by && <span>{byWords(project.by, now)}</span>}
           </p>
         )}
         <button type="button" onClick={open} className="press -m-2 block w-[calc(100%+1rem)] cursor-pointer rounded-control p-2 text-left hover:bg-white/10">
-          <h2 className={`${name.length > 90 ? "text-heading" : "text-result"} line-clamp-6 font-medium tracking-tight text-pretty wrap-anywhere`}>{name}</h2>
-          {project.purpose && <span className="mt-2 line-clamp-4 text-title text-pretty wrap-anywhere">{project.purpose}</span>}
+          <h2 dir="auto" className={`${name.length > 90 ? "text-heading" : "text-result"} line-clamp-6 font-medium tracking-tight text-pretty wrap-anywhere`}>{name}</h2>
+          {project.purpose && <span dir="auto" className="mt-2 line-clamp-4 text-title text-pretty wrap-anywhere">{project.purpose}</span>}
         </button>
         <Next project={project} onOpen={open} />
       </div>

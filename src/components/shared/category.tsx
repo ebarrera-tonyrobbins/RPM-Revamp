@@ -20,7 +20,7 @@ export function CategoryLabel({ id, className = "text-caption" }: { id: string; 
   return (
     <span className={`${colorOf(data, id)} inline-flex max-w-full min-w-0 items-center gap-1.5 text-life-ink ${className}`}>
       <Dot />
-      <span className="truncate">{category.name || "A category without a name"}</span>
+      <span dir="auto" className="truncate">{category.name || "A category without a name"}</span>
     </span>
   );
 }
@@ -67,7 +67,7 @@ export function CategoryPicker({ value, onChange, children, button, allowNone = 
         <button type="button" {...triggerProps} aria-label={`Category: ${category?.name || "none yet"}`} className="press -mx-2 flex min-h-11 max-w-[calc(100%+1rem)] md:min-h-9 cursor-pointer items-center gap-1.5 rounded-small px-2 text-label">
           {children ?? (
             <>
-              <span className="truncate">{category ? category.name || "A category without a name" : "Choose a category"}</span>
+              <span dir="auto" className="truncate">{category ? category.name || "A category without a name" : "Choose a category"}</span>
               <Icon name="down" size={12} />
             </>
           )}

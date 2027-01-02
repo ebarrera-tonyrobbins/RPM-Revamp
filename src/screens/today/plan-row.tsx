@@ -50,7 +50,7 @@ export function PlanRow({ block, day, tip }: { block: Block; day: Day; /** Expla
       <InlineText id={`why-${block.id}`} label={`Why it's a must: ${nameOfBlock(block)}`} placeholder="Why is it a must?" value={block.purpose} onChange={(purpose) => edit((found) => (found.purpose = purpose), `why-${block.id}`)} onDone={() => setAdding(true)} className="mt-0.5 text-body text-muted" />
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6">
         {handoff ? (
-          <span className="flex flex-wrap items-center gap-x-3 text-caption text-muted">
+          <span className="flex flex-wrap items-center gap-x-3 text-caption wrap-anywhere text-muted">
             <CategoryLabel id={block.categoryId} />
             {withWhom(data, handoff)}
           </span>
@@ -91,7 +91,7 @@ function MustChip({ action, onToggle }: { action: Action; onToggle: () => void }
       <span className={action.must ? "text-must" : ""}>
         <Star filled={action.must} size={14} />
       </span>
-      <span className="min-w-0 wrap-anywhere">{action.text || "An action"}</span>
+      <span dir="auto" className="min-w-0 wrap-anywhere">{action.text || "An action"}</span>
       <span className="shrink-0 font-normal text-muted tabular-nums">{duration(action.minutes)}</span>
     </Pill>
   );

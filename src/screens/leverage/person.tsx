@@ -44,7 +44,7 @@ export function PersonMenu({ person, holds, small = false }: { person: Person; h
         />
       </div>
     );
-  const label = <span className={`block max-w-[16rem] truncate md:max-w-[9rem] ${look}`}>{person.name}</span>;
+  const label = <span dir="auto" className={`block max-w-[16rem] truncate md:max-w-[9rem] ${look}`}>{person.name}</span>;
   const menu = (
     <DropdownMenu
       className="self-start"

@@ -34,7 +34,7 @@ export function PartOfLife({ project, onDone }: { project: Project; /** The ques
           className={`${word.color} press flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-full bg-surface px-4 text-left text-label text-ink hover:bg-subtle md:min-h-9 md:px-3.5`}
         >
           <Dot />
-          <span className="truncate">{word.text}</span>
+          <span dir="auto" className="truncate">{word.text}</span>
         </button>
       ))}
       <Button

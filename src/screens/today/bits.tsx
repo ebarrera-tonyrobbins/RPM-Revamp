@@ -17,7 +17,7 @@ import { useDraft } from "@/components/shared/use-draft";
 export function Face({ small, children, up = 0.35, actions, className = "", label }: { small?: ReactNode; children: ReactNode; up?: number; actions?: ReactNode; className?: string; label: string }) {
   return (
     <Lit up={up} aria-label={label} className={`flex min-h-[20rem] flex-col justify-end gap-3 p-6 pt-28 md:min-h-[17.5rem] md:p-9 md:pt-12 ${className}`}>
-      {small && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label md:max-w-[62%]">{small}</div>}
+      {small && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label wrap-anywhere md:max-w-[62%]">{small}</div>}
       <div className="flex flex-col gap-3 md:max-w-[62%]">{children}</div>
       {actions && <div className="mt-3 flex flex-wrap items-center gap-2 [&_.ui-button[data-variant=ghost]]:[--px:14px]">{actions}</div>}
     </Lit>

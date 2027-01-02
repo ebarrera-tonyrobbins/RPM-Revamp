@@ -75,11 +75,11 @@ export function HandoffFace({ handoff, more, early = true, onStay, onWhy }: { ha
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label wrap-anywhere">
         <span className="font-medium">{small}</span>
-        <span>{findCategory(data, block?.categoryId ?? null)?.name}</span>
+        <span dir="auto">{findCategory(data, block?.categoryId ?? null)?.name}</span>
       </div>
-      <h2 className={bigText(what)}>{what}</h2>
+      <h2 dir="auto" className={bigText(what)}>{what}</h2>
       {handoff.actionId && (
         <p className="text-label text-pretty wrap-anywhere">
           For:{" "}
@@ -91,7 +91,7 @@ export function HandoffFace({ handoff, more, early = true, onStay, onWhy }: { ha
       {onWhy ? (
         <InlineText label={`Why it matters, for ${name} too`} placeholder="Why does it matter?" value={handoff.why} onChange={onWhy} className="text-body md:text-title" />
       ) : (
-        handoff.why && <p className="text-body text-pretty wrap-anywhere line-clamp-4 md:text-title">{handoff.why}</p>
+        handoff.why && <p dir="auto" className="text-body text-pretty wrap-anywhere line-clamp-4 md:text-title">{handoff.why}</p>
       )}
       {asked ? (
         <>

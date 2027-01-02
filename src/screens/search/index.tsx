@@ -77,6 +77,7 @@ export function SearchDialog({ onClose }: SearchDialogProps) {
       <div className="flex shrink-0 items-center gap-3 border-b border-line pr-2 pl-5 md:pl-6">
         <Icon name="search" size={18} className="text-muted" />
         <input
+          dir="auto"
           id="search"
           role="combobox"
           aria-label="Search your plans, or ask how something works"

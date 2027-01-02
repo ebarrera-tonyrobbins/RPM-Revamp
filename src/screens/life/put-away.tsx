@@ -24,7 +24,7 @@ export function PutAway() {
               <li key={category.id} className={`life-${category.color} flex items-center gap-3 border-b border-line py-2`}>
                 <button type="button" onClick={() => ui.go(`/life/${category.id}`)} className="press -mx-2 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-control px-2 text-left text-body hover:bg-subtle">
                   <Dot />
-                  <span className="line-clamp-2 min-w-0 wrap-anywhere">{name}</span>
+                  <span dir="auto" className="line-clamp-2 min-w-0 wrap-anywhere">{name}</span>
                 </button>
                 {isBare(data, category) && (
                   <Button size="sm" variant="ghost" aria-label={`Delete ${name}`} onClick={() => update((draft) => remove(draft, category.id), `${name} is deleted`)}>

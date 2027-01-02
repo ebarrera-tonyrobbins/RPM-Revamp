@@ -221,7 +221,7 @@ export function TimeGrid({
 
 /** Hours most people sleep through, folded away until they're needed */
 const Fold = ({ label, icon, onClick }: { label: string; icon: "up" | "down"; onClick: () => void }) => (
-  <button type="button" onClick={onClick} aria-label={`Show ${label.toLowerCase()} hours`} className="press flex w-full cursor-pointer items-center gap-1 text-caption text-muted hover:text-ink" style={{ height: FOLD, paddingLeft: GUTTER + 8 }}>
+  <button type="button" onClick={onClick} aria-label={`Show ${label.toLowerCase()} hours`} className="press relative z-1 flex w-full cursor-pointer items-center gap-1 text-caption text-muted thumb:after:absolute thumb:after:-inset-y-1.5 thumb:after:inset-x-0 hover:text-ink" style={{ height: FOLD, paddingLeft: GUTTER + 8 }}>
     <Icon name={icon} size={12} />
     {label}
   </button>

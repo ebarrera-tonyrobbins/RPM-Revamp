@@ -129,7 +129,7 @@ test("roles, three to thrive and outcomes are filled in by keyboard", async ({ p
   expect(craft.roles.map((one) => one.text)).toEqual(["Lifelong student", "Guide", "Builder"]);
   expect(craft.thrive.map((one) => one.text)).toEqual(["Practice", "Feedback", "Rest"]);
   expect(craft.oneYear.map((one) => one.text)).toEqual(["Teach my first class"]);
-  await expect(field(page, "Outcome 1")).toHaveValue("Teach my first class");
+  await expect(field(page, "Outcome 1 in 90 days")).toHaveValue("Teach my first class");
 });
 
 test("an emptied line goes away, and Undo brings its words back", async ({ page }) => {

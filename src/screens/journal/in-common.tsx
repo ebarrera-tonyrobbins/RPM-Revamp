@@ -58,7 +58,7 @@ export function InCommon({ entries, onSee }: { entries: Entry[]; onSee: (entry: 
                   {from.slice(0, 4).map((entry) => (
                     <li key={entry.id}>
                       <button type="button" onClick={() => onSee(entry)} className="press -mx-2 min-h-11 cursor-pointer rounded-control px-2 py-1.5 text-left text-body text-pretty wrap-anywhere text-muted hover:bg-subtle hover:text-ink md:min-h-9">
-                        <span className="line-clamp-2">{entry.text}</span>
+                        <span dir="auto" className="line-clamp-2">{entry.text}</span>
                       </button>
                     </li>
                   ))}

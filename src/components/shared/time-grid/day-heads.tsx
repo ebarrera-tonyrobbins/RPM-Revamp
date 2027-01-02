@@ -80,7 +80,7 @@ export function DayHeads({ days, now, gutter, moves, onDay, onSlot, onLeave }: {
                   {loose.length - most + 1} more
                 </button>
               )}
-              {coming && <span className={`${colorOf(data, findBlock(data, coming.blockId)?.categoryId)} ${CHIP} opacity-60`}>{nameOfSlot(data, coming)}</span>}
+              {coming && <span className={`${colorOf(data, findBlock(data, coming.blockId)?.categoryId)} ${CHIP} opacity-60`} dir="auto">{nameOfSlot(data, coming)}</span>}
             </div>
           );
         })}

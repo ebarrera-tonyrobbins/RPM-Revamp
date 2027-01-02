@@ -65,7 +65,7 @@ export function Newest({ day, now, editing, onWrite }: { day: JournalDay; now: s
                 <Words text={text} />
               )}
             </h2>
-            {entry?.why && <p className="text-body text-pretty wrap-anywhere md:text-title">{entry.why}</p>}
+            {entry?.why && <p dir="auto" className="text-body text-pretty wrap-anywhere md:text-title">{entry.why}</p>}
           </>
         )}
       </Face>

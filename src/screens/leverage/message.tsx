@@ -46,7 +46,7 @@ export function Message({ title, message }: { title: string; message: ReturnType
       <div className="mt-2 rounded-control bg-page px-5 py-4">
         {/* Grows with the message, like every text that's changed where it's read */}
         <span className="inline-text text-body" data-value={message.text}>
-          <textarea aria-label={title} rows={1} value={message.text} onChange={(e) => message.write(e.target.value)} />
+          <textarea dir="auto" aria-label={title} rows={1} value={message.text} onChange={(e) => message.write(e.target.value)} />
         </span>
       </div>
     </section>

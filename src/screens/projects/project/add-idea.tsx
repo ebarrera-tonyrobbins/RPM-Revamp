@@ -41,6 +41,7 @@ export function AddIdea({ projectId, first }: { projectId: string; /** Nothing i
       >
         <Icon name="plus" className="text-muted" />
         <input
+          dir="auto"
           id={`project-idea-${projectId}`}
           aria-label="Add a thought"
           placeholder={first ? "One thought, then Enter" : "What else?"}

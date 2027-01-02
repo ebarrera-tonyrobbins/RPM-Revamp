@@ -12,7 +12,7 @@ export function Questions({ example }: { example: Example }) {
     { ask: "What do I really want?", text: example.words, look: "text-result font-medium tracking-tight line-clamp-4" },
     { ask: "Why is it a must?", text: example.why, look: "text-heading line-clamp-4" },
     { ask: "What could get me there?", text: example.lines?.map((line) => (
-        <span key={line.text} className="line-clamp-2 not-first:mt-0.5">
+        <span dir="auto" key={line.text} className="line-clamp-2 not-first:mt-0.5">
           {line.text}
         </span>
       )), look: "text-title" },
@@ -27,7 +27,7 @@ export function Questions({ example }: { example: Example }) {
               text && (
                 <div key={ask}>
                   <dt className="text-label">{ask}</dt>
-                  <dd className={`mt-1 text-pretty wrap-anywhere ${look}`}>{text}</dd>
+                  <dd dir="auto" className={`mt-1 text-pretty wrap-anywhere ${look}`}>{text}</dd>
                 </div>
               ),
           )}

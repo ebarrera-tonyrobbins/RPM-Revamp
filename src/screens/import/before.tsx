@@ -77,8 +77,8 @@ export function TakeOut({ record, onClose, onDone }: { record: ImportRecord; onC
           <ul className="mt-1">
             {touched.slice(0, SHOWN).map((thing) => (
               <li key={`${thing.kind}-${thing.id}`} className="border-b border-line py-2.5">
-                <p className="line-clamp-2 text-body wrap-anywhere">{thing.name}</p>
-                <p className="text-label text-muted">{thing.why}</p>
+                <p dir="auto" className="line-clamp-2 text-body wrap-anywhere">{thing.name}</p>
+                <p dir="auto" className="text-label text-muted">{thing.why}</p>
               </li>
             ))}
           </ul>

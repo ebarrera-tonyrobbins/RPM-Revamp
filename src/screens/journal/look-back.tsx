@@ -103,7 +103,7 @@ export function LookBack({ span: spanId, part }: { span: string; part: string })
               <h2 className="flex flex-wrap items-center gap-x-3 text-label text-muted">
                 The life you want here <CategoryLabel id={part} />
               </h2>
-              <p className="mt-1 max-w-prose whitespace-pre-line text-heading text-pretty wrap-anywhere">{category.vision}</p>
+              <p dir="auto" className="mt-1 max-w-prose whitespace-pre-line text-heading text-pretty wrap-anywhere">{category.vision}</p>
             </section>
           )}
           {few ? (
@@ -162,14 +162,14 @@ function Opening({ entry, when, onSee }: { entry: Entry; when: string; onSee: ()
     <div className={colorOf(data, entry.categoryId)}>
       <Lit up={1} aria-label={entry.text} className="flex min-h-[30rem] flex-col justify-end gap-4 p-6 pt-36 md:min-h-[33rem] md:justify-center md:p-12">
         <h2 className={`md:max-w-[62%] ${entry.text.length <= 90 ? "text-display font-medium tracking-tight text-balance wrap-anywhere" : bigText(entry.text)}`}>
-          <button type="button" onClick={onSee} className="line-clamp-10 cursor-pointer text-left">
+          <button type="button" dir="auto" onClick={onSee} className="line-clamp-10 w-full cursor-pointer text-start">
             {entry.text}
           </button>
         </h2>
-        {entry.why && <p className="text-title text-pretty wrap-anywhere md:max-w-[62%]">{entry.why}</p>}
+        {entry.why && <p dir="auto" className="text-title text-pretty wrap-anywhere md:max-w-[62%]">{entry.why}</p>}
         <p className="flex flex-wrap gap-x-3 text-label md:max-w-[62%]">
           <span className="font-medium">{when}</span>
-          <span>{findCategory(data, entry.categoryId)?.name}</span>
+          <span dir="auto">{findCategory(data, entry.categoryId)?.name}</span>
         </p>
       </Lit>
     </div>
@@ -179,7 +179,7 @@ function Opening({ entry, when, onSee }: { entry: Entry; when: string; onSee: ()
 function Month({ chapter, most, now, named, onSee }: { chapter: Chapter; most: number; now: string; named: boolean; onSee: (entry: Entry) => void }) {
   return (
     <section aria-label={chapter.name} className="mt-24 md:mt-32">
-      <h2 className="text-label text-muted">{chapter.name}</h2>
+      <h2 dir="auto" className="text-label text-muted">{chapter.name}</h2>
       <ul className="mt-5 flex flex-col gap-12 md:gap-16">
         {chapter.big.map((entry, i) => (
           <Large key={entry.id} entry={entry} when={dateOf(entry.day, now, false)} aside={i % 2 === 1} named={named} onSee={() => onSee(entry)} />
@@ -218,7 +218,7 @@ function Large({ entry, when, aside, named, opens, onSee }: { /** Opens its year
       <Press onPress={onSee} label={`Open${opens ? ` ${opens}` : ""}: ${entry.text}`}>
         <Words text={opens ? shortened(entry.text, 200) : entry.text} className={`${size} font-medium tracking-tight ${entry.kind === "moment" ? "text-life-ink" : ""}`} />
       </Press>
-      {entry.why && <p className="mt-2 text-title text-pretty wrap-anywhere text-muted">{entry.why}</p>}
+      {entry.why && <p dir="auto" className="mt-2 text-title text-pretty wrap-anywhere text-muted">{entry.why}</p>}
       <p className="mt-3 flex flex-wrap items-center gap-x-3 text-caption text-muted">
         <span>{when}</span>
         {named && <CategoryLabel id={entry.categoryId} />}

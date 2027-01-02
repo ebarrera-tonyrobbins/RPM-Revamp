@@ -45,7 +45,7 @@ export function Plans() {
           <li key={plan.id} className="flex items-start gap-2 border-b border-line py-3">
             <button type="button" onClick={() => setLooking({ id: plan.id, rename: false })} className="press -mx-2 min-w-0 flex-1 cursor-pointer rounded-control px-2 py-1 text-left hover:bg-subtle">
               <span className="line-clamp-3 text-body font-medium text-pretty wrap-anywhere">{nameOf(plan)}</span>
-              {plan.purpose && <span className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-muted">{plan.purpose}</span>}
+              {plan.purpose && <span dir="auto" className="mt-0.5 line-clamp-3 text-label text-pretty wrap-anywhere text-muted">{plan.purpose}</span>}
               <span className="mt-1.5 block text-caption text-muted">{many(plan.results.length, "Result")}</span>
             </button>
             <Button size="sm" variant="secondary" aria-label={`Use ${nameOf(plan)} again`} onClick={() => use(plan)}>
@@ -104,7 +104,7 @@ function PlanSheet({ plan, rename, onClose }: { plan: SavedPlan; rename: boolean
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <Lit up={0.6} className="rounded-none px-5 pt-20 pb-7 md:px-10 md:pt-10 md:pb-10">
           <div className="md:max-w-[62%]">
-            <p className="text-label">{category?.name || "A plan that worked"}</p>
+            <p dir="auto" className="text-label">{category?.name || "A plan that worked"}</p>
             <h2 className={`mt-2 ${plan.name.length > 90 ? "text-heading" : "text-result"} font-medium tracking-tight text-pretty`}>
               <InlineText id="plan-name" label="Name of this plan" placeholder="Name this plan" value={plan.name} onChange={(name) => edit({ name }, "name")} />
             </h2>
@@ -120,7 +120,7 @@ function PlanSheet({ plan, rename, onClose }: { plan: SavedPlan; rename: boolean
             {plan.results.map((one, i) => (
               <li key={i} className="border-b border-line py-4 last:border-0">
                 <h3 className="flex items-start gap-2 text-body font-medium text-pretty wrap-anywhere">
-                  <span className="min-w-0">{one.result}</span>
+                  <span dir="auto" className="min-w-0">{one.result}</span>
                   {one.must && (
                     <span className="mt-1 text-must">
                       <span className="sr-only">A must</span>
@@ -128,11 +128,11 @@ function PlanSheet({ plan, rename, onClose }: { plan: SavedPlan; rename: boolean
                     </span>
                   )}
                 </h3>
-                {one.purpose && <p className="mt-0.5 text-label text-pretty wrap-anywhere text-muted">{one.purpose}</p>}
+                {one.purpose && <p dir="auto" className="mt-0.5 text-label text-pretty wrap-anywhere text-muted">{one.purpose}</p>}
                 {one.actions.length > 0 && (
                   <ul aria-label="Actions" className="mt-3 flex flex-col gap-1.5 pl-5 text-label text-muted">
                     {one.actions.map((action, n) => (
-                      <li key={n} className={`text-pretty wrap-anywhere ${action.must ? "text-ink" : ""}`}>
+                      <li dir="auto" key={n} className={`text-pretty wrap-anywhere ${action.must ? "text-ink" : ""}`}>
                         {action.text}
                       </li>
                     ))}

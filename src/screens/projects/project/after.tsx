@@ -54,7 +54,7 @@ export function After({ project }: { project: Project }) {
           <SectionTitle>{many(thoughts.length, "thought")} you didn&apos;t need</SectionTitle>
           <ul className="mt-2 flex flex-col gap-1.5 text-body text-muted">
             {thoughts.slice(0, 8).map((thought) => (
-              <li key={thought.id} className="line-clamp-2 wrap-anywhere">
+              <li dir="auto" key={thought.id} className="line-clamp-2 wrap-anywhere">
                 {thought.text}
               </li>
             ))}

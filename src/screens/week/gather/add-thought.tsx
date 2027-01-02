@@ -24,6 +24,7 @@ export function AddThought({ first }: { /** Nothing is captured yet */ first: bo
     >
       <Icon name="plus" className="text-muted" />
       <input
+        dir="auto"
         aria-label="Add a thought"
         placeholder={first ? "What's on your mind?" : "What else is on your mind?"}
         value={text}

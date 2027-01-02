@@ -45,6 +45,8 @@
   /* RPM only */
   --rpm-page: #f6f5f2;
   --rpm-must: #a46f00;
+  /* The edge of a field: 3 to 1 on the page and on a surface */
+  --rpm-field: #8f8b84;
   --rpm-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Type scale: phone sizes first, desktop sizes below */
@@ -106,6 +108,7 @@
 
   --rpm-page: #131211;
   --rpm-must: #e0ae4c;
+  --rpm-field: #767169;
 }
 
 /*

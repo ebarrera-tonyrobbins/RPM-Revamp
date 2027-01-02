@@ -85,8 +85,8 @@ export function Wins({ category }: { category: Category }) {
 function Thing({ title, why, note, onOpen }: { title: string; why?: string; note: string; onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen} className="press -m-2 block w-[calc(100%+1rem)] cursor-pointer rounded-control p-2 text-left hover:bg-subtle">
-      <span className={`block text-body text-pretty wrap-anywhere ${why === undefined ? "" : "font-medium"}`}>{title}</span>
-      {why !== undefined && <span className="mt-0.5 block text-label text-pretty wrap-anywhere text-muted">{why || "Why is it a must? Open it and say so."}</span>}
+      <span dir="auto" className={`block text-body text-pretty wrap-anywhere ${why === undefined ? "" : "font-medium"}`}>{title}</span>
+      {why !== undefined && <span dir="auto" className="mt-0.5 block text-label text-pretty wrap-anywhere text-muted">{why || "Why is it a must? Open it and say so."}</span>}
       {note && <span className={`block text-caption text-muted ${why === undefined ? "mt-0.5" : "mt-1.5"}`}>{note}</span>}
     </button>
   );

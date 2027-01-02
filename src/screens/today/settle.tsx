@@ -58,7 +58,7 @@ export function Settle({ day, goes, onGo }: { day: Day; goes: Record<string, Day
           <ul>
             {thoughts.map((thought) => (
               <li key={thought.id} className="flex items-center gap-3 border-b border-line py-1 last:border-0">
-                <span className="min-w-0 flex-1 py-1.5 text-pretty wrap-anywhere">{thought.text}</span>
+                <span dir="auto" className="min-w-0 flex-1 py-1.5 text-pretty wrap-anywhere">{thought.text}</span>
                 <DropdownMenu
                   align="end"
                   items={[
@@ -95,8 +95,8 @@ function Left({ block, actions, day, to, onGo }: { block: Block; actions: Action
   );
   return (
     <li className={`${colorOf(data, block.categoryId)} border-b border-line py-5 last:border-0`}>
-      <p className="text-title font-medium text-pretty wrap-anywhere">{name}</p>
-      <p className="mt-0.5 text-label text-pretty wrap-anywhere text-muted">{block.purpose}</p>
+      <p dir="auto" className="text-title font-medium text-pretty wrap-anywhere">{name}</p>
+      <p dir="auto" className="mt-0.5 text-label text-pretty wrap-anywhere text-muted">{block.purpose}</p>
       {block.achievedOn ? (
         <div className="settle mt-2.5 flex flex-wrap items-center gap-2">
           <p className="flex min-h-11 items-center gap-1.5 pr-2 text-label font-medium text-life-ink md:min-h-9">
@@ -146,7 +146,7 @@ function ActionLine({ block, action }: { block: Block; action: Action }) {
   return (
     <li className="flex items-center gap-2.5">
       <Checkbox aria-label={`Done: ${action.text}`} checked={status === "done"} onChange={() => set(status === "done" ? "open" : "done")} />
-      <span className={`min-w-0 flex-1 py-1.5 text-label wrap-anywhere ${status === "done" || status === "notNeeded" ? "text-muted" : ""} ${status === "done" ? "line-through decoration-1" : ""}`}>{action.text}</span>
+      <span dir="auto" className={`min-w-0 flex-1 py-1.5 text-label wrap-anywhere ${status === "done" || status === "notNeeded" ? "text-muted" : ""} ${status === "done" ? "line-through decoration-1" : ""}`}>{action.text}</span>
       <DropdownMenu
         align="end"
         title={action.text}
