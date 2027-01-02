@@ -78,6 +78,9 @@ Styles are Tailwind with our tokens: `text-display result heading title body lab
 - This repo is public. No keys, no private details, no affectUI Pro code. Invented people only.
 - Start your app with `npm run dev -- -p <your port>` in the background. Stop only what you started.
 - See your work: `PORT=<port> node tests/look.mjs <folder outside the repo> "/today" "/today?result=kids@result"`, then open the pictures. Also `THEME=dark`, `DATA=empty`, `WIDTHS=768,320`. For states behind a click, write a short Playwright script.
+- To try it on a real phone, run `npm run dev:phone` and open this computer's address on the same wifi. AI is off there.
+- Anything typed in a line uses `useDraft` from `@/components/shared/use-draft`, and a button that ends a step takes it with `takeDraft`.
+- A new field in the data also goes into `src/lib/data/mend.ts`, which checks what was saved.
 - Check: `npm run types`, `npm run lint`, `PORT=<port> npx playwright test tests/<area>.spec.ts`. Tests go in `tests/<area>.spec.ts` with the helpers in `tests/helpers.ts`, and run at desktop and phone size.
 - Tests start at 10 in the morning, whatever the real time is. `AT=21:00 npx playwright test` tries another hour. A test that opens a Result on its own uses `/learn?result=<id>`, so no second button with the same name sits behind it.
 - Look at every screen you made, at desktop and phone size, in light and dark. Ask: would a demanding designer be proud of this? Fix it, and look again. Most first versions have too many boxes, too many buttons and too much small text.

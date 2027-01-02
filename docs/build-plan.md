@@ -42,7 +42,7 @@ One working draft of the whole product, on branch `build/full-draft`. Started Ja
 | 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | built with the first structure and reviewed. Esteban hasn't chosen yet |
 | 4 | Life and proof | My Life, Projects, Leverage, Journal | done |
 | 5 | AI | Server route, every step with a by-hand version | built, never tried with the real Claude because there's no key yet |
-| 6 | Around it | Import, settings, Learn RPM, search | works, in review |
+| 6 | Around it | Import, settings, Learn RPM, search | done, with invented files only |
 | 7 | Polish | Motion, dark mode, accessibility, empty, error, offline, back after a month | started |
 
 ## The first visit: three structures
@@ -76,6 +76,14 @@ Ours, so they're easy to change:
 - The app refuses a sixth top Result. Search remembers the last 12 things opened, in this browser only.
 - Settings says what each one changes. In Light coaching an answer goes away once it's been read. Reminders are a calendar file the person adds themselves.
 - Taking a Result out of a week sends its Block Time to wait for a new day.
+- The app guesses a Result's part of life from its words. A Result made from captured thoughts needs one before it joins the week.
+- Words still sitting in a line are kept: the big button that ends a step picks them up.
+- On the first visit, "Keep going" stops once at the why if it's empty.
+- In the look back, "I got it" dates the win to the last day the Result had time. "That time didn't happen" only talks about hours, never about the person.
+- "Same hours as last week" gives every Result the hours it had. An hour that's taken by now stays open on that day.
+- While planning, common parts of life are offered when someone has fewer than four. The ones their thoughts sound like come first.
+- Without any hours, the plan ends with "You know what you want" and offers the first Result its first hour.
+- The light takes the color of the newest win or the top Result. Dusk blue is for the whole life.
 
 ## How the AI works
 
@@ -85,9 +93,18 @@ Ours, so they're easy to change:
 - **What it does:** tells thoughts apart in a long rant, suggests groups and names, notices when a Result sounds like a task, asks for the why, offers words and actions, finds what fits on a rough day, and looks for what good moments have in common.
 - **Nothing counts until the person picks it.** It never schedules, sends or shares, and it may not quote Tony.
 - **Everything works without it.** When it's off, slow or wrong, the built-in rules and questions do the job. Full days and quiet categories are always plain rules.
-- **Only on the computer it runs on.** The address `/api/ai` answers on localhost only, so a phone on the same wifi gets the simple rules. It has a limit per minute and per day.
+- **Only on the computer it runs on.** `npm run dev` only answers this computer. `npm run dev:phone` also answers other devices on the same wifi, and turns AI off. There is a limit per minute and per day.
+- **What it reads once it's on:** besides what someone asks it about, long captured thoughts and the Results they reached.
 - **To turn it on:** put `ANTHROPIC_API_KEY=` and the key in a file named `.env.local` in this folder, and start the app again. Every use costs money on that key.
 - **Model:** Claude Opus 5.6, which keeps what's sent for 30 days under Anthropic's rules. If it declines to answer, another Claude model may step in.
+
+## When something goes wrong
+
+- **The browser can't save.** A line says so, with a button to download everything. Another tab can't overwrite what isn't saved yet.
+- **The saved data is damaged.** Only the damaged part is left out, and Settings offers the file as it was. If nothing can be read, the app says so and changes nothing.
+- **A screen breaks.** A short page offers to try again, go to Today or download a copy.
+- **No connection.** The finished app keeps its own pages on the device and opens without one. The development version doesn't, on purpose. Check it with `tests/offline.mjs`. A project made without a connection opens once there is one again.
+- **Before real people use it:** the browser has room for about 5 MB. A real database, or the browser's bigger storage, comes before launch.
 
 ## Open questions and their defaults
 
@@ -121,3 +138,4 @@ Each default is one value in `src/lib/product-choices.ts`.
 - **January 2, 2027:** AI built, off by default and only on this computer. It's tested with a stand-in, not with the real Claude. Settings, account and calendar pages merged. Stage 4's review found 24 things. The ones about hand-offs, Today and This Week are fixed. My Life, Projects and Journal are being fixed on a branch. Import and Learn RPM with search are being built.
 - **January 2, 2027:** Bringing in old plans merged, with the same file for a full copy out and back in. Tested with invented files only, since there is no real export yet. What we need from the RPM team is at the end of [import-format.md](import-format.md#what-we-need-from-the-rpm-team).
 - **January 2, 2027:** Learn RPM, search and four guided tours merged, and the fixes to My Life, Projects and Journal. Stage 4 is done. [Pictures](pictures/life-and-proof.jpg). Every part now exists ([pictures](pictures/settings-import-learn.jpg)), and two new reviewers are going through the whole product: one against the course, one for access and odd conditions. Tests now start at 10 in the morning whatever the real time is, since some only passed in the evening. `AT=21:00` tries another hour.
+- **January 2, 2027:** The two reviews of the whole product are in. The first found three serious problems, all fixed: words left in a line got lost, Results joined the week without a part of life, and Settings didn't say everything AI reads. The weekly plan got a second look. The second review found that the app handled a full browser, damaged data and no connection badly. That's fixed and tested. Readability and touch sizes are being fixed on a branch.
