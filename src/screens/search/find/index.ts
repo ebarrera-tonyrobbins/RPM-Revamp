@@ -73,6 +73,6 @@ export function atHand({ index, data, now }: Finder, lately: string[]): Part[] {
   return [
     { label: "Opened lately", mixed: true, things: recent },
     { label: "This week's top Results", things: recent.length > 3 ? [] : top },
-    { label: "Places", things: places },
+    { label: recent.length || top.length ? "Places" : "Good places to start", things: places },
   ].filter((part) => part.things.length);
 }

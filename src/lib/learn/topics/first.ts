@@ -53,7 +53,7 @@ export const FIRST: Part[] = [
       {
         id: "plan",
         title: "Many ways there, a few that matter most",
-        answer: "The plan is a menu. Star the few actions that do most of the work.",
+        answer: "A Massive Action Plan is a menu. Star the few actions that do most of the work.",
         text: [
           "If running is your only way to lose weight, a sore knee ends the plan. If you have ten ways, you take another one. That's why it's called a Massive Action Plan: write down everything that could get you there.",
           "It's a menu, so nobody has to eat all of it. When you have the Result, you're done, whatever is still on the list.",

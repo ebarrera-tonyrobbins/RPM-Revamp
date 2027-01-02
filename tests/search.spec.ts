@@ -166,6 +166,28 @@ test("goes to a day, and to a thing in its place", async ({ page }) => {
   await expect(page.getByRole("group", { name: "Opened lately" })).toContainText("Memory maker");
 });
 
+test("everything opens in its own place, and the eye lands on it", async ({ page }) => {
+  const data = sampleData();
+  data.thoughts.push(newThought("Learn to juggle", { resting: true }));
+  data.plans.push({ id: "p", name: "The offsite everyone loved", purpose: "", categoryId: "team", results: [{ result: "A place by the sea", purpose: "", must: true, actions: [] }], createdOn: today() });
+  await open(page, "/journal", data);
+  const spot = (words: string) => page.locator(":focus").filter({ hasText: words }).or(page.locator(`:focus[aria-label*="${words}"]`)).first();
+  const to = async (typed: string, url: RegExp, words: string) => {
+    await page.keyboard.press("/");
+    await page.keyboard.type(typed);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(url);
+    await expect(spot(words)).toBeInViewport();
+  };
+  await to("leadership course", /\/journal\?day=/, "Finished the leadership course");
+  await to("garage", /\/week$/, "Clean out the garage");
+  await to("juggle", /\/week$/, "Learn to juggle");
+  await to("chapter a night", /\/today\?day=/, "Read one chapter a night");
+  await to("offsite", /\/projects$/, "The offsite everyone loved");
+  await to("dana", /\/leverage$/, "Dana");
+  await to("harbor", /\/week\/calendar\?view=day/, "Visit the Harbor Room");
+});
+
 test("nothing found: it says so, keeps the words, and can undo", async ({ page }) => {
   await open(page, "/today");
   await page.keyboard.press("/");

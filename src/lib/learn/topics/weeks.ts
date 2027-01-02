@@ -52,7 +52,7 @@ export const WEEKS: Part[] = [
       {
         id: "block-time",
         title: "Time for a Result",
-        answer: "Keep an hour for what you want, and choose the action when you get there.",
+        answer: "Block Time keeps an hour for what you want. You choose the action when you get there.",
         text: [
           "“Call three clients at ten” breaks as soon as the first one doesn't answer. “Ten to eleven is for happy clients” doesn't. You're there for the Result, so you do whatever moves it most.",
           "That's Block Time: an hour or two that belongs to one Result. If something gets in the way, you move it. It never just disappears, because what it's for hasn't.",

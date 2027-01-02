@@ -212,7 +212,7 @@ const musts: TourPlan = {
   end: "A few stars, and a bad day still moves you closer.",
 };
 
-const cut = (text: string) => (text.length > 42 ? `${text.slice(0, 40).trim()}…` : text);
+const cut = (text: string) => (text.length > 32 ? `${text.slice(0, 30).trim()}…` : text);
 
 export const TOURS = [week, thrive, result, musts];
 export const findTour = (id: string) => TOURS.find((tour) => tour.id === id);

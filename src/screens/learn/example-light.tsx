@@ -29,10 +29,10 @@ export function ExampleLight({ example: fresh }: { example: Example }) {
             <ul className="mt-5 flex flex-col gap-2.5">
               {lines.map((line) => (
                 <li key={line.text} className="flex gap-2.5">
-                  {line.star && (
-                    <span className="mt-1">
-                      <Star filled />
-                      <span className="sr-only">A must:</span>
+                  {lines.some((one) => one.star) && (
+                    <span className="mt-1 w-4 shrink-0">
+                      {line.star && <Star filled />}
+                      {line.star && <span className="sr-only">A must:</span>}
                     </span>
                   )}
                   <span className="min-w-0">
