@@ -38,6 +38,7 @@ export function Choose({ file, over }: { file: Open; over: boolean }) {
       <div role={trouble && !over && !reading ? "alert" : undefined}>
         <Light
           label="Your file"
+          news={Boolean(trouble) && !reading}
           up={over ? 1 : reading ? 0.7 : 0.35}
           title={over ? "Let go, and we'll look inside." : reading ? "Reading your file…" : (trouble?.title ?? "Your plans come with you.")}
           actions={
@@ -62,7 +63,7 @@ export function Choose({ file, over }: { file: Open; over: boolean }) {
           className="settle mt-8 flex flex-col items-start gap-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (text.trim()) void file.paste(text);
+            if (text.trim()) void file.paste(text, () => setText(""));
           }}
         >
           <TextArea
@@ -73,7 +74,7 @@ export function Choose({ file, over }: { file: Open; over: boolean }) {
             maxRows={12}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            onSubmitShortcut={(value) => value.trim() && void file.paste(value)}
+            onSubmitShortcut={(value) => value.trim() && void file.paste(value, () => setText(""))}
           />
           <div className="flex gap-2">
             <Button type="submit" variant="secondary" disabled={!text.trim() || reading}>

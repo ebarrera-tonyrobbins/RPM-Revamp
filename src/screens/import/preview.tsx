@@ -50,6 +50,7 @@ export function Preview({ seen, source, less, room, onOther, onBring }: { seen: 
     <>
       <Light
         label="What's in your file"
+        news
         up={something ? 0.7 : 0.35}
         above={source}
         title={title}

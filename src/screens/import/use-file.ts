@@ -35,12 +35,16 @@ export function useFile(data: Data) {
   const show = (text: string, source: string) => {
     const now = getData();
     const found = readText(text, source);
-    if (isTrouble(found) || !now) return setTrouble(isTrouble(found) ? found : null);
+    if (isTrouble(found) || !now) {
+      setTrouble(isTrouble(found) ? found : null);
+      return false;
+    }
     const sorted = sortOut(now, found);
     const next = { text, source, found, ...whatFits(sorted, usualChoices(sorted), now) };
     setTrouble(null);
     setLook(next);
     window.scrollTo({ top: 0, behavior: "instant" });
+    return true;
   };
   /** Lets the page say that it's reading before the work starts */
   const busy = async (work: () => Promise<void> | void) => {
@@ -59,7 +63,8 @@ export function useFile(data: Data) {
       if ("title" in read) setTrouble(read);
       else show(read.text, file.name);
     });
-  const paste = (text: string) => busy(() => show(text, "Pasted text"));
+  /** onGood: it could be read, so the words don't have to wait in their box any longer */
+  const paste = (text: string, onGood?: () => void) => busy(() => void (show(text, "Pasted text") && onGood?.()));
 
   const sorted = useMemo(() => look && sortOut(data, look.found), [data, look]);
   const next = useMemo(() => look && sorted && bringIn(sorted, look.choices, look.source), [look, sorted]);
