@@ -132,6 +132,7 @@ test("a new Result in the time sheet is still there after Escape", async ({ page
 });
 
 test("words for today are still there after midnight", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(`${today()}T09:00:00`));
   await open(page, "/today", { ...sampleData(), days: {} });
   await page.evaluate((day) => sessionStorage.setItem(`rpm-draft-result-${day}`, "Half a thought"), addDays(today(), -1));
   await page.reload();
