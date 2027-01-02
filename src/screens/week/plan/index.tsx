@@ -81,8 +81,13 @@ function Plan({ week }: { week: Day }) {
               <>
                 <header className="pt-6 pb-6 md:pt-8">
                   {parts.filter((one) => one.stage === part.stage).length > 1 && <p className="mb-1 text-label text-muted">{part.stage}</p>}
-                  <h2 id={titleId} tabIndex={-1} className="flex items-center gap-1.5 text-result font-medium tracking-tight text-pretty outline-none">
-                    {part.title(week)} {part.tip && <Tip id={part.tip} />}
+                  <h2 id={titleId} tabIndex={-1} className="text-result font-medium tracking-tight text-pretty outline-none">
+                    {part.title(week)}{" "}
+                    {part.tip && (
+                      <span className="inline-flex align-middle">
+                        <Tip id={part.tip} />
+                      </span>
+                    )}
                   </h2>
                   {part.sub?.(week, data) && <p className="mt-2 max-w-[38rem] text-body text-pretty text-muted">{part.sub(week, data)}</p>}
                 </header>
