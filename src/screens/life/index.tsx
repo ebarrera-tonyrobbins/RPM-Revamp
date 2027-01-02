@@ -38,6 +38,8 @@ export function LifeScreen() {
     <Page title="My Life">
       <div ref={box} className="flex flex-col gap-12 md:gap-14">
         <VisionLight
+          id=""
+          of="life"
           label="My vision and purpose"
           above={
             <div className="mb-24 flex items-center gap-1 text-label md:mb-4">

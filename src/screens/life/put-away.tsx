@@ -5,7 +5,8 @@ import { useUi } from "@/components/shared/ui-context";
 import { Button } from "@/components/ui/button";
 import { update, useData } from "@/lib/data/store";
 import { Fold } from "@/components/shared/fold";
-import { edit, isBare, nameOfPart, remove } from "./parts";
+import { bringBack } from "./changes";
+import { isBare, nameOfPart, remove } from "./parts";
 
 /** Parts of life that aren't in use now. Everything in them is still there. */
 export function PutAway() {
@@ -30,7 +31,7 @@ export function PutAway() {
                     Delete
                   </Button>
                 )}
-                <Button size="sm" variant="secondary" aria-label={`Bring back ${name}`} onClick={() => update((draft) => edit(draft, category.id, { archived: false }), `${name} is back`)}>
+                <Button size="sm" variant="secondary" aria-label={`Bring back ${name}`} onClick={() => update((draft) => bringBack(draft, category.id), `${name} is back`)}>
                   Bring back
                 </Button>
               </li>

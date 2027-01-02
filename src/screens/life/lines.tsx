@@ -10,7 +10,7 @@ import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-me
 import { IconButton } from "@/components/ui/icon-button";
 import { newId } from "@/lib/data/make";
 import { quietly, update } from "@/lib/data/store";
-import type { Category, Item } from "@/lib/data/types";
+import type { Category, Item, Outcome } from "@/lib/data/types";
 import { edit } from "./parts";
 
 export type ListPart = "roles" | "thrive" | "resources" | "oneYear" | "ninetyDays";
@@ -31,6 +31,7 @@ export function Lines({
   className,
   more,
   under,
+  typed,
 }: {
   category: Category;
   part: ListPart;
@@ -46,15 +47,17 @@ export function Lines({
   flow?: boolean;
   className: string;
   /** Extra things one line can do */
-  more?: (item: Item) => DropdownMenuItem[];
+  more?: (item: Outcome) => DropdownMenuItem[];
   /** A quiet note under one line */
-  under?: (item: Item) => ReactNode;
+  under?: (item: Outcome) => ReactNode;
+  /** What else one line should remember when its words change */
+  typed?: (item: Outcome) => Partial<Outcome>;
 }) {
   const uid = useId();
   const box = useRef<HTMLElement>(null);
   const before = useRef("");
   const [blank, setBlank] = useState<{ id: string; at: number } | null>(null);
-  const items = category[part];
+  const items: Outcome[] = category[part];
   const fresh = blank && !items.some((item) => item.id === blank.id);
   const shown = fresh ? items.toSpliced(blank.at, 0, { id: blank.id, text: "" }) : items;
   const room = most === undefined || items.length < most;
@@ -68,7 +71,7 @@ export function Lines({
   };
   const type = (item: Item, text: string) =>
     write(
-      shown.map((other) => (other.id === item.id ? { ...other, text } : other)),
+      shown.map((other) => (other.id === item.id ? { ...other, ...typed?.(item), text } : other)),
       { merge: `${part}-${item.id}` },
     );
   const drop = (item: Item, text = item.text) => {
@@ -156,7 +159,7 @@ export function Lines({
               </span>
               {numbered && <span className="w-5 shrink-0 py-2 text-heading text-life-ink tabular-nums">{i + 1}</span>}
               <div className="min-w-0 flex-1 py-1.5">
-                {words(item, i, className)}
+                {words(item, i, `${className} ${item.gotOn ? "text-muted" : ""}`)}
                 {under?.(item)}
               </div>
               <DropdownMenu

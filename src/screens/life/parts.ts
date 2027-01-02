@@ -1,6 +1,6 @@
 import { blocksInWeek, categoriesOf, findCategory, nextColor, openBlocks, weekPlan } from "@/lib/data/select";
 import { newCategory } from "@/lib/data/make";
-import type { Block, Category, Data, Day, LifeColor } from "@/lib/data/types";
+import type { Block, Category, Data, Day, LifeColor, Outcome } from "@/lib/data/types";
 import { addDays } from "@/lib/dates";
 
 export type Area = Category["area"];
@@ -20,12 +20,13 @@ export function aliveIn(data: Data, category: Category, now: Day): Alive | null 
     .filter((block) => block.categoryId === category.id && !block.achievedOn)
     .sort((a, b) => Number(first.includes(b.id)) - Number(first.includes(a.id)));
   const open = week.length ? week : openIn(data, category.id);
-  if (week.length || (open.length && !category.ninetyDays.length)) {
+  if (week.length || (open.length && !category.ninetyDays.some((one) => !one.gotOn))) {
     const [block] = open;
     return { when: week.length ? "This week" : "Waiting for a week", text: block.result.trim() || "A Result without a name yet", why: block.purpose, blockId: block.id, more: open.length - 1 };
   }
-  const soon = category.ninetyDays.find((one) => one.text.trim());
-  const later = category.oneYear.find((one) => one.text.trim());
+  const ahead = (one: Outcome) => one.text.trim() && !one.gotOn;
+  const soon = category.ninetyDays.find(ahead);
+  const later = category.oneYear.find(ahead);
   if (!soon && !later) return null;
   return { when: soon ? "In 90 days" : "In a year", text: (soon ?? later)!.text, more: 0 };
 }

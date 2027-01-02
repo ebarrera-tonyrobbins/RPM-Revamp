@@ -7,9 +7,11 @@ import type { Drag } from "@/components/shared/use-drag";
 import { useToday } from "@/components/shared/use-now";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
-import { update, useData } from "@/lib/data/store";
+import { useData } from "@/lib/data/store";
 import type { Category } from "@/lib/data/types";
-import { aliveIn, edit, isBare, nameOfPart, quietLately, remove } from "./parts";
+import { usePartActions } from "./part-actions";
+import { aliveIn, nameOfPart, quietLately } from "./parts";
+import { Twin } from "./twin";
 
 /** One part of life in its own color. The colors run into each other, because it's one life. */
 export function Band({ id, color, drag, grip, children }: { id: string; color: string; drag?: Drag | null; grip?: object; children: ReactNode }) {
@@ -33,6 +35,7 @@ export function Part({ category, at, of, onPlace, onRename }: { category: Catego
   const name = nameOfPart(category);
   const line = category.vision.trim() || category.purpose.trim();
   const alive = aliveIn(data, category, now);
+  const { items, dialog } = usePartActions(category);
   const other = category.area === "Personal" ? "Professional" : "Personal";
   const keys = (e: KeyboardEvent) => {
     const to = e.key === "ArrowUp" ? at - 1 : e.key === "ArrowDown" ? at + 1 : -1;
@@ -51,6 +54,7 @@ export function Part({ category, at, of, onPlace, onRename }: { category: Catego
           </button>
         </h3>
         <p className={`mt-2 line-clamp-4 text-title text-pretty wrap-anywhere ${line ? "" : "text-ink/75"}`}>{line || "What do I want it to look like?"}</p>
+        <Twin category={category} className="relative mt-3" />
       </div>
       <div className="min-w-0 md:pt-2 md:pr-8">
         {alive && (
@@ -78,12 +82,11 @@ export function Part({ category, at, of, onPlace, onRename }: { category: Catego
             { label: "Move up", divider: true, disabled: at === 0, onSelect: () => onPlace(at - 1) },
             { label: "Move down", disabled: at === of - 1, onSelect: () => onPlace(at + 1) },
             { label: `Move to ${other}`, onSelect: () => onPlace(Infinity, other) },
-            isBare(data, category)
-              ? { label: "Delete", danger: true, divider: true, onSelect: () => update((draft) => remove(draft, category.id), `${name} is deleted`) }
-              : { label: "Put it away", description: "Nothing in it is lost", divider: true, onSelect: () => update((draft) => edit(draft, category.id, { archived: true }), `${name} is put away`) },
+            ...items,
           ]}
           trigger={({ triggerProps }) => <IconButton size="sm" {...triggerProps} label={`More for ${name}`} title="More" icon={<Icon name="more" />} />}
         />
+        {dialog}
       </div>
     </>
   );
