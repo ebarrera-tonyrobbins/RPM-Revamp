@@ -12,7 +12,7 @@ import { blocksOn, colorOf, dayPlan } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Day, Win } from "@/lib/data/types";
 import { inSentence, today } from "@/lib/dates";
-import { Ask } from "./bits";
+import { Ask, Pill } from "./bits";
 import { capital, closeDay } from "./day";
 import { Moment } from "./moment";
 import { Settle } from "./settle";
@@ -90,6 +90,7 @@ export function CloseDay({ day, onClose }: CloseDayProps) {
               <WinLine key={win.id} win={win} />
             ))}
           </ul>
+          <Finished day={day} />
           <Who day={day} value={plan.who ?? ""} onChange={(text) => write("who", text)} />
           <div className="mt-6">
             <h3 className="text-label text-muted">What did you learn?</h3>
@@ -134,6 +135,29 @@ function WinLine({ win }: { win: Win }) {
   );
 }
 
+/** What got done today can be a win too, in one tap. It doesn't say when an action was finished, so it offers the day's Results' actions that aren't wins yet. */
+function Finished({ day }: { day: Day }) {
+  const data = useData();
+  const said = new Set(data.wins.map((win) => win.text));
+  const done = blocksOn(data, day).flatMap((block) => block.actions.filter((action) => action.status === "done" && action.text && !said.has(action.text)).map((action) => ({ action, block })));
+  if (!done.length) return null;
+  return (
+    <div className="mt-4">
+      <h3 className="text-label text-muted">You finished these. Was one of them great?</h3>
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {done.slice(0, 8).map(({ action, block }) => (
+          <li key={action.id} className={`${colorOf(data, block.categoryId)} max-w-full`}>
+            <Pill onClick={() => update((draft) => addWin(draft, action.text, "win", { day, categoryId: block.categoryId }))}>
+              <Icon name="check" size={14} className="text-life-ink" />
+              <span className="min-w-0">{action.text}</span>
+            </Pill>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** The course asks who you were, not only what you did. The day's own roles are one tap away. */
 function Who({ day, value, onChange }: { day: Day; value: string; onChange: (text: string) => void }) {
   const data = useData();
@@ -148,9 +172,7 @@ function Who({ day, value, onChange }: { day: Day; value: string; onChange: (tex
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {roles.map((role) => (
             <li key={role} className="max-w-full">
-              <button type="button" onClick={() => onChange(value.trim() ? `${value.trim()}, ${role}` : role)} className="press min-h-11 max-w-full cursor-pointer truncate rounded-full px-3.5 text-label text-muted shadow-[inset_0_0_0_1px_var(--aui-border)] hover:text-ink md:min-h-9 md:px-3">
-                {role}
-              </button>
+<Pill onClick={() => onChange(value.trim() ? `${value.trim()}, ${role}` : role)}>{role}</Pill>
             </li>
           ))}
         </ul>

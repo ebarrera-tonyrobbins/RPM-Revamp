@@ -1,5 +1,6 @@
 "use client";
 
+import { useUi } from "@/components/shared/ui-context";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { freeTime, moveSlot } from "@/lib/data/actions";
@@ -12,12 +13,13 @@ import { dayItems } from "./bits";
 /** Ways to move Block Time: later the same day, to another day, or to wait for one */
 export function useMoves(day: Day) {
   const data = useData();
+  const ui = useUi();
   const later = (slot: Slot) => freeTime(data, day, slot.length, Math.max(minuteNow(), (slot.start ?? 0) + slot.length));
   const toLater = (slot: Slot, start: number) => update((draft) => moveSlot(draft, slot.id, { day, start }), `Moved to ${clock(start)}`);
   const toDay = (slot: Slot, to: Day | null) => update((draft) => moveSlot(draft, slot.id, { day: to, start: null }), to ? `Moved to ${inSentence(to)}` : "Its time waits for a new day");
   const items = (slot: Slot) => {
     const at = later(slot);
-    return [...(at === null || at === slot.start ? [] : [{ label: `Later, at ${clock(at)}`, onSelect: () => toLater(slot, at) }]), ...dayItems(day, (to) => toDay(slot, to))];
+    return [...(at === null || at === slot.start ? [] : [{ label: `Later, at ${clock(at)}`, onSelect: () => toLater(slot, at) }]), { label: "Choose an hour", onSelect: () => ui.openTime({ day, start: slot.start, slot }) }, ...dayItems(day, (to) => toDay(slot, to))];
   };
   return { later, toLater, toDay, items };
 }

@@ -7,22 +7,26 @@ import { useMinute } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
-import { blocksOn, colorOf, nameOfBlock } from "@/lib/data/select";
+import { blocksOn, colorOf, mustsOf, nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Data, Day } from "@/lib/data/types";
 import { clock, duration, inSentence } from "@/lib/dates";
-import { dayItems, MenuWord } from "./bits";
-import { blockTimeOn, mustMinutes, openActions, openMusts, startRough } from "./day";
+import { dayItems, GotIt, MenuWord, Pill } from "./bits";
+import { blockTimeOn, mustMinutes, mustsDone, openActions, openMusts, startRough } from "./day";
+import { useGotIt } from "./whole-day";
 
 /** The day, cut to its musts. It shows what will change before anything does. */
 export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
   const data = useData();
   const minute = useMinute();
+  const gotIt = useGotIt();
   const [chosen, setChosen] = useState<Record<string, Day | null>>({});
   const open = blocksOn(data, day).filter((block) => !block.achievedOn);
   // Without a must, a Result waits for a better day, unless the person stars one or picks the day
-  const away = Object.fromEntries(open.filter((block) => block.id in chosen || !openMusts(block).length).map((block) => [block.id, chosen[block.id] ?? null]));
-  const staying = open.filter((block) => !(block.id in away));
+  const away = Object.fromEntries(open.filter((block) => block.id in chosen || !mustsOf(block).length).map((block) => [block.id, chosen[block.id] ?? null]));
+  // When its musts are done, maybe they have it already. So that's a question, and nothing is sent away.
+  const asked = open.filter((block) => !(block.id in away) && mustsDone(block));
+  const staying = open.filter((block) => !(block.id in away) && !asked.includes(block));
   const leaving = open.filter((block) => block.id in away);
   const after = structuredClone(data);
   startRough(after, day, minute, away);
@@ -49,19 +53,35 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
           <Button variant="ghost" onClick={onClose}>
             Not now
           </Button>
-          <Button onClick={confirm}>{staying.length ? "Keep only the musts" : "Clear today"}</Button>
+          <Button onClick={confirm}>{staying.length ? "Keep the musts" : "Clear today"}</Button>
         </>
       }
     >
       <div className="flex flex-col gap-7 pb-2 text-body">
         <div>
           <p data-autofocus tabIndex={-1} className="text-heading font-medium tracking-tight text-pretty text-ink outline-none">
-            {staying.length ? `Your musts take ${duration(need)}.` : "Nothing has to happen today."}
+            {staying.length ? `Your musts take ${duration(need)}.` : asked.length ? "Your musts are done." : "Nothing has to happen today."}
+            {leaving.length > 0 && <span className="text-muted">{leaving.length === 1 ? " One Result gets another day." : ` ${leaving.length} Results get another day.`}</span>}
           </p>
           <p className="mt-1 text-label text-pretty text-muted">
             {need > room && room > 0 ? `There's ${duration(room)} left before the evening, so something here could move.` : "The rest can wait. Your Results stay the same."} <Tip id="roughDay" />
           </p>
         </div>
+
+        {asked.length > 0 && (
+          <section>
+            <h3 className="text-label text-muted">{asked.length === 1 ? "Its musts are done. Did you get it?" : "Their musts are done. Did you get them?"}</h3>
+            <ul>
+              {asked.map((block) => (
+                <li key={block.id} className={`${colorOf(data, block.categoryId)} border-b border-line py-4 last:border-0`}>
+                  <p className="font-medium text-pretty wrap-anywhere text-ink">{nameOfBlock(block)}</p>
+                  <p className="text-label text-pretty wrap-anywhere text-muted">{block.purpose}</p>
+                  <GotIt name={nameOfBlock(block)} where="Not yet" items={[{ label: "Leave it where it is", checked: true }, ...dayItems(day, (to) => send(block.id, to)).map((item, i) => ({ ...item, divider: i === 0 || item.divider }))]} onGot={() => gotIt(block.id)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {staying.length > 0 && (
           <section>
@@ -96,10 +116,10 @@ export function RoughDay({ day, onClose }: { day: Day; onClose: () => void }) {
                   key={block.id}
                   block={block}
                   day={day}
-                  text={away[block.id] ? `Moves to ${inSentence(away[block.id]!)}` : "Waits for a day"}
-                  menu={[...(openMusts(block).length ? [{ label: "Keep it today", onSelect: () => keep(block.id) }] : []), ...dayItems(day, (to) => send(block.id, to), away[block.id])]}
+                  text={away[block.id] ? `Moves to ${inSentence(away[block.id]!)}` : "Waits for a new day"}
+                  menu={[...(mustsOf(block).length ? [{ label: "Keep it today", onSelect: () => keep(block.id) }] : []), ...dayItems(day, (to) => send(block.id, to), away[block.id])]}
                 >
-                  {!openMusts(block).length && openActions(block).length > 0 && <StarOne block={block} onStar={() => keep(block.id)} />}
+                  {!mustsOf(block).length && openActions(block).length > 0 && <StarOne block={block} onStar={() => keep(block.id)} />}
                 </Line>
               ))}
             </ul>
@@ -144,8 +164,7 @@ function StarOne({ block, onStar }: { block: Block; onStar: () => void }) {
       <ul className="mt-1.5 flex flex-wrap gap-1.5">
         {openActions(block).map((action) => (
           <li key={action.id} className="max-w-full">
-            <button
-              type="button"
+            <Pill
               onClick={() => {
                 update((draft) => {
                   const found = draft.blocks.find((one) => one.id === block.id)?.actions.find((one) => one.id === action.id);
@@ -153,11 +172,10 @@ function StarOne({ block, onStar }: { block: Block; onStar: () => void }) {
                 });
                 onStar();
               }}
-              className="press flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-[22px] px-3.5 py-1.5 text-left text-label text-muted shadow-[inset_0_0_0_1px_var(--aui-border)] hover:text-ink md:min-h-9 md:px-3"
             >
               <Star filled={false} size={14} />
               <span className="min-w-0 wrap-anywhere">{action.text}</span>
-            </button>
+            </Pill>
           </li>
         ))}
       </ul>

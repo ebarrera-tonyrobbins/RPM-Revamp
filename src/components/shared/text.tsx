@@ -15,6 +15,7 @@ export function InlineText({
   className = "",
   autoFocus,
   onDone,
+  stay,
   id,
 }: {
   value: string;
@@ -25,6 +26,8 @@ export function InlineText({
   autoFocus?: boolean;
   /** Enter was pressed */
   onDone?: () => void;
+  /** Enter keeps the cursor here, for adding one thing after another */
+  stay?: boolean;
   id?: string;
 }) {
   return (
@@ -41,7 +44,7 @@ export function InlineText({
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.nativeEvent.isComposing) {
             e.preventDefault();
-            e.currentTarget.blur();
+            if (!stay) e.currentTarget.blur();
             onDone?.();
           }
         }}

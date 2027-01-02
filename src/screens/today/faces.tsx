@@ -6,13 +6,12 @@ import { ResultRow } from "@/components/shared/result-row";
 import { SectionTitle } from "@/components/shared/text";
 import { useUi } from "@/components/shared/ui-context";
 import { Button } from "@/components/ui/button";
-import { dayIn } from "@/lib/data/actions";
 import { blocksOn, colorOf, dayPlan, nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Day } from "@/lib/data/types";
 import { addDays, clock, inSentence, today } from "@/lib/dates";
 import { bigText, Face } from "./bits";
-import { capital, dayResults, endRough, nextUp } from "./day";
+import { capital, dayResults, endRough, nextUp, openAgain } from "./day";
 
 /* The calm states of a day. Each says one thing and offers one next step. */
 
@@ -143,7 +142,7 @@ export function Closed({ day }: { day: Day }) {
   const next = addDays(day, 1);
   const name = data.settings.name;
   const again = (
-    <Button variant="ghost" onClick={() => update((draft) => void (dayIn(draft, day).closedOn = null))}>
+    <Button variant="ghost" onClick={() => update((draft) => openAgain(draft, day), `${capital(inSentence(day))} is open again`)}>
       Open the day again
     </Button>
   );

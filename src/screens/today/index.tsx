@@ -6,10 +6,11 @@ import { Icon } from "@/components/shared/icon";
 import { Page } from "@/components/shared/page";
 import { useUi } from "@/components/shared/ui-context";
 import { useMinute, useToday } from "@/components/shared/use-now";
+import { Button } from "@/components/ui/button";
 import { blocksOn, dayPlan } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
-import { addDays, daysBetween, format, fromDay, nameOf, toDay } from "@/lib/dates";
+import { addDays, daysBetween, format, fromDay, inSentence, nameOf, toDay } from "@/lib/dates";
 import { WholeDay } from "./whole-day";
 import { Closed, Evening, Past, Ready } from "./faces";
 import { Follow } from "./follow";
@@ -21,27 +22,43 @@ const readDay = (text: string | null, now: Day) => (text && /^\d{4}-\d\d-\d\d$/.
 export function TodayScreen() {
   const now = useToday();
   const day = readDay(useSearchParams().get("day"), now);
+  const data = useData();
+  // A day that's already planned can be changed at any time, and left again without going through planning
+  const [changing, setChanging] = useState<Day | null>(null);
+  const plan = dayPlan(data, day);
+  // A day ahead offers the same on its own light
+  const planned = ((day === now && blocksOn(data, day).length > 0) || changing === day) && plan.plannedOn && !plan.closedOn;
+  const change = (on: boolean) => {
+    setChanging(on ? day : null);
+    window.scrollTo({ top: 0 });
+  };
   return (
-    <Page title={nameOf(day)} sub={<DaySwitch day={day} now={now} />}>
-      <OneDay key={day} day={day} now={now} />
+    <Page
+      title={nameOf(day)}
+      sub={<DaySwitch day={day} now={now} />}
+      actions={
+        planned && (
+          <Button size="sm" variant="secondary" onClick={() => change(changing !== day)}>
+            {changing === day ? `Back to ${inSentence(day)}` : "Change the plan"}
+          </Button>
+        )
+      }
+    >
+      <OneDay key={day} day={day} now={now} changing={changing === day} onChanging={change} />
     </Page>
   );
 }
 
 /** Each moment of a day has its own face: planning it, following it, closing it, and after */
-function OneDay({ day, now }: { day: Day; now: Day }) {
+function OneDay({ day, now, changing, onChanging }: { day: Day; now: Day; changing: boolean; onChanging: (on: boolean) => void }) {
   const data = useData();
   const ui = useUi();
   const minute = useMinute();
-  const [changing, setChanging] = useState(false);
   const plan = dayPlan(data, day);
-  const change = () => {
-    setChanging(true);
-    window.scrollTo({ top: 0 });
-  };
+  const change = () => onChanging(true);
 
   if (day < now) return <Past day={day} />;
-  if (changing) return <Planning day={day} onDone={() => setChanging(false)} />;
+  if (changing && !plan.closedOn) return <Planning day={day} onDone={() => onChanging(false)} />;
   if (day > now)
     return plan.plannedOn ? (
       <div className="flex flex-col gap-5">

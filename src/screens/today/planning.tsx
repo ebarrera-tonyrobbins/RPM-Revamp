@@ -12,14 +12,14 @@ import { useUi } from "@/components/shared/ui-context";
 import { useMinute } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { dayIn, makeResult } from "@/lib/data/actions";
-import { blockMinutesOn, blocksOn, colorOf, dayPlan, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
+import { blocksOn, colorOf, mustsOf, dayPlan, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { clock, duration, inSentence, today } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
 import { Ask } from "./bits";
-import { canJoin, findHour, fromEarlier, joinDay, listOf, mustMinutes } from "./day";
-import { CheckIns, Earlier, EarlierMenu, KeptThoughts } from "./loose-ends";
+import { canJoin, findHour, fromEarlier, joinDay, listOf, mustMinutes, openActions } from "./day";
+import { CheckIns, Earlier, EarlierMenu, KeptThoughts, WeekThoughts } from "./loose-ends";
 import { Moment } from "./moment";
 import { PlanRow } from "./plan-row";
 
@@ -35,12 +35,16 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
   const page = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
   const [picturing, setPicturing] = useState(false);
-  const results = blocksOn(data, day).filter((block) => !block.achievedOn);
+  const all = blocksOn(data, day);
+  const results = all.filter((block) => !block.achievedOn);
+  const reached = all.filter((block) => block.achievedOn);
+  const planned = dayPlan(data, day).plannedOn !== null;
   const others = canJoin(data, day);
   const earlier = fromEarlier(data);
   const thrive = weekPlan(data, day).thrive;
   const slots = slotsOn(data, day);
-  const loose = slots.filter((slot) => slot.kind === "block" && slot.start === null);
+  const mine = slots.filter((slot) => slot.kind === "block" && results.some((block) => block.id === slot.blockId));
+  const loose = mine.filter((slot) => slot.start === null);
   const [hours, setHours] = useState(() => loose.length > 0);
   const when = inSentence(day);
   const meetings = slots.filter((slot) => slot.kind === "appointment" && slot.start !== null && (day !== today() || slot.start + slot.length > minute));
@@ -56,18 +60,24 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
     if (left) say(left === 1 ? "One didn't fit. It waits at the top of the day." : `${left} didn't fit. They wait at the top of the day.`);
   };
   const finish = () => {
-    update((draft) => void (dayIn(draft, day).plannedOn = today()));
+    update((draft) => void (dayIn(draft, day).plannedOn ??= today()));
     setPicturing(false);
     onDone();
     window.scrollTo({ top: 0 });
   };
 
-  const minutes = blockMinutesOn(data, day);
+  const minutes = mine.reduce((sum, slot) => sum + slot.length, 0);
   const musts = mustMinutes(results);
+  const asks = results.find((block) => openActions(block).length > 0 && !mustsOf(block).length);
+  const back = (
+    <Button size="lg" onClick={finish}>
+      {planned ? `Back to ${when}` : "See the day"}
+    </Button>
+  );
   const week = others.length > 0 && (
     <section aria-labelledby="week">
       <SectionTitle id="week">
-        {results.length ? "More from this week" : "From this week"} <Tip id="thrive" />
+        {all.length ? "More from this week" : "From this week"} <Tip id="thrive" />
       </SectionTitle>
       <ul className="mt-3 flex flex-col gap-5">
         {(more ? others : others.slice(0, SUGGESTED)).map((block) => {
@@ -105,13 +115,16 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
       <Ask
         name={`result-${day}`}
         small={hello(data.settings.name, day, minute)}
-        question={day === today() && minute > 14 * 60 ? "What do you want from the rest of today?" : `What do you want from ${when}?`}
+        ready={day === today() && !all.length}
+        more={all.length ? "What else?" : undefined}
+        question={all.length ? `What else do you want from ${when}?` : day === today() && minute > 14 * 60 ? "What do you want from the rest of today?" : `What do you want from ${when}?`}
         up={Math.min(0.15 + results.length * 0.14, 0.85)}
         answers={[{ label: `Add it to ${when}`, add: name }]}
-        foot={meetings.length > 0 && `Already set: ${listOf(meetings.slice(0, 4).map((slot) => `${slot.title || "an appointment"} at ${clock(slot.start!)}`))}${meetings.length > 4 ? `, and ${meetings.length - 4} more` : ""}.`}
+        foot={meetings.length === 0 ? !all.length && "A few words are enough." : `Already set: ${listOf(meetings.slice(0, 4).map((slot) => `${slot.title || "an appointment"} at ${clock(slot.start!)}`))}${meetings.length > 4 ? `, and ${meetings.length - 4} more` : ""}.`}
         next={
           results.length > 0 &&
-          !loose.length && (
+          !loose.length &&
+          !planned && (
             <Button variant="secondary" onClick={() => setPicturing(true)}>
               Picture it done
             </Button>
@@ -119,31 +132,41 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
         }
       />
 
-      {results.length > 0 && (
+      {all.length > 0 && (
         <section aria-labelledby="results">
           <SectionTitle id="results">
-            Your Results <Tip id="musts" />
+            Your Results <Tip id="result" />
           </SectionTitle>
           <ul>
             {results.map((block) => (
-              <PlanRow key={block.id} block={block} day={day} />
+              <PlanRow key={block.id} block={block} day={day} tip={block === asks} />
+            ))}
+            {reached.map((block) => (
+              <li key={block.id} data-glide={block.id} className="border-b border-line py-5 last:border-0">
+                <ResultRow block={block}>
+                  <span className="inline-flex items-center gap-1">
+                    <Icon name="check" size={12} /> Got it
+                  </span>
+                </ResultRow>
+              </li>
             ))}
           </ul>
         </section>
       )}
 
       {/* With nothing chosen yet, choosing is the next thing to do */}
-      {!results.length && week}
+      {!all.length && week}
 
       <KeptThoughts day={day} results={results} onPlan />
+      <WeekThoughts day={day} results={results} />
       <div className="empty:hidden">
         <Earlier day={day} except={others.map((block) => block.id)} />
         {day === today() && <CheckIns day={day} />}
       </div>
 
-      {results.length > 0 && week}
+      {all.length > 0 && week}
 
-      {!results.length && !others.length && (
+      {!all.length && !others.length && (
         <section className="flex flex-col items-start gap-4">
           <p className="max-w-prose text-title text-pretty text-muted">Say one thing you really want from {when}. It&rsquo;s easier to choose when the week is planned first.</p>
           <Button variant="secondary" onClick={() => ui.go("/week/plan")}>
@@ -152,7 +175,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
         </section>
       )}
 
-      {results.length > 0 && (
+      {all.length > 0 && (
         <section aria-labelledby="hours">
           <SectionTitle
             id="hours"
@@ -177,20 +200,33 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
         {results.length > 0 ? (
           <>
             <p className="max-w-prose text-title text-pretty">
-              {results.length === 1 ? "One Result" : `${results.length} Results`}, {duration(minutes)} of Block Time.
+              {results.length === 1 ? "One Result" : `${results.length} Results`}, {loose.length ? `about ${duration(minutes)}` : `${duration(minutes)} of Block Time`}.
               <span className="text-muted">
-                {musts > 0 && ` Your musts take ${duration(musts)}.`}
+                {musts > 0 && (
+                  <>
+                    {" "}
+                    Your musts take {duration(musts)}. <Tip id="musts" />
+                  </>
+                )}
                 {results.length > MANY && " Most days hold 3 to 5 Results."}
                 {minutes > CHOICES.fullDayMinutes && " That's a very full day."}
               </span>
             </p>
-            <Button size="lg" onClick={() => setPicturing(true)}>
-              Picture it done
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {planned && back}
+              <Button size="lg" variant={planned ? "ghost" : "primary"} onClick={() => setPicturing(true)}>
+                Picture it done
+              </Button>
+            </div>
+          </>
+        ) : planned || reached.length ? (
+          <>
+            {reached.length > 0 && <p className="text-title text-pretty">You got everything you planned.</p>}
+            {back}
           </>
         ) : (
           <Button variant="ghost" className="-ml-4!" onClick={finish}>
-            {`Leave ${when} open`}
+            {`No plan ${when}`}
           </Button>
         )}
       </footer>
@@ -199,7 +235,7 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
         <Moment
           label="Picture it done"
           small={day === today() ? "Close your eyes. It's tonight, and you have these." : "Close your eyes. It's tomorrow night, and you have these."}
-          action={day === today() ? "Start the day" : "It's ready"}
+          action={planned ? "Keep going" : day === today() ? "Start the day" : "It's ready"}
           onAction={finish}
           onLeave={() => setPicturing(false)}
         >

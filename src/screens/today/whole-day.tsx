@@ -6,7 +6,6 @@ import { ResultRow } from "@/components/shared/result-row";
 import { TimeGrid } from "@/components/shared/time-grid";
 import { useUi } from "@/components/shared/ui-context";
 import { useMinute } from "@/components/shared/use-now";
-import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { achieve } from "@/lib/data/actions";
@@ -28,7 +27,7 @@ export function useGotIt() {
 }
 
 /** The whole day, one tap away: its line, and under it the hours and every Result with its why */
-export function WholeDay({ day, focus, open, onOpen, onPick, onPlan }: { day: Day; focus?: string; open: boolean; onOpen: () => void; onPick: (id: string) => void; onPlan?: () => void }) {
+export function WholeDay({ day, focus, open, onOpen, onPick }: { day: Day; focus?: string; open: boolean; onOpen: () => void; onPick: (id: string) => void }) {
   const data = useData();
   const results = dayResults(data, day);
   return (
@@ -48,11 +47,6 @@ export function WholeDay({ day, focus, open, onOpen, onPick, onPlan }: { day: Da
             <div className="mt-8 empty:hidden">
               <KeptThoughts day={day} results={results.filter((block) => !block.achievedOn)} />
             </div>
-            {onPlan && (
-              <Button size="sm" variant="ghost" className="mt-4! -ml-3.5!" onClick={onPlan}>
-                Change the plan
-              </Button>
-            )}
           </div>
         </div>
       )}
@@ -77,7 +71,7 @@ function DayResult({ block, day, onPick }: { block: Block; day: Day; onPick: () 
           <DropdownMenu
             align="end"
             items={[
-              ...(day === today() ? [{ label: "I got it", icon: <Icon name="check" />, onSelect: () => gotIt(block.id) }] : []),
+              ...(day === today() ? [{ label: "I got this Result", icon: <Icon name="check" />, onSelect: () => gotIt(block.id) }] : []),
               { label: "Open it", icon: <Icon name="right" />, onSelect: () => ui.openResult(block.id) },
               ...(at.slot ? [{ label: "Move its time", icon: <Icon name="today" />, submenu: moves.items(at.slot) }] : []),
             ]}

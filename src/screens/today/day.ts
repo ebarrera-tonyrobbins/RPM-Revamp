@@ -1,12 +1,15 @@
 import { dayIn, freeTime, giveTime, mark, moveSlot, weekIn } from "@/lib/data/actions";
-import { blocksInWeek, blocksOn, dayPlan, findBlock, leftBehind, minutesOf, openBlocks, settled, slotsOf, slotsOn, waitingSlots } from "@/lib/data/select";
-import type { Action, Block, Data, Day, Slot, Status } from "@/lib/data/types";
-import { addDays, clock, inSentence, today } from "@/lib/dates";
+import { blocksInWeek, blocksOn, dayPlan, findBlock, leftBehind, minutesOf, mustsOf, openBlocks, settled, slotsOf, slotsOn, waitingSlots } from "@/lib/data/select";
+import type { Action, Block, Data, Day, DayPlan, Slot, Status } from "@/lib/data/types";
+import { newId } from "@/lib/data/make";
+import { addDays, clock, today } from "@/lib/dates";
 
 /* Everything Today has to work out about a day. No screen in here. */
 
 export const openActions = (block: Block) => block.actions.filter((action) => !settled(action));
 export const openMusts = (block: Block) => openActions(block).filter((action) => action.must);
+/** It had musts, and all of them are done. Maybe the Result is there already. */
+export const mustsDone = (block: Block) => mustsOf(block).length > 0 && !openMusts(block).length;
 export const mustMinutes = (blocks: Block[]) => minutesOf(blocks.filter((block) => !block.achievedOn).flatMap(openMusts));
 export const blockTimeOn = (data: Data, blockId: string, day: Day) => slotsOn(data, day).filter((slot) => slot.kind === "block" && slot.blockId === blockId);
 export const isOver = (slot: Slot, day: Day, minute: number) => day < today() || (day === today() && slot.start !== null && slot.start + slot.length <= minute);
@@ -111,7 +114,7 @@ export function whatNow(data: Data, day: Day, minute: number): Now {
 
 /* ---- A rough day ---- */
 
-/** Keeps the musts. Results in away leave with their time, for a day or to wait for one. Time that has gone by gets a new hour if there's room before the evening. */
+/** Keeps the musts. Results in away leave with their time, for a day or to wait for one. Results whose musts are done stay as they are. Time that has gone by gets a new hour if there's room before the evening. */
 export function startRough(draft: Data, day: Day, minute: number, away: Record<string, Day | null>) {
   const plan = dayIn(draft, day);
   const open = blocksOn(draft, day).filter((block) => !block.achievedOn);
@@ -122,7 +125,7 @@ export function startRough(draft: Data, day: Day, minute: number, away: Record<s
     const ahead = slots.filter((slot) => !isOver(slot, day, minute));
     const loose = ahead.length ? ahead : slots.slice(-1);
     if (block.id in away) loose.forEach((slot) => moveSlot(draft, slot.id, { day: away[block.id], start: null }));
-    else if (!ahead.length && loose[0]) {
+    else if (!ahead.length && loose[0] && !mustsDone(block)) {
       const [{ id, length }] = loose;
       const fits = (minutes: number) => {
         moveSlot(draft, id, { length: minutes });
@@ -176,10 +179,29 @@ export function settle(draft: Data, blockId: string, actionId: string, status: S
   mark(draft, blockId, actionId, status);
 }
 
+/** What closing a day changed, so opening it again can bring it back. It belongs in DayPlan (src/lib/data/types.ts). */
+type Closing = Pick<DayPlan, "blockIds" | "before"> & {
+  /** Block Time of the day's Results as it was, and the ids of what closing added */
+  slots: Slot[];
+  added: string[];
+  /** Ids of leftovers that became "not needed", and of thoughts that went back to the week */
+  actions: string[];
+  thoughts: string[];
+};
+const closing = (plan: DayPlan) => plan as DayPlan & { closing?: Closing | null };
+
 /** Everything gets a place. Unfinished Results go on with their plan, kept thoughts go back to the week, and the day is closed. */
 export function closeDay(draft: Data, day: Day, chosen: Record<string, Day | null>) {
   const blocks = blocksOn(draft, day);
   const plan = dayIn(draft, day);
+  const timeOf = () => draft.slots.filter((slot) => slot.kind === "block" && blocks.some((block) => block.id === slot.blockId));
+  const was = structuredClone({
+    blockIds: plan.blockIds,
+    before: plan.before,
+    slots: timeOf(),
+    actions: blocks.filter((block) => block.achievedOn).flatMap((block) => openActions(block).map((action) => action.id)),
+    thoughts: draft.thoughts.filter((thought) => thought.day === day).map((thought) => thought.id),
+  });
   // The day keeps its Results, also when their time moves on
   plan.blockIds = [...new Set([...plan.blockIds, ...blocks.map((block) => block.id)])];
   for (const block of blocks) {
@@ -196,7 +218,31 @@ export function closeDay(draft: Data, day: Day, chosen: Record<string, Day | nul
   }
   for (const thought of draft.thoughts) if (thought.day === day) thought.day = null;
   plan.before = null;
+  // Closing a closed day once more keeps what it was like before the first time
+  if (!plan.closedOn) closing(plan).closing = { ...was, added: timeOf().flatMap((slot) => (was.slots.some((one) => one.id === slot.id) ? [] : slot.id)) };
   plan.closedOn = today();
+}
+
+/** The day as it was before it was closed: its Results, their hours, its thoughts. What the person said themselves, like "I got it", stays. */
+export function openAgain(draft: Data, day: Day) {
+  const plan = dayIn(draft, day);
+  const was = closing(plan).closing;
+  plan.closedOn = null;
+  closing(plan).closing = null;
+  if (!was) return;
+  plan.blockIds = was.blockIds;
+  plan.before = was.before;
+  const planned = (id: string) => draft.slots.some((slot) => slot.id === id && slot.start !== null);
+  draft.slots = draft.slots.filter((slot) => !was.added.includes(slot.id) || planned(slot.id));
+  for (const old of was.slots.filter((slot) => slot.day === day || slot.day === null)) {
+    const slot = draft.slots.find((one) => one.id === old.id);
+    if (!slot || slot.day === old.day) continue;
+    // It already got an hour on its new day. That stays, and this day gets its own time back.
+    if (slot.start !== null) draft.slots.push({ ...old, id: newId() });
+    else Object.assign(slot, old);
+  }
+  for (const action of draft.blocks.flatMap((block) => block.actions)) if (was.actions.includes(action.id) && action.status === "notNeeded") action.status = "open";
+  for (const thought of draft.thoughts) if (was.thoughts.includes(thought.id) && thought.day === null) thought.day = day;
 }
 
 /** A thought kept for a day waits for the week again */
@@ -208,7 +254,5 @@ export const backToWeek = (draft: Data, id: string) => {
 /* ---- In words ---- */
 
 export const span = (slot: Slot) => (slot.start === null ? "No hour yet" : `${clock(slot.start)} to ${clock(slot.start + slot.length)}`);
-/** "10 AM" or "Saturday" */
-export const whenIs = (slot: Slot) => (slot.day === null ? "Waits for a day" : slot.start === null ? inSentence(slot.day) : clock(slot.start));
 export const listOf = (words: string[]) => (words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

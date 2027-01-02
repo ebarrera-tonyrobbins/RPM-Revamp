@@ -1,18 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { Icon } from "@/components/shared/icon";
-import { SectionTitle } from "@/components/shared/text";
+import { InlineText, SectionTitle } from "@/components/shared/text";
 import { useUi } from "@/components/shared/ui-context";
 import { useDrag } from "@/components/shared/use-drag";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { addToResult, dropSlot, makeResult, moveSlot } from "@/lib/data/actions";
-import { checkInsDue, dayThoughts, findBlock, findPerson, nameOfBlock } from "@/lib/data/select";
+import { checkInsDue, dayThoughts, findBlock, findPerson, nameOfBlock, weekThoughts } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import type { Block, Day, Slot } from "@/lib/data/types";
+import type { Block, Data, Day, Slot, Thought } from "@/lib/data/types";
 import { duration, inSentence, today } from "@/lib/dates";
-import { dayItems, MenuWord, QuietLine } from "./bits";
+import { dayItems, focusOn, MenuWord, QuietLine, useKept } from "./bits";
 import { backToWeek, capital, fromEarlier, joinDay } from "./day";
 
 /** Thoughts kept for this day. Each can join a Result, become one, or go back to the week. */
@@ -44,37 +45,122 @@ export function KeptThoughts({ day, results, onPlan = false }: { day: Day; resul
         Kept for {inSentence(day)}
       </SectionTitle>
       <ul className="mt-1">
-        {thoughts.map((thought) => {
-          const lifted = drag?.id === thought.id;
-          return (
-            <li
-              key={thought.id}
-              data-glide={lifted ? undefined : thought.id}
-              className={`relative flex items-center gap-3 border-b border-line py-1.5 last:border-0 ${lifted ? "lifted rounded-control bg-surface px-3" : ""}`}
-              style={lifted ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
-            >
-              <span {...handle(thought.id)} className="min-w-0 flex-1 cursor-grab py-2 text-body text-pretty wrap-anywhere select-none">
-                {thought.text}
-              </span>
-              <DropdownMenu
-                align="end"
-                title="What is it part of?"
-                items={[
-                  ...results.map((block) => ({ label: nameOfBlock(block), onSelect: () => update((draft) => addToResult(draft, block.id, [thought.id]), "Added to the plan") })),
-                  { label: "Make it a Result of its own", divider: results.length > 0, onSelect: () => update((draft) => joinDay(draft, makeResult(draft, [], { result: take(draft.thoughts, thought.id) }), day)) },
-                  { label: "Back to the week", onSelect: () => update((draft) => backToWeek(draft, thought.id), "Back with this week's thoughts") },
-                ]}
-                trigger={({ triggerProps }) => (
-                  <MenuWord {...triggerProps} aria-label={`Where does “${thought.text}” belong?`} className="text-muted hover:bg-subtle hover:text-ink">
-                    Put it in
-                  </MenuWord>
-                )}
-              />
-            </li>
-          );
-        })}
+        {thoughts.map((thought) => (
+          <ThoughtLine key={thought.id} thought={thought} day={day} results={results} grip={handle(thought.id)} lifted={drag?.id === thought.id ? drag : undefined} />
+        ))}
       </ul>
     </section>
+  );
+}
+
+const SHOWN = 6;
+
+/** Thoughts that wait for the week. One quiet line, and they can be brought into this day from there. */
+export function WeekThoughts({ day, results }: { day: Day; results: Block[] }) {
+  const data = useData();
+  const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(false);
+  const thoughts = weekThoughts(data, today());
+  if (!thoughts.length) return null;
+  return (
+    <section aria-label="Waiting in this week">
+      <QuietLine
+        actions={
+          <Button size="sm" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "Close" : "Look at them"}
+          </Button>
+        }
+      >
+        {thoughts.length === 1 ? "One thought is" : `${thoughts.length} thoughts are`} waiting in this week
+      </QuietLine>
+      {open && (
+        <ul className="settle">
+          {(all ? thoughts : thoughts.slice(0, SHOWN)).map((thought) => (
+            <ThoughtLine key={thought.id} thought={thought} day={day} results={results} />
+          ))}
+        </ul>
+      )}
+      {open && !all && thoughts.length > SHOWN && (
+        <Button variant="ghost" size="sm" className="mt-2! -ml-3.5!" onClick={() => setAll(true)}>
+          {`${thoughts.length - SHOWN} more`}
+        </Button>
+      )}
+    </section>
+  );
+}
+
+/** One thought, and where it belongs: in a Result, as a Result of its own, this day or the week */
+function ThoughtLine({ thought, day, results, grip, lifted }: { thought: Thought; day: Day; results: Block[]; grip?: object; lifted?: { dx: number; dy: number } }) {
+  const [asking, setAsking] = useState(false);
+  const here = thought.day === day;
+  const keep = () => update((draft) => void draft.thoughts.forEach((one) => one.id === thought.id && (one.day = day)), `Kept for ${inSentence(day)}`);
+  return (
+    <li
+      data-glide={lifted ? undefined : thought.id}
+      className={`relative border-b border-line py-1.5 last:border-0 ${lifted ? "lifted rounded-control bg-surface px-3" : ""}`}
+      style={lifted ? { transform: `translate(${lifted.dx}px, ${lifted.dy}px)` } : undefined}
+    >
+      <div className="flex items-center gap-3">
+        <span {...grip} className={`min-w-0 flex-1 py-2 text-body text-pretty wrap-anywhere ${grip ? "cursor-grab select-none" : ""}`}>
+          {thought.text}
+        </span>
+        <DropdownMenu
+          align="end"
+          title="Where does it belong?"
+          items={[
+            ...results.map((block) => ({ label: nameOfBlock(block), onSelect: () => update((draft) => addToResult(draft, block.id, [thought.id]), "Added to the plan") })),
+            { label: "In a Result of its own", divider: results.length > 0, onSelect: () => setAsking(true) },
+            here
+              ? { label: "Back to the week", onSelect: () => update((draft) => backToWeek(draft, thought.id), "Back with this week's thoughts") }
+              : { label: `Keep it for ${inSentence(day)}`, onSelect: keep },
+          ]}
+          trigger={({ triggerProps }) => (
+            <MenuWord {...triggerProps} aria-label={`Where to? ${thought.text}`} className="text-muted hover:bg-subtle hover:text-ink">
+              Where to?
+            </MenuWord>
+          )}
+        />
+      </div>
+      {asking && <ItsResult thought={thought} day={day} onClose={() => setAsking(false)} />}
+    </li>
+  );
+}
+
+/** A thought is usually something to do. This asks what it's for, and that's the Result. */
+function ItsResult({ thought, day, onClose }: { thought: Thought; day: Day; onClose: () => void }) {
+  const [text, setText] = useKept(`gives-${thought.id}`);
+  const make = (how: (draft: Data) => string) => {
+    let id = "";
+    update((draft) => joinDay(draft, (id = how(draft)), day));
+    setText("");
+    // Its why comes next, where the plan is in view
+    focusOn(`why-${id}`);
+  };
+  const add = () => text.trim() && make((draft) => makeResult(draft, [thought.id], { result: text.trim() }));
+  return (
+    <div className="settle pb-3">
+      <InlineText autoFocus stay label={`What would it give you? ${thought.text}`} placeholder="What would it give you?" value={text} onChange={setText} onDone={add} className="text-title font-medium" />
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {text.trim() && (
+          <Button size="sm" variant="secondary" onClick={add}>
+            {`Add it to ${inSentence(day)}`}
+          </Button>
+        )}
+        <Button size="sm" variant={text.trim() ? "ghost" : "secondary"} onClick={() => make((draft) => makeResult(draft, [], { result: take(draft.thoughts, thought.id) }))}>
+          Keep these words
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setText("");
+            onClose();
+          }}
+        >
+          Not now
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -88,7 +174,7 @@ function take(thoughts: { id: string; text: string }[], id: string) {
 export function EarlierMenu({ slot }: { slot: Slot }) {
   const data = useData();
   const name = nameOfBlock(findBlock(data, slot.blockId));
-  const move = (to: Day | null) => update((draft) => moveSlot(draft, slot.id, { day: to, start: null }), to ? `Moved to ${inSentence(to)}` : "It waits for a day");
+  const move = (to: Day | null) => update((draft) => moveSlot(draft, slot.id, { day: to, start: null }), to ? `Moved to ${inSentence(to)}` : "It waits for a new day");
   return (
     <DropdownMenu
       align="end"
