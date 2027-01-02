@@ -2,27 +2,532 @@
 @import "tailwindcss";
 @import "../styles/affectui-theme.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@custom-variant dark (&:where(.dark, .dark *));
+/* Pressed with a thumb: a phone, also lying down, and a tablet. Width alone doesn't tell. */
+@custom-variant thumb {
+  @media (width < 48rem), (pointer: coarse) {
+    @slot;
   }
 }
 
+@theme inline {
+  --color-page: var(--rpm-page);
+  --color-ink: var(--aui-ink);
+  --color-muted: var(--aui-muted);
+  --color-surface: var(--aui-surface);
+  --color-subtle: var(--aui-subtle);
+  --color-line: var(--aui-border);
+  --color-line-strong: var(--aui-border-strong);
+
+  --color-must: var(--rpm-must);
+  /* life: a fill that carries white text. life-ink: words in the color. life-soft: a quiet tint. */
+  --color-life: var(--life-deep);
+  --color-life-ink: var(--life-ink);
+  --color-life-soft: var(--life-soft);
+  --color-life-glow: var(--life-glow);
+
+  --radius-control: var(--aui-radius);
+  --radius-small: var(--aui-radius-sm);
+  --radius-card: var(--aui-radius-lg);
+
+  --text-display: var(--rpm-text-display);
+  --text-display--line-height: var(--rpm-line-display);
+  --text-result: var(--rpm-text-result);
+  --text-result--line-height: var(--rpm-line-result);
+  --text-heading: var(--rpm-text-heading);
+  --text-heading--line-height: var(--rpm-line-heading);
+  --text-title: var(--rpm-text-title);
+  --text-title--line-height: var(--rpm-line-title);
+  --text-body: var(--rpm-text-body);
+  --text-body--line-height: var(--rpm-line-body);
+  --text-label: var(--rpm-text-label);
+  --text-label--line-height: var(--rpm-line-label);
+  --text-caption: var(--rpm-text-caption);
+  --text-caption--line-height: var(--rpm-line-caption);
+
+  --shadow-card: var(--aui-shadow-card);
+  --shadow-float: var(--aui-shadow-popover);
+  --ease-rpm: var(--rpm-ease);
+
+  --font-sans: var(--aui-font);
+  --font-mono: var(--aui-font-mono);
+}
+
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
+/* In the dark, the chosen option is lighter than its tray, not darker */
+.dark .ui-seg {
+  --ui-seg-pill: #45413b;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--rpm-page);
+  color: var(--aui-ink);
+  font-family: var(--aui-font);
+  font-size: var(--rpm-text-body);
+  line-height: var(--rpm-line-body);
+  letter-spacing: -0.008em;
+  /* A word longer than its line breaks, wherever it's written */
+  overflow-wrap: break-word;
+}
+@layer base {
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+  }
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--aui-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* A press you can feel, on anything that isn't an affectUI button */
+@utility press {
+  transition:
+    transform 150ms var(--rpm-ease),
+    background-color 150ms var(--rpm-ease),
+    color 150ms var(--rpm-ease);
+  &:active {
+    transform: scale(0.985);
+  }
+}
+@utility no-bar {
+  scrollbar-width: none;
+}
+
+/* ---- Text edited in place ----
+   A hidden copy of the text sets the height, so the field grows as you write */
+.inline-text {
+  display: grid;
+  margin-inline: -6px;
+  border-radius: var(--aui-radius-sm);
+  transition: background-color 150ms var(--rpm-ease);
+}
+.inline-text::after {
+  content: attr(data-value) " ";
+  visibility: hidden;
+}
+.inline-text > textarea,
+.inline-text::after {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: 2px 6px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inline-text > textarea {
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: inherit;
+  outline: none;
+  border-radius: inherit;
+}
+.inline-text > textarea::placeholder {
+  color: var(--aui-placeholder);
+  opacity: 1;
+}
+@media (hover: hover) {
+  .inline-text:hover {
+    background: var(--aui-subtle);
+  }
+}
+.inline-text:focus-within {
+  background: var(--aui-surface);
+  box-shadow: 0 0 0 1.5px var(--aui-focus);
+}
+/* iPhones zoom the page when a field's text is smaller than 16px */
+@media (pointer: coarse) {
+  .inline-text:is(.text-label, .text-caption) {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+/* ---- Any language ---- Words people write start on the side their language starts on. dir="auto" says so on each of them, and this covers the rest. */
+input,
+textarea,
+.wrap-anywhere,
+.truncate {
+  unicode-bidi: plaintext;
+}
+.text-left,
+.ui-dm__label {
+  text-align: start;
+}
+
+/* ---- Fields ---- An edge you can see (3 to 1), thin and warm. Where you write, it's the color of the words. */
+.ui-tf.ui-tf {
+  --ui-tf-line: var(--rpm-field);
+  --ui-tf-edge-focus: var(--aui-focus);
+}
+.ui-ta.ui-ta {
+  --ui-ta-line: var(--rpm-field);
+  --ui-ta-edge-focus: var(--aui-focus);
+}
+.ui-sel.ui-sel {
+  --ui-sel-line: var(--rpm-field);
+  --ui-sel-edge-open: var(--aui-focus);
+}
+.ui-dpk.ui-dpk {
+  --ui-dpk-line: var(--rpm-field);
+  --ui-dpk-edge-open: var(--aui-focus);
+}
+.ui-tpk.ui-tpk {
+  --ui-tpk-line: var(--rpm-field);
+  --ui-tpk-edge-open: var(--aui-focus);
+}
+
+/* On the narrowest phones "1h 30m" still fits in a third of a row */
+@media (width <= 22.5rem) {
+  .ui-sel.ui-sel.ui-sel {
+    --px: 10px;
+  }
+  .ui-sel__trigger.ui-sel__trigger {
+    gap: 2px;
+  }
+}
+
+/* ---- Life colors ---- Inside one, controls take that color */
+:is(.life-dusk, .life-coral, .life-teal, .life-rose, .life-gold, .life-blue, .life-violet, .life-sky) {
+  --aui-focus: var(--life-ink);
+}
+:is(.life-coral, .life-teal, .life-rose, .life-gold, .life-blue, .life-violet, .life-sky) .ui-button[data-variant="primary"] {
+  --ui-btn-on-ink: #ffffff;
+  --ui-btn-dark-top: var(--life-deep);
+  --ui-btn-dark-bottom: var(--life-deep);
+  --ui-btn-dark-hover-top: color-mix(in oklab, var(--life-deep) 84%, var(--life-shade));
+  --ui-btn-dark-hover-bottom: color-mix(in oklab, var(--life-deep) 84%, var(--life-shade));
+  --ui-btn-edge-top: var(--life-deep);
+  --ui-btn-edge-mid: var(--life-deep);
+  --ui-btn-edge-bottom: var(--life-deep);
+  --ui-btn-ring: transparent;
+}
+
+/* ---- The light ---- One per screen, behind the one thing that matters most. Words on it turn white. */
+.lit {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--life-deep);
+  color: #ffffff;
+  --aui-focus: #ffffff;
+  --aui-placeholder: rgb(255 255 255 / 0.82);
+}
+.lit .atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lit .ui-button[data-variant="ghost"],
+.lit .ui-icb[data-variant="ghost"] {
+  color: #ffffff;
+}
+.lit .ui-button[data-variant="ghost"]:hover:not(:disabled),
+.lit .ui-icb[data-variant="ghost"]:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.16);
+  color: #ffffff;
+}
+.lit .ui-button[data-variant="primary"] {
+  --ui-btn-dark-top: #ffffff;
+  --ui-btn-dark-bottom: #ffffff;
+  --ui-btn-dark-hover-top: #f3efe9;
+  --ui-btn-dark-hover-bottom: #f3efe9;
+  --ui-btn-edge-top: #ffffff;
+  --ui-btn-edge-mid: #ffffff;
+  --ui-btn-edge-bottom: #ffffff;
+  --ui-btn-ring: transparent;
+  color: var(--life-shade);
+}
+.lit .ui-button[data-variant="secondary"] {
+  background: rgb(0 0 0 / 0.26);
+  border-color: rgb(255 255 255 / 0.3);
+  box-shadow: none;
+  color: #ffffff;
+}
+.lit .ui-button[data-variant="secondary"]:hover:not(:disabled) {
+  background: rgb(0 0 0 / 0.38);
+}
+.lit .inline-text:hover,
+.lit .inline-text:focus-within {
+  background: rgb(0 0 0 / 0.2);
+}
+
+/* Appointments look fixed, next to Block Time that can move */
+.hatched {
+  background: repeating-linear-gradient(135deg, var(--aui-surface) 0 5px, var(--aui-subtle) 5px 10px);
+}
+
+/* ---- Motion ---- Three jobs: settle thoughts into groups, connect a Result to a day, celebrate */
+.settle {
+  animation: settle 0.45s var(--rpm-ease) both;
+}
+.settle-list > * {
+  animation: settle 0.45s var(--rpm-ease) both;
+}
+.settle-list > :nth-child(2) { animation-delay: 50ms; }
+.settle-list > :nth-child(3) { animation-delay: 100ms; }
+.settle-list > :nth-child(4) { animation-delay: 150ms; }
+.settle-list > :nth-child(n + 5) { animation-delay: 200ms; }
+/* On the first page the big lines look like writing, not like fields */
+.write .inline-text:focus-within {
+  background: none;
+  box-shadow: 0 2px 0 0 rgb(255 255 255 / 0.75);
+  border-radius: 0;
+}
+/* A word on the first page opens into its color */
+.first-light {
+  animation: open-color 0.8s var(--rpm-ease) both;
+}
+/* Only shows when something else didn't happen first */
+.late {
+  animation: settle 0.45s 2.5s var(--rpm-ease) both;
+}
+@keyframes open-color {
+  from { clip-path: circle(0px at var(--from-x, 50%) var(--from-y, 30%)); }
+  to { clip-path: circle(200vmax at var(--from-x, 50%) var(--from-y, 30%)); }
+}
+/* Something just landed on a day */
+.landed {
+  animation: landed 0.5s var(--rpm-ease) both;
+}
+.bloom {
+  animation: bloom 0.9s var(--rpm-ease) both;
+}
+@keyframes settle {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes landed {
+  from { opacity: 0; transform: scale(0.9); }
+}
+@keyframes bloom {
+  from { clip-path: circle(0% at 50% 100%); }
+  to { clip-path: circle(150% at 50% 100%); }
+}
+@keyframes sheet {
+  from { transform: translateY(60px); opacity: 0; }
+}
+
+/* ---- Lifted while dragged ---- */
+.lifted {
+  z-index: 50;
+  box-shadow: var(--aui-shadow-popover);
+  cursor: grabbing;
+}
+[data-drop][data-over="true"] {
+  outline: 2px solid var(--aui-focus);
+  outline-offset: 2px;
+}
+body.dragging {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/*
+ * ---- Phone ---- Follows affectUI Mobile's design language with our web components: round floating controls,
+ * soft grouped cards, capsule buttons, and menus and dialogs that rise from the bottom.
+ */
+.float {
+  background: var(--aui-overlay);
+  box-shadow: var(--aui-shadow-popover);
+}
+@media (width < 48rem) {
+  :root {
+    --aui-radius: 14px;
+    --aui-radius-lg: 24px;
+  }
+  .phone-end {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+  /* The light stays in the top corner, however long the words get */
+  .lit-card .atmosphere {
+    bottom: auto;
+    height: min(100%, 22rem);
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  .ui-button.ui-button.ui-button {
+    --radius: 999px;
+  }
+  .ui-button[data-size="lg"],
+  .ui-dlg__foot .ui-button.ui-button {
+    --h: 52px;
+    --fs: 16px;
+  }
+  .ui-dlg__foot .ui-button.ui-button {
+    flex: 1;
+  }
+  .ui-icb.ui-icb {
+    border-radius: 999px;
+  }
+  .ui-seg:not([data-variant="underline"]) {
+    --ui-seg-r: 999px;
+  }
+
+  /* Menus rise from the bottom, in reach of the thumb */
+  .ui-dm__panel.ui-dm__panel {
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: 70dvh !important;
+    padding: 10px;
+    border-radius: 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: sheet 0.32s var(--rpm-ease) both !important;
+  }
+  .ui-dm__panel .ui-dm__item.ui-dm__item {
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 16px;
+  }
+  .ui-dm__panel .ui-dm__title {
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+  .ui-dm__panel.ui-dm__panel::backdrop {
+    display: block;
+    background: rgb(0 0 0 / 0.28);
+  }
+}
+
+/*
+ * ---- Thumb ---- A phone, also lying down, and a tablet (the same as thumb: in a class).
+ * Everything takes 44 pixels to a finger. What's small to the eye stays small, and only the place to press grows.
+ */
+@media (width < 48rem), (pointer: coarse) {
+  .ui-button.ui-button.ui-button[data-size="sm"] {
+    --h: 40px;
+    --fs: 15px;
+  }
+  .ui-button.ui-button,
+  .ui-icb.ui-icb,
+  button.min-h-9 {
+    position: relative;
+  }
+  /* It clips its own edges, which would cut the place to press too */
+  .ui-button.ui-button:not([data-loading]) {
+    overflow: visible;
+  }
+  .ui-button.ui-button::before,
+  button.min-h-9::before {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+  button.min-h-9::before {
+    inset: -4px 0;
+  }
+  .ui-icb.ui-icb.ui-icb::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--size) - 46px) / 2);
+  }
+  .ui-dlg__close::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  /* Words edited in place: one line is 28 high, and can be pressed just above and below it */
+  .inline-text > textarea {
+    --reach: max(0px, (40px - 1lh) / 2);
+    margin-block: calc(-1 * var(--reach));
+    padding-block: calc(2px + var(--reach));
+  }
+  .ui-tf.ui-tf.ui-tf,
+  .ui-sel.ui-sel.ui-sel,
+  .ui-dpk.ui-dpk.ui-dpk,
+  .ui-tpk.ui-tpk.ui-tpk {
+    --h: 44px;
+  }
+  .ui-seg.ui-seg.ui-seg {
+    --ui-seg-h: 44px;
+    --ui-seg-pad: 2px;
+  }
+  .ui-dm__panel .ui-dm__item.ui-dm__item {
+    min-height: 48px;
+  }
+
+  /* Checks are circles you can hit with a thumb */
+  .ui-chk.ui-chk input {
+    inset: -10px;
+    width: 44px;
+    height: 44px;
+  }
+  .ui-chk.ui-chk .ui-chk__control,
+  .ui-chk.ui-chk .ui-chk__box {
+    width: 24px;
+    height: 24px;
+  }
+  .ui-chk.ui-chk .ui-chk__box {
+    border-radius: 50%;
+  }
+  .ui-chk.ui-chk .ui-chk__label {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+/* On a wide screen md: makes things mouse-sized. With a thumb they go back to what they are on a phone. */
+@media (width >= 48rem) and (pointer: coarse) {
+  .md\:min-h-9,
+  .md\:min-h-8,
+  .max-md\:min-h-11 {
+    min-height: 2.75rem;
+  }
+  .md\:h-9 {
+    height: 2.75rem;
+  }
+  .md\:size-9,
+  .md\:size-8 {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .max-md\:-my-2 {
+    margin-block: -0.5rem;
+  }
+}
+
+/* ---- Still ---- For people who turn motion off, in their system or in settings. Every end state is the same. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion="still"] :is(*, *::before, *::after) {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
 }

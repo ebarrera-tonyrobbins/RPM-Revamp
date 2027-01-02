@@ -71,10 +71,11 @@ The Next.js app lives at the **repo root**, next to the course and product docs.
 
 Already installed, all MIT:
 
-- Button, Card, Badge, Thinking Loader
-- The affectUI theme file at `src/styles/affectui-theme.css` (tokens still commented out)
+- Button, Card, Badge, Thinking Loader, Checkbox, Dialog, Dropdown Menu, Icon Button, Segmented Control, Text Area, Text Field, Toggle Group
+- Avatar, Date Picker, Kbd, Popover, Select, Skeleton, Switch, Time Picker, Tooltip (added for the first draft)
+- The affectUI theme file at `src/styles/affectui-theme.css` (set to the RPM colors)
 
-The home page is a placeholder that uses those pieces. Thinking Loader reads the clock, so on Next.js 16 it sits inside a `Suspense` boundary. That is a Next.js requirement, not a change to the component.
+When used, Thinking Loader reads the clock, so on Next.js 16 it sits inside a `Suspense` boundary. That is a Next.js requirement, not a change to the component.
 
 ## Setup on Esteban’s Mac
 
@@ -87,7 +88,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. You should see the placeholder home with a card, badge, buttons, and thinking loader.
+Open http://localhost:3000. You should see the first visit, or Today if you've been there before. If another app already uses 3000, run `npm run dev -- -p 3210` and open http://localhost:3210.
 
 ### 2. Add the Pro key (needed for Pro source, and for short install names)
 
@@ -148,7 +149,7 @@ If MCP is unavailable, point the assistant at https://www.affectui.com/llms.txt.
 
 ## How to verify it works
 
-1. `npm run dev` shows the placeholder home with real affectUI Button, Card, Badge, and Thinking Loader.
+1. `npm run dev` shows the onboarding, built from affectUI components.
 2. `npx shadcn@latest add @affectui/empty-state` succeeds after `AFFECTUI_TOKEN` is in `.env.local` (Empty State is MIT).
 3. `npx shadcn@latest add @affectui/calendar` fails without a valid key (Calendar is Pro). Do not commit Calendar even after a local install.
 4. In Claude Code, `/mcp` shows `affectui` connected, and a search such as “empty state” returns affectUI items.
@@ -156,5 +157,5 @@ If MCP is unavailable, point the assistant at https://www.affectui.com/llms.txt.
 ## Related pages in this folder
 
 - [rules.md](rules.md) — how to build with affectUI
-- [theming.md](theming.md) — tokens first, brand values still placeholders
+- [theming.md](theming.md) — theme tokens and life colors
 - [component-map.md](component-map.md) — draft map of RPM areas to components

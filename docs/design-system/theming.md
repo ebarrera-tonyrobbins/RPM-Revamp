@@ -1,10 +1,17 @@
 # Theming plan (tokens first)
 
-**Status: first approval step. Do not build screens until Esteban approves the brand values.**
+**Status: color is back, asked for by Esteban on January 1, 2027. It replaces the grayscale version from earlier that day. The exact colors and the look are a proposal until he approves them.**
 
-affectUI already themes every component through 36 CSS variables named `--aui-*`. The theme file is `src/styles/affectui-theme.css`. Tokens are commented out on purpose: until a line is uncommented, each component keeps its own default.
+## The idea: light, and a color for every part of life
 
-Brand values for RPM are **not decided**. Every RPM value below is a placeholder. Do not invent final colors, type, or radii.
+RPM runs on emotion and purpose, so the look does too.
+
+- **Every part of life has its own color.** It follows that part everywhere: its category, Results, Block Time, projects and wins. Color always means something, so nothing is colored for decoration. Names still sit beside colors, so nobody has to tell colors apart.
+- **The light opens as you get closer.** Behind every Result there is soft light in its color (`src/components/shared/atmosphere.tsx`). One per screen, behind the one thing that matters most. The more actions are settled, the more light there is. It is never shown as a score.
+- **The why is always in view.** Result and Purpose sit together in the light, before the actions.
+- **Plans are plain lists.** The paper tickets and the tear-off stub are gone (January 1, 2027): they leaned toward the paper look Esteban rejected. A plan is words, hairlines and space.
+- **Type stays quiet.** One family, small sizes, close spacing. Space and light carry the feeling.
+- **The person's words are the biggest thing.** The app's own words are small and muted.
 
 ## How theming works
 
@@ -20,97 +27,120 @@ Docs: https://www.affectui.com/docs/theming
 
 All RPM brand tokens should live in `src/styles/affectui-theme.css`. Map affectUI tokens to RPM brand tokens there. Do not scatter overrides across screens.
 
-Placeholder pattern (do not treat these strings as chosen brand values):
-
-```css
-:root {
-  /* PLACEHOLDER — waiting for RPM brand approval */
-  /* --aui-primary: REPLACE_WITH_RPM_PRIMARY; */
-}
-
-.dark {
-  /* PLACEHOLDER — waiting for RPM brand approval */
-  /* --aui-primary: REPLACE_WITH_RPM_PRIMARY_DARK; */
-}
-```
+Change a value there and every screen follows. Colors need a value in both `:root` and `.dark`.
 
 ## Token map
 
-RPM token names below are working labels for Figma later. They are not approved.
+RPM token names below are working labels to match in Figma later. The code uses the affectUI names directly.
 
 ### Type
 
 | affectUI token | Used for | RPM brand token | Light / default | Dark |
 |---|---|---|---|---|
-| `--aui-font` | Font family of every component | `--rpm-font` | `PLACEHOLDER` | same as light |
-| `--aui-font-mono` | Code, keys, IDs, mono numbers | `--rpm-font-mono` | `PLACEHOLDER` | same as light |
+| `--aui-font` | Font family of every component | `--rpm-font` | Geist (`var(--font-geist-sans)`) | same as light |
+| `--aui-font-mono` | Code, keys, IDs, mono numbers | `--rpm-font-mono` | Geist Mono (`var(--font-geist-mono)`) | same as light |
 
 ### Radius
 
 | affectUI token | Used for | RPM brand token | Value |
 |---|---|---|---|
-| `--aui-radius` | Fields, buttons, selects | `--rpm-radius` | `PLACEHOLDER` |
-| `--aui-radius-sm` | Chips, tags, keys, menu rows | `--rpm-radius-sm` | `PLACEHOLDER` |
-| `--aui-radius-lg` | Cards, panels, menus, dialogs | `--rpm-radius-lg` | `PLACEHOLDER` |
+| `--aui-radius` | Fields, buttons, selects | `--rpm-radius` | `12px` |
+| `--aui-radius-sm` | Chips, tags, keys, menu rows | `--rpm-radius-sm` | `8px` |
+| `--aui-radius-lg` | Cards, panels, menus, dialogs | `--rpm-radius-lg` | `20px` |
 
-### Color — text, surfaces, borders, actions
+### Life colors
 
-| affectUI token | Used for | RPM brand token | Light | Dark |
-|---|---|---|---|---|
-| `--aui-ink` | Text, labels, titles | `--rpm-ink` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-muted` | Hints, icons, second lines | `--rpm-muted` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-placeholder` | Placeholders, faintest text | `--rpm-placeholder` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-surface` | Fields and cards | `--rpm-surface` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-subtle` | Gray layers, hover washes, chips | `--rpm-subtle` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-overlay` | Menus, popovers, dialogs | `--rpm-overlay` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-border` | Hairline edges at rest | `--rpm-border` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-border-strong` | Hover, focus, unchecked boxes | `--rpm-border-strong` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-primary` | Primary buttons, checked controls | `--rpm-primary` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-on-primary` | Text and icons on primary | `--rpm-on-primary` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-focus` | Keyboard focus ring (keep 3:1 contrast) | `--rpm-focus` | `PLACEHOLDER` | `PLACEHOLDER` |
+Put the class on any element, and everything inside takes that color. `deep` fills buttons and carries white text. `shade`, `deep`, `glow` and `light` are the steps of the light. `soft` is for quiet tints. `ink` is for words and dots in the color: it is `deep` in light mode, and a lighter mix of `glow` in dark mode. First-time users get the color matching the part of life they pick. Later categories get the color used least so far.
 
-### Color — status
+| Class | Starts out as | shade | deep | glow | light | soft |
+|---|---|---|---|---|---|---|
+| `life-dusk` | No category, and the whole-life pages | `#141722` | `#3d4763` | `#b38a8c` | `#f4d8b8` | `#e9e9ea` |
+| `life-coral` | Family | `#45160f` | `#a33f28` | `#e08a63` | `#f8dcc0` | `#f5e7df` |
+| `life-teal` | Health | `#0d2e2c` | `#22685f` | `#7db5a1` | `#e6ead2` | `#e2ede7` |
+| `life-rose` | Relationship, emotions | `#3c142a` | `#9a3a61` | `#dd8ea0` | `#f9dcd0` | `#f5e4e8` |
+| `life-gold` | Friends, finances | `#3a2609` | `#85590f` | `#d3a550` | `#f8ecc6` | `#f4ecd8` |
+| `life-blue` | Career | `#15213f` | `#2c5596` | `#8eacd2` | `#e9e3d6` | `#e3e9f2` |
+| `life-violet` | Learning, spirituality | `#231c42` | `#5d4b9e` | `#a99bd3` | `#efe0de` | `#eae6f3` |
+| `life-sky` | Business | `#0e2c3b` | `#256683` | `#7fb4c6` | `#ebecdc` | `#e1ecf0` |
 
-| affectUI token | Used for | RPM brand token | Light | Dark |
-|---|---|---|---|---|
-| `--aui-danger` | Errors, destructive actions | `--rpm-danger` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-danger-soft` | Error badge backgrounds | `--rpm-danger-soft` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-warning` | Needs attention | `--rpm-warning` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-warning-soft` | Warning badge backgrounds | `--rpm-warning-soft` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-success` | Done, connected | `--rpm-success` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-success-soft` | Success badge backgrounds | `--rpm-success-soft` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-info` | Running, informational | `--rpm-info` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-info-soft` | Info badge backgrounds | `--rpm-info-soft` | `PLACEHOLDER` | `PLACEHOLDER` |
+### Ground and text
 
-### Color — palette (including category colors)
+| Token | Used for | Light | Dark |
+|---|---|---|---|
+| `--rpm-page` | Background behind everything | `#f6f5f2` | `#131211` |
+| `--aui-surface` | Cards, fields, dialogs | `#ffffff` | `#1d1c1a` |
+| `--aui-subtle` | Hover, quiet fills | `#edebe7` | `#2a2825` |
+| `--aui-border` | Hairlines | `#e4e2dd` | `#35322e` |
+| `--aui-border-strong` | Edges of checks and fields | `#87837c` | `#857f76` |
+| `--aui-ink` | Text | `#1b1a18` | `#f3f1ed` |
+| `--aui-muted` | Second lines | `#5f5c57` | `#aaa59d` |
+| `--aui-placeholder` | Placeholders | `#6b6863` | `#999389` |
+| `--rpm-must` | The star on a must | `#a46f00` | `#e0ae4c` |
 
-| affectUI token | Used for | RPM brand token | Light | Dark |
-|---|---|---|---|---|
-| `--aui-blue` | Info, running, chart links | `--rpm-blue` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-green` | Success, done | `--rpm-green` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-amber` | Waiting, queued | `--rpm-amber` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-orange` | Warning, needs you | `--rpm-orange` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-red` | Danger, failed | `--rpm-red` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-pink` | Category color | `--rpm-pink` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-purple` | Category color | `--rpm-purple` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-teal` | Category color | `--rpm-teal` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-cyan` | Category color | `--rpm-cyan` | `PLACEHOLDER` | `PLACEHOLDER` |
+Status colors and shadows are in the theme file. Red is only for deleting. Nothing turns red for being late.
 
-### Depth and motion
+### Type scale
 
-| affectUI token | Used for | RPM brand token | Light | Dark |
-|---|---|---|---|---|
-| `--aui-shadow-card` | Cards and fields | `--rpm-shadow-card` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-shadow-popover` | Menus, popovers, dialogs | `--rpm-shadow-popover` | `PLACEHOLDER` | `PLACEHOLDER` |
-| `--aui-ease` | Enter, glide, morph easing | `--rpm-ease` | `PLACEHOLDER` | same as light |
+One family, Geist, which the app already loads. It is free to use. Titles are weight 500, everything else 400.
 
-## Approval checklist
+| RPM token | Used for | Desktop size / line | Phone size / line |
+|---|---|---|---|
+| `text-display` | The Result in focus, celebration | 48 / 53 | 36 / 41 |
+| `text-result` | The big line of a page | 34 / 41 | 27 / 33 |
+| `text-heading` | Groups, sections that carry weight | 22 / 30 | 20 / 27 |
+| `text-title` | Section titles, the why | 18 / 26 | 17 / 24 |
+| `text-body` | Reading text, actions, fields | 16 / 24 | 16 / 24 |
+| `text-label` | Buttons, second lines | 14 / 20 | 15 / 21 |
+| `text-caption` | Times, category names | 13 / 18 | 13 / 18 |
 
-- [ ] RPM brand colors chosen for light
-- [ ] RPM brand colors chosen for dark
-- [ ] Font family chosen
-- [ ] Radius scale chosen
-- [ ] Tokens uncommented in `src/styles/affectui-theme.css`
-- [ ] Placeholder home checked in light and dark, desktop and mobile
+Text fields stay at 16 on phones because iPhones zoom the page when a field is smaller.
 
-Until those boxes are checked, leave the theme file commented out and keep building no product screens.
+### Motion
+
+`ease-rpm` is the one curve. Three jobs only: settle thoughts into groups, connect a Result to a day, celebrate. People can turn motion off in Settings or in their system, and every end state stays the same.
+
+### Spacing
+
+Steps of 4, using Tailwind's built-in spacing. No tokens to set up.
+
+| Step | Value | Used for |
+|---|---|---|
+| `1` | 4px | Icon to text |
+| `2` | 8px | Inside chips, between buttons |
+| `3` | 12px | Between list rows |
+| `4` | 16px | Phone page edge, inside small cards |
+| `6` | 24px | Inside cards, between columns |
+| `8` | 32px | Between cards |
+| `12` | 48px | Between sections |
+| `16` | 64px | Desktop page top |
+| `24` | 96px | Space around a single question |
+
+## Phone
+
+Esteban asked for affectUI Mobile's design language on phones (January 1, 2027). affectUI Mobile is a separate product made in React Native for iPhone apps. Its code doesn't run in this web app and isn't used here. We follow the look of its public previews with our own web components, below 768px:
+
+- Large page titles with round controls floating beside them. There is no solid top bar.
+- A floating capsule for the five main pages, with Capture as a round button next to it.
+- Soft grouped cards with 22 to 28px corners, and no borders.
+- Capsule buttons. The main one is full width.
+- Round checks, 24px.
+- Menus and dialogs rise from the bottom.
+- Swipe an action right for done, left to carry it over. Both are also in its menu.
+
+The shared rules are at the end of `src/app/globals.css`.
+
+## Contrast
+
+`tests/color.spec.ts` checks these in light and dark, and fails when a change breaks them:
+
+- Text, second lines and placeholders on the page and on surfaces reach at least 4.5:1.
+- White on every `deep`, and every `ink` on the page, on surfaces and on its own `soft`, reaches at least 4.5:1.
+- Words on the light stay where there is little of it: the left side on wide screens, the lower part on phones.
+
+`--aui-border` is a decorative hairline and is not held to a contrast target.
+
+## Checklist
+
+- [x] Life colors, paper and light set up
+- [ ] Look approved by Esteban
+- [x] Dark mode, with its own life color text and tints

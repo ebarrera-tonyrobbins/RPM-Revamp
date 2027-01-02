@@ -22,7 +22,7 @@ RPM course material and product context for rebuilding RPM, Tony Robbins' Rapid 
 | [LIBRARY.md](LIBRARY.md) | Lookup guide for any RPM question: procedure, topic index, and file catalog. |
 | [CLAUDE.md](CLAUDE.md) | Instructions for working on the RPM-Revamp rebuild. |
 | [docs/design-system/](docs/design-system/affectui.md) | **Design system.** affectUI setup, build rules, theming placeholders, and a draft component map. |
-| `src/`, `package.json` | Next.js app. Run `npm install && npm run dev`. Placeholder home until theming is approved. |
+| `src/`, `package.json` | Next.js app. Run `npm install && npm run dev`. The first complete draft: see [docs/build-plan.md](docs/build-plan.md). |
 | [rpm-master-context.md](rpm-master-context.md) | Consolidated, cited summary of the three courses. Distilled, not verbatim. |
 | [course/transcripts/](course/transcripts/) | **Course, verbatim transcription.** 134 machine-transcribed audio tracks: TOYL main course (10 days, 123 tracks), TOYL Mini-Course (4 tracks), and RPM Fast Track (7 tracks). Occasional transcription errors are possible. |
 | [course/reading/](course/reading/) | **Course, converted from the originals.** 35 Markdown documents: the TOYL workbook and summary cards, the Mini-Course workbook, and the RPM Fast Track guide, plus 98 page images in figures/. |
