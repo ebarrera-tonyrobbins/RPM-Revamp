@@ -5,12 +5,12 @@ import { EmptyNote, SectionTitle } from "@/components/shared/text";
 import { Tip } from "@/components/shared/tip";
 import { useDrag } from "@/components/shared/use-drag";
 import { setThrive } from "@/lib/data/actions";
-import { blocksInWeek, findBlock, weekPlan } from "@/lib/data/select";
+import { blocksInWeek } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
 import { CHOICES } from "@/lib/product-choices";
 import { useSettle } from "./gather/motion";
-import { placeAt } from "./three/changes";
+import { addToTop, placeAt, topOf } from "./three/changes";
 import { FULL } from "./three/others";
 import { Choice, Pick } from "./three/rows";
 
@@ -18,13 +18,13 @@ import { Choice, Pick } from "./three/rows";
 export function Three({ week }: { /** Any day in the week, usually its Monday */ week: Day }) {
   const data = useData();
   const box = useRef<HTMLDivElement>(null);
-  const picks = weekPlan(data, week).thrive.flatMap((id) => findBlock(data, id) ?? []).filter((block) => !block.resting);
+  const picks = topOf(data, week);
   const rest = blocksInWeek(data, week).filter((block) => !picks.includes(block) && !block.achievedOn);
   const full = picks.length >= CHOICES.thriveMost;
 
   const land = useSettle(box, [...picks.map((block) => block.id), "|", ...rest.map((block) => block.id)].join());
 
-  const take = (id: string) => (full ? say(FULL) : update((draft) => void setThrive(draft, week, id, true)));
+  const take = (id: string) => (full ? say(FULL) : update((draft) => addToTop(draft, week, id)));
   const drop = (id: string) => update((draft) => void setThrive(draft, week, id, false), "Still part of the week");
   const place = (id: string, at: number) => update((draft) => placeAt(draft, week, id, at));
   const { drag, handle } = useDrag({

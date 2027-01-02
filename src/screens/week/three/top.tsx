@@ -1,26 +1,26 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Lit } from "@/components/shared/lit";
 import { Tip } from "@/components/shared/tip";
 import { useUi } from "@/components/shared/ui-context";
 import { Button } from "@/components/ui/button";
-import { blocksInWeek, closeness, colorOf, findBlock, findCategory, nameOfBlock, weekPlan } from "@/lib/data/select";
+import { blocksInWeek, closeness, colorOf, findCategory, nameOfBlock, weekPlan } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import type { Block, Day } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
 import { Three } from "../three";
+import { topOf } from "./changes";
 
 /** On a phone the light stays in the top right corner, however long the words get */
 const CORNER = "max-md:[&>canvas]:h-80! max-md:[&>canvas]:[mask-image:linear-gradient(black_55%,transparent)]";
 
 /** The one main thing on This Week: the top Results in big words with their why. Before there are any, the way to plan them. */
-export function Top({ week, name, planPath, past }: { week: Day; /** "this week", in the middle of a sentence */ name: string; planPath: string; past: boolean }) {
+export function Top({ week, name, planPath, past, changing, onChanging }: { week: Day; /** "this week", in the middle of a sentence */ name: string; planPath: string; past: boolean; /** The top Results are being chosen right now */ changing: boolean; onChanging: (on: boolean) => void }) {
   const data = useData();
   const ui = useUi();
-  const [changing, setChanging] = useState(false);
   const plan = weekPlan(data, week);
-  const top = plan.thrive.flatMap((id) => findBlock(data, id) ?? []).filter((block) => !block.resting);
+  const top = topOf(data, week);
   const planned = plan.plannedOn !== null;
   const goPlan = !planned && !past && (
     <Button size="lg" onClick={() => ui.go(planPath)}>
@@ -32,9 +32,11 @@ export function Top({ week, name, planPath, past }: { week: Day; /** "this week"
     return (
       <div>
         <Three week={week} />
-        <Button className="mt-6" variant="secondary" onClick={() => setChanging(false)}>
-          Done
-        </Button>
+        <div className="mt-6">
+          <Button variant="secondary" onClick={() => onChanging(false)}>
+            Done
+          </Button>
+        </div>
       </div>
     );
   if (top.length)
@@ -52,7 +54,7 @@ export function Top({ week, name, planPath, past }: { week: Day; /** "this week"
           <div className="mt-6 flex flex-wrap items-center gap-2">
             {goPlan}
             {!past && (
-              <Button variant="ghost" className={goPlan ? "" : "ml-1.5! md:ml-2.5!"} onClick={() => setChanging(true)}>
+              <Button variant="ghost" className={goPlan ? "" : "ml-1.5! md:ml-2.5!"} onClick={() => onChanging(true)}>
                 Change these
               </Button>
             )}
@@ -60,8 +62,20 @@ export function Top({ week, name, planPath, past }: { week: Day; /** "this week"
         )}
       </Lit>
     );
-  if (!goPlan) return !past && blocksInWeek(data, week).length ? <Three week={week} /> : null;
-  return <Invite vision={data.vision} begun={plan.step !== null} name={name} action={goPlan} />;
+  if (goPlan)
+    return (
+      <Invite small={plan.step ? `You started planning ${name}.` : `${name[0].toUpperCase()}${name.slice(1)} isn't planned yet.`} big={data.vision.trim() || "What would make it a great week?"}>
+        {goPlan}
+      </Invite>
+    );
+  if (past || !blocksInWeek(data, week).length) return null;
+  return (
+    <Invite small="3 to Thrive" big="Which three would make it a great week?">
+      <Button size="lg" onClick={() => onChanging(true)}>
+        Choose them
+      </Button>
+    </Invite>
+  );
 }
 
 function TopResult({ block, number }: { block: Block; number: number }) {
@@ -74,8 +88,8 @@ function TopResult({ block, number }: { block: Block; number: number }) {
         {number}
       </span>
       <button type="button" onClick={() => ui.openResult(block.id)} className="press -m-2 min-w-0 flex-1 cursor-pointer rounded-control p-2 text-left hover:bg-white/10">
-        <span className="line-clamp-4 text-[24px] leading-[30px] font-medium tracking-tight text-pretty wrap-anywhere md:text-[28px] md:leading-[35px]">{nameOfBlock(block)}</span>
-        <span className="mt-1.5 line-clamp-4 text-body text-pretty wrap-anywhere">{block.purpose || "Why is it a must? Open it and say so."}</span>
+        <span className="line-clamp-3 text-[24px] leading-[30px] font-medium tracking-tight text-pretty wrap-anywhere md:text-[28px] md:leading-[35px]">{nameOfBlock(block)}</span>
+        <span className="mt-1.5 line-clamp-3 text-body text-pretty wrap-anywhere">{block.purpose || "Why is it a must? Open it and say so."}</span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 text-caption">
           {category && (
             <span className="flex min-w-0 items-center gap-1.5">
@@ -90,14 +104,13 @@ function TopResult({ block, number }: { block: Block; number: number }) {
   );
 }
 
-/** A week that isn't planned yet. The plan starts from the life they want, so their own vision is what they read here. */
-function Invite({ vision, begun, name, action }: { vision: string; begun: boolean; name: string; action: ReactNode }) {
+/** What comes next, before there are top Results. A plan starts from the life they want, so there their own vision is what they read. */
+function Invite({ small, big, children }: { small: string; big: string; children: ReactNode }) {
   return (
-    <Lit up={0.3} className={`${CORNER} px-5 pt-5 pb-6 md:px-10 md:pt-8 md:pb-9`} aria-label={`Plan ${name}`}>
-      <p className="text-label">{begun ? `You started planning ${name}.` : `${name[0].toUpperCase()}${name.slice(1)} isn't planned yet.`}</p>
-      <h2 className="mt-24 line-clamp-6 text-result font-medium tracking-tight text-pretty wrap-anywhere md:mt-5 md:max-w-[62%]">{vision.trim() || "What would make it a great week?"}</h2>
-      <div className="mt-8">{action}</div>
+    <Lit up={0.3} className={`${CORNER} px-5 pt-5 pb-6 md:px-10 md:pt-8 md:pb-9`} aria-label={small}>
+      <p className="text-label">{small}</p>
+      <h2 className="mt-24 line-clamp-6 text-result font-medium tracking-tight text-pretty wrap-anywhere md:mt-5 md:max-w-[62%]">{big}</h2>
+      <div className="mt-8">{children}</div>
     </Lit>
   );
 }
-

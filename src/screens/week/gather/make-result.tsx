@@ -70,7 +70,7 @@ export function MakeResult({ id, before, week, onClose }: { id: string; before?:
               <InlineText
                 id={field}
                 label="Result: what do I really want from this?"
-                placeholder="The Result"
+                placeholder="Say it in one line"
                 value={block.result}
                 onChange={(result) => edit({ result }, "result")}
                 onDone={() => document.getElementById(`${field}-why`)?.focus()}

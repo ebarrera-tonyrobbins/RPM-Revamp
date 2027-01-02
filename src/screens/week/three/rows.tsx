@@ -13,12 +13,14 @@ import type { Block } from "@/lib/data/types";
 
 type Row = { block: Block; grip: object; /** Set while this one is being dragged */ drag: Drag | null };
 
-function Shell({ id, drop, drag, children }: { id: string; drop?: string; drag: Drag | null; children: ReactNode }) {
+/** All of the row is the handle. If only a part were, the row itself would count as the place it's dropped. */
+function Shell({ id, drop, grip, drag, children }: { id: string; drop?: string; grip: object; drag: Drag | null; children: ReactNode }) {
   return (
     <li
+      {...grip}
       data-glide={drag ? undefined : id}
       data-drop={drop}
-      className={`relative flex items-start gap-3 border-b border-line py-4 select-none ${drag ? "lifted rounded-control border-transparent bg-surface" : ""}`}
+      className={`relative flex items-start gap-3 border-b border-line py-4 select-none md:cursor-grab ${drag ? "lifted rounded-control border-transparent bg-surface" : ""}`}
       style={drag ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
     >
       {children}
@@ -31,8 +33,8 @@ export function Pick({ block, at, of, grip, drag, onKey, onPlace, onDrop }: Row 
   const ui = useUi();
   const name = nameOfBlock(block);
   return (
-    <Shell id={block.id} drop={block.id} drag={drag}>
-      <div {...grip} className="flex min-w-0 flex-1 gap-4 md:cursor-grab">
+    <Shell id={block.id} drop={block.id} grip={grip} drag={drag}>
+      <div className="flex min-w-0 flex-1 gap-4">
         <span aria-hidden="true" className="w-4 shrink-0 text-heading text-muted tabular-nums">
           {at + 1}
         </span>
@@ -59,8 +61,8 @@ export function Pick({ block, at, of, grip, drag, onKey, onPlace, onDrop }: Row 
 export function Choice({ block, grip, drag, onTake }: Row & { onTake: () => void }) {
   const ui = useUi();
   return (
-    <Shell id={block.id} drag={drag}>
-      <div {...grip} className="min-w-0 flex-1 md:cursor-grab">
+    <Shell id={block.id} grip={grip} drag={drag}>
+      <div className="min-w-0 flex-1">
         <button type="button" onClick={() => ui.openResult(block.id)} className="press -m-2 w-[calc(100%+1rem)] cursor-[inherit] rounded-control p-2 text-left hover:bg-subtle">
           <span className="line-clamp-4 text-body font-medium text-pretty wrap-anywhere">{nameOfBlock(block)}</span>
           <Why block={block} />

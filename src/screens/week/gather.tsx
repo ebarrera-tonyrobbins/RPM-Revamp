@@ -123,7 +123,7 @@ export function Gather({ week }: { /** Any day in the week, usually its Monday *
       </SectionTitle>
 
       {open.length > 0 && (
-        <ul aria-label="Still need their why" className="mt-3 flex flex-col gap-5 pb-5">
+        <ul aria-label="Still need their why" className="mt-4 flex flex-col gap-5 pb-4">
           {open.map((block) => (
             <li key={block.id}>
               <ResultRow

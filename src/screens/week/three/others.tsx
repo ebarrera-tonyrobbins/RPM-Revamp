@@ -7,28 +7,28 @@ import { SectionTitle } from "@/components/shared/text";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
-import { rest, setThrive } from "@/lib/data/actions";
-import { blocksInWeek, nameOfBlock, openBlocks, weekPlan } from "@/lib/data/select";
+import { rest } from "@/lib/data/actions";
+import { blocksInWeek, nameOfBlock, openBlocks } from "@/lib/data/select";
 import { say, update, useData } from "@/lib/data/store";
 import type { Block, Day } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
 import { CHOICES } from "@/lib/product-choices";
 import { hasBoth, joinWeek, unfinished } from "../gather/changes";
 import { MakeResult } from "../gather/make-result";
-import { leaveWeek } from "./changes";
+import { addToTop, leaveWeek, topOf } from "./changes";
 import { Fold } from "./fold";
 
 const SHOWN = 4;
 export const FULL = `${CHOICES.thriveMost === 5 ? "Five" : CHOICES.thriveMost} is the most for one week. Take one out first.`;
 
 /** The week's other Results, and a quiet way to bring in the ones that aren't in this week */
-export function Others({ week, name, canChange }: { week: Day; /** "this week", in the middle of a sentence */ name: string; canChange: boolean }) {
+export function Others({ week, name, choosing, canChange }: { week: Day; /** "this week", in the middle of a sentence */ name: string; /** 3 to Thrive already lists this week's Results */ choosing: boolean; canChange: boolean }) {
   const data = useData();
   const [all, setAll] = useState(false);
   const [asking, setAsking] = useState<string | null>(null);
-  const { thrive } = weekPlan(data, week);
+  const top = topOf(data, week);
   const mine = blocksInWeek(data, week);
-  const others = mine.filter((block) => !thrive.includes(block.id)).sort((a, b) => Number(Boolean(a.achievedOn)) - Number(Boolean(b.achievedOn)));
+  const others = choosing ? [] : mine.filter((block) => !top.includes(block)).sort((a, b) => Number(Boolean(a.achievedOn)) - Number(Boolean(b.achievedOn)));
   const waiting = unfinished(data);
   const outside = canChange ? openBlocks(data).filter((block) => !mine.includes(block) && !waiting.includes(block)) : [];
   if (!others.length && !outside.length) return null;
@@ -39,7 +39,7 @@ export function Others({ week, name, canChange }: { week: Day; /** "this week", 
     <section>
       {others.length > 0 && (
         <>
-          <SectionTitle>{thrive.length ? `Also ${name}` : `Results for ${name}`}</SectionTitle>
+          <SectionTitle>{top.length ? `Also ${name}` : `Results for ${name}`}</SectionTitle>
           <ul className="mt-4 flex flex-col gap-6">
             {shown.map((block) => (
               <li key={block.id}>
@@ -83,14 +83,14 @@ export function Others({ week, name, canChange }: { week: Day; /** "this week", 
 
 function More({ block, week, name: when }: { block: Block; week: Day; name: string }) {
   const data = useData();
-  const full = weekPlan(data, week).thrive.length >= CHOICES.thriveMost;
+  const full = topOf(data, week).length >= CHOICES.thriveMost;
   const name = nameOfBlock(block);
   return (
     <DropdownMenu
       align="end"
       aria-label={`More for ${name}`}
       items={[
-        { label: "Add to 3 to Thrive", onSelect: () => (full ? say(FULL) : update((draft) => void setThrive(draft, week, block.id, true), "One of your top Results now")) },
+        { label: "Add to 3 to Thrive", onSelect: () => (full ? say(FULL) : update((draft) => addToTop(draft, week, block.id), "One of your top Results now")) },
         { label: `Take out of ${when}`, description: "Its Block Time waits for a new day", divider: true, onSelect: () => update((draft) => leaveWeek(draft, week, block.id), `Out of ${when}`) },
         { label: "Set it aside", description: "Kept, but out of every plan", onSelect: () => update((draft) => rest(draft, block.id), "Set aside. Its Block Time is free again.") },
       ]}

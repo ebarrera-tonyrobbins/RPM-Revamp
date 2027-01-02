@@ -61,9 +61,11 @@ export function ThoughtRow({
   };
 
   return (
+    // All of the row is the handle. If only a part were, the row itself would count as the place it's dropped.
     <li
+      {...(mode === "read" ? grip : undefined)}
       data-glide={drag ? undefined : thought.id}
-      className={`row relative flex items-start gap-1 border-b border-line py-1 select-none ${drag ? "lifted rounded-control border-transparent bg-surface" : ""}`}
+      className={`row relative flex items-start gap-1 border-b border-line py-1 select-none ${grip && mode === "read" ? "md:cursor-grab" : ""} ${drag ? "lifted rounded-control border-transparent bg-surface" : ""}`}
       style={drag ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
     >
       {mode === "write" ? (
@@ -87,7 +89,7 @@ export function ThoughtRow({
           <PickDay label={`A day for ${thought.text}`} onLeave={() => setMode("read")} onPick={(day) => update((draft) => change(draft, thought.id, { day }), `Waiting for you ${inSentence(day)}`)} />
         </div>
       ) : (
-        <div {...grip} className={`min-w-0 flex-1 ${grip ? "md:cursor-grab" : ""}`}>
+        <div className="min-w-0 flex-1">
           <button
             id={id}
             type="button"

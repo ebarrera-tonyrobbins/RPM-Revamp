@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Icon } from "@/components/shared/icon";
 import { Page } from "@/components/shared/page";
 import { useUi } from "@/components/shared/ui-context";
@@ -35,6 +36,8 @@ export function WeekScreen() {
   const title = { [-1]: "Last Week", 0: "This Week", 1: "Next Week" }[away] ?? `Week of ${date(week)}`;
   const planned = weekPlan(data, week).plannedOn !== null;
   const results = blocksInWeek(data, week).length;
+  const [changing, setChanging] = useState<Day | null>(null);
+  const choosing = changing === week;
 
   const at = (path: string) => (away ? `${path}?day=${week}` : path);
   const turn = (to: Day) => ui.go(to === here ? "/week" : `/week?day=${to}`);
@@ -61,9 +64,9 @@ export function WeekScreen() {
       }
     >
       <div key={week} className="flex flex-col gap-14 md:gap-16">
-        <Top week={week} name={name} planPath={at("/week/plan")} past={past} />
+        <Top week={week} name={name} planPath={at("/week/plan")} past={past} changing={choosing} onChanging={(on) => setChanging(on ? week : null)} />
         {!planned && gather}
-        <Others week={week} name={name} canChange={!past} />
+        <Others week={week} name={name} choosing={choosing} canChange={!past} />
         {results > 0 && <Hours week={week} />}
         {past && !results && <EmptyNote>Nothing was planned for {name}.</EmptyNote>}
         {planned && gather}
