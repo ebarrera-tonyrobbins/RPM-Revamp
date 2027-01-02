@@ -170,7 +170,7 @@ function Given({ block, handoff, onClose }: { block: Block; handoff: Handoff; on
         </Lit>
         <div className="flex flex-col gap-9 px-5 py-7 md:px-10 md:py-9">
           {(fresh || back) && words}
-          {!back && time.length > 0 && !handoff.freed && (
+          {!back && time.length > 0 && !handoff.freed && !handoff.keepsTime && (
             <section className="settle">
               <p className="text-body text-pretty">
                 {length > 0 ? `${duration(length)} of Block Time is` : "Its Block Time is"} still yours. Do you want it back?

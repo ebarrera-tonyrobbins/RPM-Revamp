@@ -18,6 +18,7 @@ const WRITE: { [K in Kind]?: (one: Data[K][number]) => object } = {
   projects: (one) => ({ ...one, ideas: one.ideas.map(thin) }),
   blocks: ({ resting, ...one }) => ({ ...one, setAside: resting, actions: one.actions.map((action) => thin({ ...action, status: action.status === "open" ? "" : action.status })), freed: one.freed.map(time) }),
   thoughts: ({ resting, ...one }) => ({ ...one, setAside: resting }),
+  handoffs: (one) => ({ ...one, freed: one.freed?.map(time) }),
   slots: time,
 };
 

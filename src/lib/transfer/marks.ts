@@ -26,15 +26,8 @@ const SAYS: { [K in Kind]: (one: Of<K>) => unknown } = {
 export const contentOf = <K extends Kind>(kind: K, one: Of<K>) => print(JSON.stringify(SAYS[kind](one)));
 
 /** One import, as the app's list keeps it, with what we need to find everything again */
-export type ImportRecord = Data["imports"][number] & {
-  /** By kind and the file's id: how it was here when it came in, and what the file said. With one value, both are the same. */
-  marks?: Record<string, string>;
-  /** Categories and people from the file that became part of one that was already here */
-  joined?: Record<string, string>;
-  /** Blank places it filled in categories that were already here, and what it wrote there */
-  filled?: Record<string, Record<string, string>>;
-};
-export const recordsOf = (data: Data) => data.imports as ImportRecord[];
+export type ImportRecord = Data["imports"][number];
+export const recordsOf = (data: Data): ImportRecord[] => data.imports;
 
 export const mark = (here: string, file: string) => (here === file ? here : `${here} ${file}`);
 export const readMark = (text: string) => {

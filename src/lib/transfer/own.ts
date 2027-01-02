@@ -73,6 +73,10 @@ export function addOwn(found: Found, file: Raw) {
     }),
     status: row.status === "done" || row.status === "agreed" ? row.status : "asked",
     createdOn: asDay(row.createdOn) ?? found.madeOn,
+    ...(asText(row.message) && { message: asText(row.message) }),
+    ...(asText(row.thanks) && { thanks: asText(row.thanks) }),
+    ...(rows(row.freed).length && { freed: rows(row.freed).map(slotFrom) }),
+    ...(row.keepsTime === true && { keepsTime: true }),
   }));
   found.plans = rows(file.savedPlans).map((row) => ({
     id: asText(row.id),
@@ -106,6 +110,7 @@ function settings(value: unknown): Partial<Settings> | null {
   if (!["full", "light", "off"].includes(String(good.coaching))) delete good.coaching;
   if (!["system", "still"].includes(String(good.motion))) delete good.motion;
   if (!["system", "light", "dark"].includes(String(good.theme))) delete good.theme;
+  if (good.photo && !String(good.photo).startsWith("data:image/")) delete good.photo;
   if (isRow(good.reminders)) good.reminders = Object.fromEntries(Object.entries(blank.reminders).map(([name, usual]) => [name, (good.reminders as Raw)[name] ?? usual]));
   return good;
 }

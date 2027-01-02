@@ -107,7 +107,11 @@ export const timeAhead = (data: Data, handoff: Handoff) => (handoff.actionId ? [
 export function freeOrKeep(draft: Data, id: string, free: boolean) {
   const handoff = find(draft, id);
   if (!handoff) return;
-  handoff.freed = free ? timeAhead(draft, handoff) : [];
+  if (!free) {
+    handoff.keepsTime = true;
+    return;
+  }
+  handoff.freed = timeAhead(draft, handoff);
   const gone = new Set(handoff.freed.map((slot) => slot.id));
   draft.slots = draft.slots.filter((slot) => !gone.has(slot.id));
 }

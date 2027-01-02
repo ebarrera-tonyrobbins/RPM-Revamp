@@ -122,8 +122,11 @@ export type Handoff = {
   /** The message and the thank-you in the person's own words, if they changed ours */
   message?: string;
   thanks?: string;
-  /** Block Time that became free when a whole Result was handed over. It comes back with the Result. Missing until they chose. */
+  /** Block Time that became free when a whole Result was handed over. It comes back with the Result. */
   freed?: Slot[];
+  /** They were asked about that time, and kept it */
+  keepsTime?: boolean;
+  importId?: string;
 };
 
 /** One planned week. The key is its Monday. */
@@ -216,7 +219,18 @@ export type Data = {
   people: Person[];
   handoffs: Handoff[];
   plans: SavedPlan[];
-  imports: { id: string; on: Day; source: string; count: number }[];
+  imports: {
+    id: string;
+    on: Day;
+    source: string;
+    count: number;
+    /** By kind and the file's id: how it was here when it came in, and what the file said. With one value, both are the same. */
+    marks?: Record<string, string>;
+    /** Categories and people from the file that became part of one that was already here */
+    joined?: Record<string, string>;
+    /** Blank places it filled in categories that were already here, and what it wrote there */
+    filled?: Record<string, Record<string, string>>;
+  }[];
   /** Tips and tours already seen */
   seen: string[];
 };

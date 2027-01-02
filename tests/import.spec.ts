@@ -342,6 +342,10 @@ test("when the browser has no room for it, it says so and brings the newest", as
 
 test("everything saved here comes back exactly as it was", async ({ page }) => {
   const mine: Data = { ...sampleData(), sample: false };
+  mine.settings.photo = "data:image/png;base64,iVBORw0KGgo=";
+  Object.assign(mine.handoffs[0], { message: "Ana,\ncould you?", thanks: "Thank you, Ana.", keepsTime: true });
+  mine.handoffs.push({ ...mine.handoffs[0], id: "whole", blockId: "john", actionId: null, keepsTime: undefined, freed: [{ id: "was", kind: "block", blockId: "john", title: "", day: today(), start: 1080, length: 90 }] });
+  delete mine.handoffs.at(-1)!.keepsTime;
   const file = exportAll(mine);
   expect(file).toMatchObject({ name: `rpm-plans-${today()}.json`, type: "application/json" });
   // The lines inside a category get new ids. Everything else is the same, letter by letter.

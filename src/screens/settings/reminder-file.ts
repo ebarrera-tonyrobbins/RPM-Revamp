@@ -2,7 +2,7 @@ import { checksLeft } from "@/screens/leverage/handoffs";
 import { findBlock, findPerson, nameOfBlock, nextPlanningDay } from "@/lib/data/select";
 import type { Data, Day } from "@/lib/data/types";
 import { today } from "@/lib/dates";
-import type { Copy } from "./transfer";
+import type { Made } from "@/lib/transfer";
 
 /*
  * Reminders as a calendar file. A website can't reach anyone while it's closed, but their own calendar can.
@@ -35,7 +35,7 @@ export const checkInsAhead = (data: Data) =>
     })
     .flatMap((handoff) => checksLeft(handoff).filter((check) => check.day >= today()).map((check) => ({ handoff, check })));
 
-export function reminderFile(data: Data): Copy {
+export function reminderFile(data: Data): Made {
   const { planningDay, planningTime, morningTime, eveningTime, reminders } = data.settings;
   const now = today();
   const events: Event[] = [

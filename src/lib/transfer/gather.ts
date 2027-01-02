@@ -215,7 +215,7 @@ export function gatherer({ own = false, order = "month", madeOn }: { own?: boole
         if (who) {
           const personId = personOf(who, at);
           if (Array.isArray(who) && who.length > 1) note(at, `“${short(action.text)}” was with ${who.length} people. It came with the first one.`);
-          if (personId) put("handoffs", { id: `${id}/${action.id}`, personId, blockId: id, actionId: action.id, why: purpose, due: null, checkIns: [], status: action.status === "done" ? "done" : "asked", createdOn: made.createdOn }, at);
+          if (personId) put("handoffs", { id: `${id}/${action.id}`, personId, blockId: id, actionId: action.id, why: purpose, due: null, checkIns: [], status: action.status === "done" ? "done" : "agreed", createdOn: made.createdOn }, at);
         }
     const start = asHour(get("start"));
     if (start !== null && dates.plannedOn) put("slots", { id: `${id}/time`, kind: "block", blockId: id, title: "", day: dates.plannedOn, start, length: minutes(get, at, 60) }, at);

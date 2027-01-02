@@ -42,7 +42,7 @@ One working draft of the whole product, on branch `build/full-draft`. Started Ja
 | 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | built with the first structure and reviewed. Esteban hasn't chosen yet |
 | 4 | Life and proof | My Life, Projects, Leverage, Journal | works, fixing what the review found |
 | 5 | AI | Server route, every step with a by-hand version | built, never tried with the real Claude because there's no key yet |
-| 6 | Around it | Import, settings, Learn RPM, search | settings done, the rest building |
+| 6 | Around it | Import, settings, Learn RPM, search | settings and import done, Learn RPM with search building |
 | 7 | Polish | Motion, dark mode, accessibility, empty, error, offline, back after a month | not started |
 
 ## The first visit: three structures
@@ -114,3 +114,4 @@ Each default is one value in `src/lib/product-choices.ts`.
 - **January 1, 2027:** This Week, gathering, 3 to Thrive, the guided plan, the hours and the calendar merged. The weekly loop works from start to finish and goes to a separate reviewer. [Pictures](pictures/weekly-loop.jpg). My Life, Projects, Journal and Leverage started on their own branches.
 - **January 1, 2027:** First visit built as one page that grows, for both groups, and reviewed. The weekly loop's review is worked in. My Life, Projects, Journal and With others merged.
 - **January 2, 2027:** AI built, off by default and only on this computer. It's tested with a stand-in, not with the real Claude. Settings, account and calendar pages merged. Stage 4's review found 24 things. The ones about hand-offs, Today and This Week are fixed. My Life, Projects and Journal are being fixed on a branch. Import and Learn RPM with search are being built.
+- **January 2, 2027:** Bringing in old plans merged, with the same file for a full copy out and back in. Tested with invented files only, since there is no real export yet. What we need from the RPM team is at the end of [import-format.md](import-format.md#what-we-need-from-the-rpm-team).

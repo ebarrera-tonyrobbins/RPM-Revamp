@@ -22,7 +22,9 @@ const isOn = (here: string, path: string) => here === path || here.startsWith(`$
 /** Search and the profile photo, with everything that isn't a main page behind it */
 export function Corner() {
   const ui = useUi();
-  const { settings } = useData();
+  const { settings, welcomed } = useData();
+  // On the first visit there's nothing to search yet, and no settings to open
+  if (!welcomed) return null;
   return (
     <>
       <button type="button" aria-label="Search" title="Search (/)" onClick={ui.openSearch} className="press flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-subtle md:size-9">

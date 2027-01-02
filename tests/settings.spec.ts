@@ -191,16 +191,24 @@ test("light, dark and still take effect right away", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
-test("a full copy holds everything, and there's one to read", async ({ page }) => {
+test("a full copy can be brought back in, and there's one to read", async ({ page }) => {
   await open(page, "/settings?open=copy", { ...own(), imports: [{ id: "i", on: "2026-12-30", source: "Old planner", count: 12 }] });
   await expect(page.getByText("Old planner")).toBeVisible();
   const full = await fileFrom(page, "Take a full copy");
-  expect(JSON.parse(full.text)).toEqual(await saved(page));
   await expect(page.getByText(`${full.name} is with your downloads`)).toBeVisible();
   const read = await fileFrom(page, "Take one to read");
   expect(read.text).toContain("Connect with my kids and have fun with them");
   await press(page, "Bring in your plans");
   await expect(page).toHaveURL(/\/import$/);
+  // Into an empty app, the way it would go on another computer
+  const before = await saved(page);
+  await page.evaluate((text) => localStorage.setItem("rpm-data", text), JSON.stringify({ ...emptyData(), welcomed: true }));
+  await page.reload();
+  await page.getByLabel("Choose your file").setInputFiles({ name: full.name, mimeType: "application/json", buffer: Buffer.from(full.text) });
+  await press(page, "Bring in my plans");
+  await expect(page.getByRole("heading", { name: /^Your plans are here/ })).toBeVisible();
+  const after = await saved(page);
+  for (const kind of ["blocks", "projects", "slots", "thoughts", "wins", "people", "handoffs", "weeks", "days", "settings"] as const) expect(after[kind], kind).toEqual(before[kind]);
 });
 
 test("nobody can type into the account page", async ({ page }) => {

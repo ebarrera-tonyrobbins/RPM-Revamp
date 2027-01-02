@@ -8,7 +8,7 @@ import { useData } from "@/lib/data/store";
 import { format } from "@/lib/dates";
 import { giveFile } from "./give-file";
 import { Say } from "./part";
-import { exportAll, exportReadable } from "./transfer";
+import { exportAll, exportReadable } from "@/lib/transfer";
 
 /** Gives them everything they have, and says where it went */
 export function CopyButton({ label, readable, primary }: { label: string; /** A file for people, not for RPM */ readable?: boolean; primary?: boolean }) {
