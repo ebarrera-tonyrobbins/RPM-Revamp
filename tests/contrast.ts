@@ -19,7 +19,7 @@ export async function faint(page: Page, within = ".lit") {
     async ({ pictures, within, fullPage }) => {
       const [words, ground] = await Promise.all(
         pictures.map(async (data) => {
-          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+          const image = await createImageBitmap(new Blob([Uint8Array.from(atob(data), (one) => one.charCodeAt(0))], { type: "image/png" }));
           const pen = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
           pen.drawImage(image, 0, 0);
           return pen.getImageData(0, 0, image.width, image.height);
