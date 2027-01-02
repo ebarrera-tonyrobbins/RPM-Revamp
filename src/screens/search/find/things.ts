@@ -10,7 +10,8 @@ export type Act =
   | { do: "result"; id: string }
   /** words: what to look for on that page, so the eye lands on it. under: the closed line it's in. */
   | { do: "go"; path: string; words?: string; under?: string }
-  | { do: "handoff"; id: string; blockId: string; actionId: string | null }
+  /** Without an id it starts a new one */
+  | { do: "handoff"; id?: string; blockId: string; actionId: string | null }
   | { do: "capture"; text?: string }
   | { do: "close" }
   | { do: "theme"; to: "light" | "dark" };

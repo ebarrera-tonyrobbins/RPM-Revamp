@@ -162,7 +162,7 @@ export const WEEKS: Part[] = [
         ],
         tracks: ["8.8", "8.9"],
         pages: [113],
-        ours: "The app stops you at five, because more than five isn't a choice any more.",
+        ours: "The app won't take a sixth. The course only says five if you're aggressive, so the stop is ours.",
         also: "top three five most important results priorities focus",
         tips: ["thrive"],
       },

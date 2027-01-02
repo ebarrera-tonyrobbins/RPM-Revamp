@@ -4,7 +4,7 @@ import { sampleData } from "@/lib/data/sample";
 import { captureThing, find, makeFinder } from "@/screens/search/find";
 import { whenOf } from "@/screens/search/find/days";
 import { makeIndex, search, typos } from "@/screens/search/find/match";
-import { addDays, format, fromDay, inSentence, today } from "@/lib/dates";
+import { addDays, format, fromDay, today } from "@/lib/dates";
 import { fitsAcross, open, saved } from "./helpers";
 
 /* ---- Finding, without a screen ---- */
