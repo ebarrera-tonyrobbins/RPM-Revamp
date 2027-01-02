@@ -48,7 +48,8 @@ export function CalendarScreen() {
     const first = addMonths(day, by);
     return monthOf(first) === monthOf(now) ? now : first;
   };
-  const here = view === "month" ? monthOf(day) === monthOf(now) : view === "week" ? week.includes(now) : day === now;
+  // Smaller screens show one chosen day, or three, so Today also has somewhere to go within the same week or month
+  const here = day === now || (size === "desktop" && view !== "day" && (view === "month" ? monthOf(day) === monthOf(now) : week.includes(now)));
 
   // On a phone the day follows the finger, and the next one comes in from that side
   const pane = useRef<HTMLDivElement>(null);

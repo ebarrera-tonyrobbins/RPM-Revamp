@@ -175,6 +175,28 @@ test("time left behind asks for a new day without blame, or stays where it was",
   expect(await stored(page, "old")).toEqual(["2027-01-05", at(9), 60]);
 });
 
+test("holding it at the edge scrolls to hours further down", async ({ page, isMobile }) => {
+  await see(page, "?view=day", plans(usual()));
+  const from = await middle(slot(page, "sales1"), 0.3);
+  const scroller = page.locator(".touch-pan-y.overflow-y-auto").last();
+  const box = (await scroller.boundingBox())!;
+  const before = await scroller.evaluate((el) => el.scrollTop);
+  const bottom = Math.min(box.y + box.height, page.viewportSize()!.height);
+  await drag(page, from, { x: from.x, y: bottom - 12 }, { touch: isMobile, drop: false });
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(before + 200);
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1)).toBe(true);
+});
+
+test("everything works with motion off", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await see(page, "?view=day", plans(usual()));
+  const from = await middle(slot(page, "sales1"), 0.3);
+  await drag(page, from, down(from, 60), { touch: isMobile });
+  expect(await stored(page, "sales1")).toEqual([WED, at(12), 90]);
+  const moving = await page.evaluate(() => document.getAnimations().filter((one) => one.playState === "running" && Number(one.effect?.getTiming().duration) > 50).length);
+  expect(moving).toBe(0);
+});
+
 test("an empty hour takes new time, also from the keyboard", async ({ page, isMobile }) => {
   await see(page, "?view=day", plans(usual()));
   if (isMobile) await hour(page, "Wednesday at 4 PM").tap({ position: { x: 100, y: 10 } });
@@ -244,6 +266,13 @@ test("the address keeps the view and the day", async ({ page, isMobile }) => {
   await expect(page).not.toHaveURL(/day=/);
   await page.goto("/week/calendar?view=sideways&day=2027-02-31");
   await expect(slot(page, "sales1")).toBeVisible();
+});
+
+test("Today goes back to today from another day of the same week on a phone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "A computer shows the whole week");
+  await see(page, "?view=week&day=2027-01-08", plans(usual()));
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: /^Today, January 6/ })).toBeVisible();
 });
 
 test("swiping changes the day on a phone", async ({ page, isMobile }) => {

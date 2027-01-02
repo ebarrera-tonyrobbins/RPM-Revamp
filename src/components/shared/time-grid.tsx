@@ -258,7 +258,7 @@ function Coming({ live, width, height, style, helpId }: { live: NonNullable<Move
 const NowLine = ({ at, of, top }: { at: number; of: number; top: number }) => (
   <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-0" style={{ top }}>
     {of > 1 && <span className="absolute inset-x-0 top-0 h-px bg-ink/25" />}
-    <span className="absolute -top-px h-0.5 bg-ink" style={{ left: `${(100 * at) / of}%`, width: `${100 / of}%` }} />
+    <span className="absolute -top-px h-0.5 bg-ink" style={{ left: `${(100 * at) / of}%`, width: `calc(${100 / of}% - ${of > 1 ? 11 : 5}px)` }} />
   </div>
 );
 const NowDot = ({ at, of, top }: { at: number; of: number; top: number }) => (

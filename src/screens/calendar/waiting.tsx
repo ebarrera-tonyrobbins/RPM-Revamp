@@ -37,8 +37,9 @@ export function Waiting({ now, from, moves, onPlaced }: { now: Day; /** The firs
     onPlaced(free.day);
   };
   const label = (
-    <h2 className="flex shrink-0 items-center text-label whitespace-nowrap text-muted">
-      Needs a new day <Tip id="blockTime" />
+    <h2 className="flex shrink-0 items-center text-label text-muted">
+      <span className="whitespace-nowrap">Needs a new day</span>
+      <Tip id="blockTime" />
     </h2>
   );
   const leave = past.length > 0 && (
@@ -79,7 +80,7 @@ function Chip({ slot, others, now, moves, onFind }: { slot: Slot; others: number
         {...moves.grab(`move|${slot.id}`)}
         onClick={() => ui.openTime({ day: slot.day ?? now, start: slot.start, slot })}
         aria-label={`${name}, ${duration(slot.length)}${slot.day ? ` from ${inSentence(slot.day)}` : ""}${others ? `, and ${others} more` : ""}. Change it`}
-        className="press flex min-h-11 cursor-grab items-center gap-2 rounded-full pl-3 text-label hover:bg-subtle md:min-h-8 md:text-caption"
+        className="press flex min-h-11 cursor-grab items-center gap-2 rounded-full pr-1.5 pl-3 text-label hover:bg-subtle md:min-h-8 md:text-caption"
       >
         <Dot />
         <span className="max-w-48 truncate">{name}</span>
