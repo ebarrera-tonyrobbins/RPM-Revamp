@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { colorOf, findCategory, nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Day } from "@/lib/data/types";
+import { cut } from "../hours/moves";
 import { LIGHT_ON_TOP } from "./driving-force";
 import { join, neverHadADay, resultsOf } from "./week-results";
 import { weekWords } from "./which-week";
@@ -46,7 +47,7 @@ export function ThisFar({ week }: { week: Day }) {
       {behind.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="min-w-0 flex-1 basis-64 text-label text-pretty wrap-anywhere text-muted">
-            <span className="text-ink">{nameOfBlock(behind[0]).slice(0, 80)}</span>
+            <span className="text-ink">{cut(nameOfBlock(behind[0]), 80)}</span>
             {behind.length > 1 && ` and ${behind.length - 1} more`} {behind.length > 1 ? "aren't" : "isn't"} in {when} yet.
           </p>
           <Button size="sm" variant="secondary" onClick={() => update((draft) => behind.forEach((block) => join(draft, week, block.id)), `Part of ${when} now`)}>

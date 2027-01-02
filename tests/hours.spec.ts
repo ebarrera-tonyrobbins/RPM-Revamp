@@ -161,27 +161,34 @@ test("last week's hours come back with their hour when it's free, also for a Res
   await expect(page.locator('[role^="menuitem"]').filter({ hasText: "Same hours" })).toHaveCount(0);
 });
 
-test("hours for a whole row never land on days gone by, and past time reads well", async ({ page }) => {
+for (const theme of ["light", "dark"] as const)
+  test(`time that has passed still reads well, ${theme}`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(`${WED}T12:00:00-05:00`));
+    const data = week([time("a", "book", MON, 60, 540)], { lastSeen: WED });
+    data.settings.theme = theme;
+    await open(page, PLAN, data);
+    const past = button(page, "Monday, 1h at 9 AM: Finish the first chapter");
+    const contrast = () => past.evaluate((el) => {
+      const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      const paint = (...colors: string[]) => {
+        for (const color of colors) {
+          canvas.fillStyle = color;
+          canvas.fillRect(0, 0, 1, 1);
+        }
+        const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((n) => (n / 255 <= 0.04045 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const behind = [getComputedStyle(document.body).backgroundColor, getComputedStyle(el).backgroundColor];
+      const [a, b] = [paint(...behind), paint(...behind, getComputedStyle(el).color)].sort((x, y) => y - x);
+      for (let at: Element | null = el; at; at = at.parentElement) if (getComputedStyle(at).opacity !== "1") return 0;
+      return (a + 0.05) / (b + 0.05);
+    });
+    await expect.poll(contrast).toBeGreaterThan(4.5);
+  });
+
+test("hours for a whole row never land on days gone by", async ({ page }) => {
   await page.clock.setFixedTime(new Date(`${WED}T12:00:00-05:00`));
   await open(page, PLAN, week([time("a", "book", MON, 60, 540), time("b", "run", addDays(WEEK, -7)), time("c", "run", addDays(WEEK, -4))], { lastSeen: WED }));
-  const past = button(page, "Monday, 1h at 9 AM: Finish the first chapter");
-  const contrast = () => past.evaluate((el) => {
-    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
-    const paint = (...colors: string[]) => {
-      for (const color of colors) {
-        canvas.fillStyle = color;
-        canvas.fillRect(0, 0, 1, 1);
-      }
-      const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((n) => (n / 255 <= 0.04045 ? n / 255 / 12.92 : ((n / 255 + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const behind = [getComputedStyle(document.body).backgroundColor, getComputedStyle(el).backgroundColor];
-    const [a, b] = [paint(...behind), paint(...behind, getComputedStyle(el).color)].sort((x, y) => y - x);
-    for (let at: Element | null = el; at; at = at.parentElement) if (getComputedStyle(at).opacity !== "1") return 0;
-    return (a + 0.05) / (b + 0.05);
-  });
-  await expect.poll(contrast).toBeGreaterThan(4.5);
-
   await button(page, "Hours, for Feel strong again. Give several days at once").click();
   await page.locator('[role^="menuitem"]').filter({ hasText: "Same hours" }).click();
   await expect.poll(async () => (await slots(page)).filter((slot) => slot.blockId === "run" && slot.day! >= WEEK).map((slot) => slot.day)).toEqual([THU]);
