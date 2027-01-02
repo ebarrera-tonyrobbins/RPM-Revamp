@@ -1,0 +1,157 @@
+"use client";
+
+import { useState } from "react";
+import { CategoryLabel, CategoryPicker } from "@/components/shared/category";
+import { Icon, Star } from "@/components/shared/icon";
+import { InlineText } from "@/components/shared/text";
+import { useUi } from "@/components/shared/ui-context";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu } from "@/components/ui/dropdown-menu";
+import { LENGTHS } from "@/components/shared/action-list";
+import { moveSlot } from "@/lib/data/actions";
+import { newAction } from "@/lib/data/make";
+import { colorOf, mustsOf, nameOfBlock } from "@/lib/data/select";
+import { say, update, useData } from "@/lib/data/store";
+import type { Action, Block, Day, Slot } from "@/lib/data/types";
+import { clock, duration, inSentence } from "@/lib/dates";
+import { dayItems, MenuWord } from "./bits";
+import { blockTimeOn, findHour, leaveDay, openActions } from "./day";
+
+const SHOWN = 6;
+
+/** One Result while the day is being planned: what, why, its musts and its time, all in one place */
+export function PlanRow({ block, day }: { block: Block; day: Day }) {
+  const data = useData();
+  const ui = useUi();
+  const [all, setAll] = useState(false);
+  const slots = blockTimeOn(data, block.id, day);
+  const open = openActions(block);
+  const shown = all ? open : open.slice(0, SHOWN);
+  const edit = (change: (found: Block) => void, merge?: string) =>
+    update(
+      (draft) => {
+        const found = draft.blocks.find((one) => one.id === block.id);
+        if (found) change(found);
+      },
+      { merge },
+    );
+
+  return (
+    <li data-drop={`result:${block.id}`} data-glide={block.id} className={`${colorOf(data, block.categoryId)} border-b border-line py-5 last:border-0`}>
+      <h3>
+        <button type="button" onClick={() => ui.openResult(block.id)} className="press -mx-1.5 max-w-full cursor-pointer rounded-small px-1.5 text-left text-title font-medium text-pretty wrap-anywhere hover:bg-subtle">
+          {nameOfBlock(block)}
+        </button>
+      </h3>
+      <InlineText label={`Why it's a must: ${nameOfBlock(block)}`} placeholder="Why is it a must?" value={block.purpose} onChange={(purpose) => edit((found) => (found.purpose = purpose), `why-${block.id}`)} className="mt-0.5 text-label text-muted" />
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6">
+        {block.categoryId ? <CategoryLabel id={block.categoryId} /> : <CategoryPicker value="" onChange={(id) => edit((found) => (found.categoryId = id))} />}
+        <div className="flex flex-wrap items-center gap-x-4">
+          {slots.map((slot) => (
+            <TimeOf key={slot.id} slot={slot} block={block} day={day} />
+          ))}
+        </div>
+      </div>
+      <div className="mt-1.5">
+        {open.length > 0 && !mustsOf(block).length && <p className="mb-2 text-label text-life-ink">Which of these are musts?</p>}
+        <ul className="flex flex-wrap gap-1.5">
+          {shown.map((action) => (
+            <li key={action.id} className="max-w-full">
+              <MustChip action={action} onToggle={() => edit((found) => found.actions.forEach((one) => one.id === action.id && (one.must = !one.must)))} />
+            </li>
+          ))}
+          {open.length > shown.length && (
+            <li>
+              <button type="button" onClick={() => setAll(true)} className="press min-h-11 cursor-pointer px-2 text-label text-muted hover:text-ink md:min-h-9">
+                {open.length - shown.length} more
+              </button>
+            </li>
+          )}
+          <li className="max-w-full min-w-0">
+            <AddAction bare={!open.length} onAdd={(text) => edit((found) => void found.actions.push(newAction(text)))} />
+          </li>
+        </ul>
+      </div>
+    </li>
+  );
+}
+
+function MustChip({ action, onToggle }: { action: Action; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={action.must}
+      aria-label={`Must: ${action.text}`}
+      onClick={onToggle}
+      className={`press flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-[22px] px-3.5 py-1.5 text-left text-label md:min-h-9 md:rounded-[18px] md:px-3 ${action.must ? "bg-life-soft font-medium" : "text-muted shadow-[inset_0_0_0_1px_var(--aui-border)] hover:text-ink"}`}
+    >
+      <span className={action.must ? "text-must" : ""}>
+        <Star filled={action.must} size={14} />
+      </span>
+      <span className="min-w-0 wrap-anywhere">{action.text || "An action"}</span>
+      <span className="shrink-0 font-normal text-muted tabular-nums">{duration(action.minutes)}</span>
+    </button>
+  );
+}
+
+function AddAction({ bare, onAdd }: { /** No actions yet, so it asks the question */ bare: boolean; onAdd: (text: string) => void }) {
+  const [text, setText] = useState<string | null>(null);
+  const add = () => {
+    if (text?.trim()) onAdd(text.trim());
+  };
+  if (text === null)
+    return (
+      <button type="button" onClick={() => setText("")} className="press flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-2.5 text-label text-muted hover:text-ink md:min-h-9">
+        <Icon name="plus" size={14} />
+        {bare ? "What could get you there?" : "Action"}
+      </button>
+    );
+  return (
+    <span
+      className="block w-72 max-w-full px-2 pt-1.5"
+      onBlur={() => {
+        add();
+        setText(null);
+      }}
+    >
+      <InlineText autoFocus label="New action" placeholder="Something that gets you there" value={text} onChange={setText} className="text-label" />
+    </span>
+  );
+}
+
+/** When a Result has its time. One tap finds a free hour. */
+function TimeOf({ slot, block, day }: { slot: Slot; block: Block; day: Day }) {
+  const name = nameOfBlock(block);
+  const find = (after?: number) => {
+    let found = false;
+    update((draft) => void (found = findHour(draft, slot.id, day, after)));
+    if (!found) say("There's no free time that long. Make it shorter, or choose an hour yourself.");
+  };
+  const items = [
+    { label: slot.start === null ? "Find a free time" : "Another free time", onSelect: () => find(slot.start === null ? undefined : slot.start + 15) },
+    { label: "How long", submenu: LENGTHS.filter((minutes) => minutes >= 15).map((minutes) => ({ label: duration(minutes), checked: minutes === slot.length, onSelect: () => update((draft) => moveSlot(draft, slot.id, { length: minutes })) })) },
+    ...(slot.start === null ? [] : [{ label: "Choose the hour later", onSelect: () => update((draft) => moveSlot(draft, slot.id, { start: null })) }]),
+    { label: `Not ${inSentence(day)}`, divider: true, submenu: dayItems(day, (to) => update((draft) => leaveDay(draft, block.id, day, to), to ? `Moved to ${inSentence(to)}, with its time` : "Its time waits for a new day")) },
+  ];
+  const settled = slot.start !== null;
+  return (
+    <div className="flex items-center gap-2">
+      {!settled && (
+        <Button size="sm" variant="secondary" aria-label={`Find a time for ${name}`} onClick={() => find()}>
+          Find a time
+        </Button>
+      )}
+      <DropdownMenu
+        align="end"
+        title={name.length > 60 ? "This time" : name}
+        items={items}
+        trigger={({ triggerProps }) => (
+          <MenuWord {...triggerProps} aria-label={`${settled ? `${clock(slot.start!)}, ` : ""}${duration(slot.length)} for ${name}. Change`} className="text-ink hover:bg-subtle">
+            {settled && `${clock(slot.start!)}, `}
+            <span className="text-muted">{duration(slot.length)}</span>
+          </MenuWord>
+        )}
+      />
+    </div>
+  );
+}

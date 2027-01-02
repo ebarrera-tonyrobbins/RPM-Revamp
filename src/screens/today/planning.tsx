@@ -1,0 +1,208 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { DayRibbon } from "@/components/shared/day-ribbon";
+import { Icon } from "@/components/shared/icon";
+import { useGlide } from "@/components/shared/motion";
+import { ResultRow } from "@/components/shared/result-row";
+import { SectionTitle } from "@/components/shared/text";
+import { TimeGrid } from "@/components/shared/time-grid";
+import { Tip } from "@/components/shared/tip";
+import { useUi } from "@/components/shared/ui-context";
+import { useMinute } from "@/components/shared/use-now";
+import { Button } from "@/components/ui/button";
+import { dayIn, makeResult } from "@/lib/data/actions";
+import { blockMinutesOn, blocksOn, colorOf, nameOfBlock, slotsOn, weekPlan } from "@/lib/data/select";
+import { say, update, useData } from "@/lib/data/store";
+import type { Day } from "@/lib/data/types";
+import { clock, duration, inSentence, today } from "@/lib/dates";
+import { CHOICES } from "@/lib/product-choices";
+import { Ask } from "./bits";
+import { canJoin, findHour, joinDay, listOf, mustMinutes } from "./day";
+import { CheckIns, Earlier, KeptThoughts } from "./loose-ends";
+import { Moment } from "./moment";
+import { PlanRow } from "./plan-row";
+
+/** A day holds about 3 to 5 Results. Only when it's clearly more do we say so, as plain information. */
+const MANY = 7;
+const SUGGESTED = 4;
+
+/** Planning a day, in the page itself. It grows into the plan, and people can leave whenever they like. */
+export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
+  const data = useData();
+  const ui = useUi();
+  const minute = useMinute();
+  const page = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
+  const [picturing, setPicturing] = useState(false);
+  const results = blocksOn(data, day).filter((block) => !block.achievedOn);
+  const others = canJoin(data, day);
+  const thrive = weekPlan(data, day).thrive;
+  const slots = slotsOn(data, day);
+  const loose = slots.filter((slot) => slot.kind === "block" && slot.start === null);
+  const [hours, setHours] = useState(() => loose.length > 0);
+  const when = inSentence(day);
+  const meetings = slots.filter((slot) => slot.kind === "appointment" && slot.start !== null && (day !== today() || slot.start + slot.length > minute));
+  useGlide(page, [...results, ...others].map((block) => block.id).join());
+
+  const name = (text: string) => update((draft) => joinDay(draft, makeResult(draft, [], { result: text }), day));
+  const findAll = () => {
+    let left = 0;
+    update((draft) => void (left = loose.filter((slot) => !findHour(draft, slot.id, day)).length));
+    if (left) say(left === 1 ? "One didn't fit. It waits at the top of the day." : `${left} didn't fit. They wait at the top of the day.`);
+  };
+  const finish = () => {
+    update((draft) => void (dayIn(draft, day).plannedOn = today()));
+    setPicturing(false);
+    onDone();
+    window.scrollTo({ top: 0 });
+  };
+
+  const minutes = blockMinutesOn(data, day);
+  const musts = mustMinutes(results);
+  return (
+    <div ref={page} className="flex flex-col gap-10">
+      <Ask
+        name={`result-${day}`}
+        small={hello(data.settings.name, day, minute)}
+        question={day === today() && minute > 14 * 60 ? "What do you want from the rest of today?" : `What do you want from ${when}?`}
+        up={Math.min(0.15 + results.length * 0.14, 0.85)}
+        answers={[{ label: `Add it to ${when}`, add: name }]}
+        foot={meetings.length > 0 && `Already set: ${listOf(meetings.slice(0, 4).map((slot) => `${slot.title || "an appointment"} at ${clock(slot.start!)}`))}${meetings.length > 4 ? `, and ${meetings.length - 4} more` : ""}.`}
+        next={
+          results.length > 0 &&
+          !loose.length && (
+            <Button variant="secondary" onClick={() => setPicturing(true)}>
+              Picture it done
+            </Button>
+          )
+        }
+      />
+
+      {results.length > 0 && (
+        <section aria-labelledby="results">
+          <SectionTitle id="results">
+            Your Results <Tip id="musts" />
+          </SectionTitle>
+          <ul>
+            {results.map((block) => (
+              <PlanRow key={block.id} block={block} day={day} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <KeptThoughts day={day} results={results} onPlan />
+      <div className="empty:hidden">
+        <Earlier day={day} />
+        {day === today() && <CheckIns day={day} />}
+      </div>
+
+      {others.length > 0 && (
+        <section aria-labelledby="week">
+          <SectionTitle id="week">
+            {results.length ? "More from this week" : "From this week"} <Tip id="thrive" />
+          </SectionTitle>
+          <ul className="mt-3 flex flex-col gap-5">
+            {(more ? others : others.slice(0, SUGGESTED)).map((block) => (
+              <li key={block.id} data-glide={block.id}>
+                <ResultRow
+                  block={block}
+                  aside={
+                    <Button size="sm" variant="secondary" icon={<Icon name="plus" size={14} />} aria-label={`Add to ${when}: ${nameOfBlock(block)}`} onClick={() => update((draft) => joinDay(draft, block.id, day))}>
+                      Add
+                    </Button>
+                  }
+                >
+                  {thrive.includes(block.id) && "3 to Thrive"}
+                </ResultRow>
+              </li>
+            ))}
+          </ul>
+          {!more && others.length > SUGGESTED && (
+            <Button variant="ghost" size="sm" className="mt-4! -ml-3.5!" onClick={() => setMore(true)}>
+              {`${others.length - SUGGESTED} more`}
+            </Button>
+          )}
+        </section>
+      )}
+
+      {!results.length && !others.length && (
+        <section className="flex flex-col items-start gap-4">
+          <p className="max-w-prose text-title text-pretty text-muted">Say one thing you really want from {when}. It&rsquo;s easier to choose when the week is planned first.</p>
+          <Button variant="secondary" onClick={() => ui.go("/week/plan")}>
+            Plan the week
+          </Button>
+        </section>
+      )}
+
+      {results.length > 0 && (
+        <section aria-labelledby="hours">
+          <SectionTitle
+            id="hours"
+            action={
+              loose.length > 1 && (
+                <Button size="sm" variant="secondary" onClick={findAll}>
+                  {`Find times for all ${loose.length}`}
+                </Button>
+              )
+            }
+          >
+            Your hours <Tip id="blockTime" />
+          </SectionTitle>
+          <div className="mt-2">
+            <DayRibbon day={day} open={hours} onOpen={() => setHours(!hours)} />
+          </div>
+          {hours && <TimeGrid days={[day]} className="mt-3 h-[27rem]" />}
+        </section>
+      )}
+
+      <footer className="flex flex-col items-start gap-5 border-t border-line pt-8">
+        {results.length > 0 ? (
+          <>
+            <p className="max-w-prose text-title text-pretty">
+              {results.length === 1 ? "One Result" : `${results.length} Results`}, {duration(minutes)} of Block Time.
+              <span className="text-muted">
+                {musts > 0 && ` Your musts take ${duration(musts)}.`}
+                {results.length > MANY && " Most days hold 3 to 5 Results."}
+                {minutes > CHOICES.fullDayMinutes && " That's a very full day."}
+              </span>
+            </p>
+            <Button size="lg" onClick={() => setPicturing(true)}>
+              Picture it done
+            </Button>
+          </>
+        ) : (
+          <Button variant="ghost" className="-ml-4!" onClick={finish}>
+            {`Leave ${when} open`}
+          </Button>
+        )}
+      </footer>
+
+      {picturing && (
+        <Moment
+          label="Picture it done"
+          small={day === today() ? "Close your eyes. It's tonight, and you have these." : "Close your eyes. It's tomorrow night, and you have these."}
+          action={day === today() ? "Start the day" : "It's ready"}
+          onAction={finish}
+          onLeave={() => setPicturing(false)}
+        >
+          <ul className="settle-list flex flex-col gap-5">
+            {results.map((block) => (
+              <li key={block.id} className={colorOf(data, block.categoryId)}>
+                <p className={`${results.length > 5 ? "text-title" : "text-heading md:text-result"} font-medium tracking-tight text-pretty wrap-anywhere`}>{nameOfBlock(block)}</p>
+                {block.purpose && <p className="mt-1 max-w-prose text-label text-pretty wrap-anywhere opacity-90 md:text-body">{block.purpose}</p>}
+              </li>
+            ))}
+          </ul>
+        </Moment>
+      )}
+    </div>
+  );
+}
+
+const hello = (name: string, day: Day, minute: number) => {
+  if (day !== today()) return "The hours can wait until the morning.";
+  const time = minute < 12 * 60 ? "Good morning" : minute < 18 * 60 ? "Good afternoon" : "Good evening";
+  return name ? `${time}, ${name}.` : `${time}.`;
+};
