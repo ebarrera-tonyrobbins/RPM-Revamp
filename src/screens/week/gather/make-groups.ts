@@ -1,0 +1,33 @@
+import { categoriesOf } from "@/lib/data/select";
+import type { Category, Data, Thought } from "@/lib/data/types";
+import { areaOf, groupByRules, LIFE_AREAS } from "@/lib/grouping";
+
+/** A group before it's saved. ids are the thoughts that belong together. */
+export type Made = { name: string; ids: string[]; categoryId: string };
+
+/**
+ * Makes groups out of thoughts. This is the one place to swap when AI does it: same thoughts in, same groups out.
+ * It can take its time, and if it throws, nothing has changed yet.
+ */
+export async function makeGroups(data: Data, thoughts: Thought[]): Promise<Made[]> {
+  return groupByRules(thoughts).map((group) => ({ ...group, categoryId: categoryLike(data, group.name) }));
+}
+
+/** The common part of life most of a category's own words are about */
+function aboutOf(category: Category) {
+  const words = [category.vision, ...category.thrive.map((one) => one.text), ...category.oneYear.map((one) => one.text), ...category.ninetyDays.map((one) => one.text)];
+  const found = words.flatMap((text) => areaOf(text)?.name ?? []);
+  const count = (name: string) => found.filter((one) => one === name).length;
+  return [...new Set(found)].sort((a, b) => count(b) - count(a))[0];
+}
+
+/** The person's own category for a common part of life, by its name, or else by what's written in it. Empty unless exactly one fits. */
+function categoryLike(data: Data, name: string) {
+  // "Me" could be any of them
+  if (name === "Me" || !LIFE_AREAS.some((area) => area.name === name)) return "";
+  const all = categoriesOf(data);
+  // "Financial Freedom" is about Finances
+  const named = all.filter((category) => areaOf(category.name)?.name === name || category.name.toLowerCase().includes(name.slice(0, 5).toLowerCase()));
+  const fits = named.length ? named : all.filter((category) => aboutOf(category) === name);
+  return fits.length === 1 ? fits[0].id : "";
+}
