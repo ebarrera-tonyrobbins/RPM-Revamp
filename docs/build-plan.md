@@ -37,10 +37,10 @@ One working draft of the whole product, on branch `build/full-draft`. Started Ja
 | # | Stage | Parts | Status |
 |---|---|---|---|
 | 0 | Foundation | Data shapes, data layer, tokens with dark mode, shared components, frame, addresses, browser tests | done |
-| 1 | Daily loop | Capture, Result opened in full, Today, morning planning, rough day, close the day | in review |
-| 2 | Weekly loop | Everything captured, grouping, guided weekly plan, 3 to Thrive, calendar with day, week and month | building |
-| 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | not started |
-| 4 | Life and proof | My Life, Projects, Leverage, Journal | not started |
+| 1 | Daily loop | Capture, Result opened in full, Today, morning planning, rough day, close the day | done |
+| 2 | Weekly loop | Everything captured, grouping, guided weekly plan, 3 to Thrive, calendar with day, week and month | in review |
+| 3 | First visit | Two or three structures shown to Esteban, then new to RPM, already knows RPM | building |
+| 4 | Life and proof | My Life, Projects, Leverage, Journal | building |
 | 5 | AI | Server route, every step with a by-hand version | not started |
 | 6 | Around it | Import, settings, Learn RPM, search | not started |
 | 7 | Polish | Motion, dark mode, accessibility, empty, error, offline, back after a month | not started |
@@ -52,6 +52,18 @@ Pictures: [one page](pictures/first-visit-1-one-page.jpg), [the other two](pictu
 1. **One page that grows (recommended).** It opens with one sentence: "Right now I want more from my family, health, love..." Picking a word turns the page that color. What they want and why sit at the top from then on. They empty their head below it, the thoughts gather into a few groups, and one becomes the first Result. Then the page turns into Today.
 2. **Inside an empty Today.** The real app from the first second, with the big card waiting for their first words. Most honest about what the app is, but a lot of empty app to face on a first day, and grouping has no natural place.
 3. **Talk first.** They say everything, and the app drafts it all at once. The most striking, but it depends on a microphone and on AI, and it speaks for people before they've found their own words. Talking is part of the first structure too.
+
+## Product choices the course doesn't teach
+
+Ours, so they're easy to change:
+
+- Closing the day moves an unfinished Result to the next day with its whole plan, unless someone picks something else.
+- Time given to a Result starts as long as its musts, between 30 minutes and 2 hours, without a clock hour.
+- A day past the usual most says "a full day" in normal text, with one suggested move.
+- When a Result is reached, its leftover actions become "not needed".
+- From the planning day on, the guided plan suggests next week.
+- Two thoughts make a group. One alone goes to "Everything else".
+- Taking a Result out of a week sends its Block Time to wait for a new day.
 
 ## Open questions and their defaults
 
@@ -79,3 +91,5 @@ Each default is one value in `src/lib/product-choices.ts`.
 - **January 1, 2027:** Foundation in place: data shapes and rules of the method with tests, browser saving behind one interface with undo and cross-tab sync, light and dark tokens, shared components, frame, every address with a placeholder screen. How to build a screen: [building.md](building.md). Stage 1 started.
 - **January 1, 2027:** Capture, the opened Result and the time dialog merged. Stage 2 started alongside the end of Stage 1, since it only needed those three.
 - **January 1, 2027:** Today merged. The daily loop works from start to finish and goes to a separate reviewer.
+- **January 1, 2027:** The daily loop's review found 5 serious problems and about 18 smaller ones. All the serious ones are fixed: typing that got lost between actions, closing the day without asking about the Result, a button that could be misread, opening a closed day again, and reached Results vanishing from the plan. Stage 1 is done. [Pictures](pictures/daily-loop.jpg).
+- **January 1, 2027:** This Week, gathering, 3 to Thrive, the guided plan, the hours and the calendar merged. The weekly loop works from start to finish and goes to a separate reviewer. [Pictures](pictures/weekly-loop.jpg). My Life, Projects, Journal and Leverage started on their own branches.
