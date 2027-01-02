@@ -174,6 +174,8 @@ export type Data = {
   sample: boolean;
   lastSeen: Day;
   settings: Settings;
+  /** What's being written on the first visit, before it becomes thoughts */
+  words: string;
   vision: string;
   purpose: string;
   categories: Category[];

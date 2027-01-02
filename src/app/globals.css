@@ -237,6 +237,24 @@ body {
 .settle-list > :nth-child(3) { animation-delay: 100ms; }
 .settle-list > :nth-child(4) { animation-delay: 150ms; }
 .settle-list > :nth-child(n + 5) { animation-delay: 200ms; }
+/* On the first page the big lines look like writing, not like fields */
+.write .inline-text:focus-within {
+  background: none;
+  box-shadow: 0 2px 0 0 rgb(255 255 255 / 0.75);
+  border-radius: 0;
+}
+/* A word on the first page opens into its color */
+.first-light {
+  animation: open-color 0.8s var(--rpm-ease) both;
+}
+/* Only shows when something else didn't happen first */
+.late {
+  animation: settle 0.45s 2.5s var(--rpm-ease) both;
+}
+@keyframes open-color {
+  from { clip-path: circle(0px at var(--from-x, 50%) var(--from-y, 30%)); }
+  to { clip-path: circle(200vmax at var(--from-x, 50%) var(--from-y, 30%)); }
+}
 /* Something just landed on a day */
 .landed {
   animation: landed 0.5s var(--rpm-ease) both;

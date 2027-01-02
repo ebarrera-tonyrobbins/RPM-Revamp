@@ -17,6 +17,7 @@ import { HandoffSheet } from "@/screens/leverage/handoff-sheet";
 import { ResultSheet } from "@/screens/result";
 import { SearchDialog } from "@/screens/search";
 import { CloseDay } from "@/screens/today/close-day";
+import { AccountNote } from "@/screens/welcome/account-note";
 import { Gate } from "./gate";
 import { Corner, PhoneBar, TopBar } from "./nav";
 import { Banners, Notice } from "./notice";
@@ -76,10 +77,13 @@ function Inside({ children }: { children: ReactNode }) {
     if (openId && !block) dropResult();
   }, [openId, block]);
 
+  // The first visit has no navigation yet. Someone who already uses RPM can bring in their plans from there.
   const welcomed = data.welcomed;
+  const first = path === "/welcome";
+  const allowed = welcomed || first || path === "/import";
   useEffect(() => {
-    if (!welcomed) router.replace("/welcome");
-  }, [welcomed, router]);
+    if (!allowed) router.replace("/welcome");
+  }, [allowed, router]);
 
   // Someone back after a long time starts clear, not under a pile
   const [away, setAway] = useState(() => {
@@ -146,7 +150,8 @@ function Inside({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", press);
   }, [ui]);
 
-  if (!welcomed) return null;
+  if (!allowed) return null;
+  const nav = welcomed && !first;
   const close = () => setOver(null);
   return (
     <UiContext.Provider value={ui}>
@@ -154,10 +159,11 @@ function Inside({ children }: { children: ReactNode }) {
         Skip to the page
       </a>
       <Banners />
-      {data.sample && <SampleNote />}
-      <TopBar />
-      {away ? <BackAgain onDone={() => setAway(false)} /> : children}
-      <PhoneBar />
+      {nav && data.sample && <SampleNote />}
+      {nav && <AccountNote />}
+      {nav && <TopBar />}
+      {away && !first ? <BackAgain onDone={() => setAway(false)} /> : children}
+      {nav && <PhoneBar />}
 
       {block && <ResultSheet key={block.id} id={block.id} onClose={closeResult} />}
       {over?.kind === "capture" && <CaptureSheet day={over.day} onClose={close} />}

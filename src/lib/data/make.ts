@@ -77,6 +77,7 @@ export const emptyData = (): Data => ({
     motion: "system",
     theme: "system",
   },
+  words: "",
   vision: "",
   purpose: "",
   categories: [],

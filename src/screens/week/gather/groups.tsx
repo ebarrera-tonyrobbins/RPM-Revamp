@@ -15,7 +15,7 @@ import { ThoughtRow } from "./thought-row";
 export type From = { groupId: string } | { thoughtId: string };
 
 /** The thoughts in their groups. Drag one to another group, by mouse or after a short press, or use its menu or the arrow keys. */
-export function Groups({ box, groups, loose, week, pile, onResult }: { /** What the thoughts move in */ box: RefObject<HTMLDivElement | null>; groups: { group: Group; thoughts: Thought[] }[]; loose: Thought[]; week: Day; /** They were just gathered, so they start as a pile, here in this box */ pile: { x: number; y: number } | null; onResult: (from: From) => void }) {
+export function Groups({ box, groups, loose, week, pile, onResult, start }: { /** What the thoughts move in */ box: RefObject<HTMLDivElement | null>; groups: { group: Group; thoughts: Thought[] }[]; loose: Thought[]; week: Day; /** They were just gathered, so they start as a pile, here in this box */ pile: { x: number; y: number } | null; onResult: (from: From) => void; /** Other words for the button, and the group it's most likely about */ start?: { label: string; likely?: string } }) {
   const [opened, setOpened] = useState(0);
   const [said, setSaid] = useState("");
   const places = groups.map(({ group }) => group);
@@ -69,7 +69,7 @@ export function Groups({ box, groups, loose, week, pile, onResult }: { /** What 
       )}
       <div className="grid grid-cols-1 gap-x-12 gap-y-12 pt-5 @min-[38rem]:grid-cols-2 @min-[60rem]:grid-cols-3">
         {groups.map(({ group, thoughts }) => (
-          <GroupCard key={group.id} group={group} thoughts={thoughts} week={week} row={row} onMore={() => setOpened(opened + 1)} onResult={() => onResult({ groupId: group.id })} />
+          <GroupCard key={group.id} group={group} thoughts={thoughts} week={week} row={row} onMore={() => setOpened(opened + 1)} onResult={() => onResult({ groupId: group.id })} start={start} />
         ))}
         <div data-drop="new" className={`-m-3 self-start rounded-card p-3 arriving`}>
           <button type="button" onClick={() => update((draft) => void addGroup(draft), "A new group")} className="press -mx-2 flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-2 text-label text-muted hover:bg-subtle hover:text-ink">

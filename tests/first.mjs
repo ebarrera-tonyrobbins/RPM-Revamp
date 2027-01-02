@@ -1,0 +1,57 @@
+// Walks the first visit and takes pictures.  node tests/first.mjs <folder>   WIDTHS, THEME, PORT
+import { chromium } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+const out = process.argv[2];
+mkdirSync(out, { recursive: true });
+const base = `http://localhost:${process.env.PORT ?? 3210}`;
+const browser = await chromium.launch({ channel: "chrome" });
+await Promise.all(
+  (process.env.WIDTHS ?? "1440,390").split(",").map(Number).map(async (width) => {
+    const phone = width < 768;
+    const page = await (await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, hasTouch: phone, isMobile: phone, colorScheme: process.env.THEME ?? "light" })).newPage();
+    page.on("console", (m) => m.type() === "error" && console.log(width, m.text().slice(0, 300)));
+    page.on("pageerror", (e) => console.log(width, e.message));
+    const shot = (name) => page.screenshot({ path: `${out}/${name}-${width}.png` });
+    await page.clock.setFixedTime(new Date("2027-01-06T09:10:00"));
+    await page.goto(`${base}/welcome`);
+    await page.waitForTimeout(900);
+    await shot("1-start");
+    await page.getByRole("button", { name: "family" }).click();
+    await page.waitForTimeout(260);
+    await shot("2-opening");
+    await page.waitForTimeout(900);
+    await shot("3-want");
+    await page.keyboard.type("My kids feel that I'm really here");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("They're only little once, and I don't want to miss it");
+    await page.waitForTimeout(400);
+    await shot("3b-why");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Plan spring break with the kids, call the school about Johnny, write Andre's review, run before work, book the dentist, send the client the proposal, buy a gift for my sister, fix the kitchen light, sleep more, learn guitar");
+    await page.waitForTimeout(700);
+    await shot("4-words");
+    await page.getByRole("button", { name: "That's everything" }).click();
+    await page.waitForTimeout(420);
+    await shot("5-apart");
+    await page.waitForTimeout(650);
+    await shot("6-pile");
+    await page.waitForTimeout(2600);
+    await shot("7-groups");
+    await page.getByRole("button", { name: /^Start with this one/ }).first().click();
+    await page.waitForTimeout(900);
+    await shot("8-result");
+    if (phone) await page.getByRole("textbox", { name: /^Result:/ }).click();
+    await page.keyboard.type("A spring break we'll talk about for years");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Johnny leaves for college in three summers");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: /^(Make .* a must|Must: )/ }).first().click();
+    await page.waitForTimeout(500);
+    await shot("9-answered");
+    await page.getByRole("button", { name: /^Put it in/ }).click();
+    await page.waitForURL(/today/);
+    await page.waitForTimeout(1500);
+    await shot("10-today");
+  }),
+);
+await browser.close();

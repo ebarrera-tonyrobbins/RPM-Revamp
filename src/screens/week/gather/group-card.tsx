@@ -19,7 +19,7 @@ import { nameOfGroup, resultsToJoin } from "./thought-menu";
 const SHOWN = 6;
 
 /** A few thoughts that belong together, on their way to becoming one Result */
-export function GroupCard({ group, thoughts, week, onResult, onMore, row }: { group: Group; thoughts: Thought[]; week: Day; onResult: () => void; /** Its height is about to change */ onMore: () => void; row: (thought: Thought) => ReactNode }) {
+export function GroupCard({ group, thoughts, week, onResult, onMore, row, start }: { group: Group; thoughts: Thought[]; week: Day; onResult: () => void; /** Its height is about to change */ onMore: () => void; row: (thought: Thought) => ReactNode; start?: { label: string; likely?: string } }) {
   const data = useData();
   const [all, setAll] = useState(false);
   const edit = (next: Partial<Group>, merge?: string) =>
@@ -81,8 +81,8 @@ export function GroupCard({ group, thoughts, week, onResult, onMore, row }: { gr
       {thoughts.length > 0 && (
         <div className="arriving mt-3 flex min-h-11 items-center justify-between gap-5 [&>.ui-button]:shrink-0">
           {group.name !== LOOSE && (
-            <Button size="sm" variant="secondary" aria-label={`Turn ${name} into a Result`} onClick={onResult}>
-              Turn into a Result
+            <Button size="sm" variant={start?.likely === group.id ? "primary" : "secondary"} aria-label={start ? `${start.label}: ${name}` : `Turn ${name} into a Result`} onClick={onResult}>
+              {start?.label ?? "Turn into a Result"}
             </Button>
           )}
           {CHOICES.groupsShowCategory && findCategory(data, group.categoryId) && (

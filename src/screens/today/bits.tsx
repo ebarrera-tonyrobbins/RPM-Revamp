@@ -4,7 +4,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { Lit } from "@/components/shared/lit";
 import { InlineText } from "@/components/shared/text";
 import { Icon } from "@/components/shared/icon";
-import { useDictation } from "@/components/shared/use-dictation";
+import { TalkLine, useTalk } from "@/components/shared/talk";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, type DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
@@ -64,7 +64,7 @@ type AskProps = {
 export function Ask({ name, small, question, more, up, answers, foot, next, ready = false, className = "" }: AskProps) {
   const id = useId();
   const [text, setText] = useKept(name);
-  const talk = useDictation((heard) => setText(text ? `${text} ${heard}` : capital(heard)));
+  const talk = useTalk((heard) => setText(text ? `${text} ${heard}` : capital(heard)));
   const [first] = useState(ready);
   useEffect(() => {
     if (first && hasKeyboard()) document.getElementById(id)?.focus({ preventScroll: true });
@@ -86,11 +86,7 @@ export function Ask({ name, small, question, more, up, answers, foot, next, read
         </div>
         {talk.can && <IconButton variant="ghost" className="shrink-0" aria-pressed={talk.on} label={talk.on ? "Stop listening" : "Say it instead"} icon={<Icon name={talk.on ? "stop" : "mic"} size={18} />} onClick={talk.toggle} />}
       </div>
-      {(talk.on || talk.problem) && (
-        <p role="status" className="text-label">
-          {talk.problem || talk.saying || "Listening"}
-        </p>
-      )}
+      <TalkLine talk={talk} />
       {text.trim() ? (
         <div className="flex flex-wrap gap-2">
           {answers.map((answer) => (

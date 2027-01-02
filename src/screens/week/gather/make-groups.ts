@@ -15,9 +15,12 @@ export async function makeGroups(data: Data, thoughts: Thought[]): Promise<Made[
     .map((category) => ({ name: category.name, categoryId: category.id, ids: thoughts.filter((thought) => thought.categoryId === category.id).map((thought) => thought.id) }))
     .filter((group) => group.ids.length > 1);
   const taken = new Set(own.flatMap((group) => group.ids));
-  const rest = groupByRules(thoughts.filter((thought) => !taken.has(thought.id))).map((group) => ({ ...group, categoryId: categoryLike(data, group.name) }));
+  const rest = groupByRules(thoughts.filter((thought) => !taken.has(thought.id))).map((group) => ({ ...group, categoryId: likeCategory(data, group.name) }));
   return [...own, ...rest];
 }
+
+/** Other everyday names for the common parts of life */
+const SAME: Record<string, string> = { Love: "Relationship", Money: "Finances", Work: "Career" };
 
 /** The common part of life most of a category's own words are about */
 function aboutOf(category: Category) {
@@ -28,12 +31,12 @@ function aboutOf(category: Category) {
 }
 
 /** The person's own category for a common part of life, by its name, or else by what's written in it. Empty unless exactly one fits. */
-function categoryLike(data: Data, name: string) {
+export function likeCategory(data: Data, name: string) {
   // "Me" could be any of them
   if (name === "Me" || !LIFE_AREAS.some((area) => area.name === name)) return "";
   const all = categoriesOf(data);
   // "Financial Freedom" is about Finances
-  const named = all.filter((category) => areaOf(category.name)?.name === name || category.name.toLowerCase().includes(name.slice(0, 5).toLowerCase()));
+  const named = all.filter((category) => areaOf(category.name)?.name === name || SAME[category.name] === name || category.name.toLowerCase().includes(name.slice(0, 5).toLowerCase()));
   const fits = named.length ? named : all.filter((category) => aboutOf(category) === name);
   return fits.length === 1 ? fits[0].id : "";
 }
