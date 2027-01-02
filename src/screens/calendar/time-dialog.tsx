@@ -5,6 +5,7 @@ import { CategoryLabel, CategoryPicker } from "@/components/shared/category";
 import { Icon } from "@/components/shared/icon";
 import { InlineText } from "@/components/shared/text";
 import { Tip } from "@/components/shared/tip";
+import { MIDNIGHT } from "@/components/shared/time-grid/layout";
 import { useUi } from "@/components/shared/ui-context";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
   const data = useData();
   const room = useKeyboardRoom();
   const done = useRef<HTMLButtonElement>(null);
-  const [draft, setDraft] = useState<Slot>(() => given ?? { id: newId(), kind: "block", blockId: null, title: "", day, start, length: 60 });
+  const [draft, setDraft] = useState<Slot>(() => given ?? { id: newId(), kind: "block", blockId: null, title: "", day, start, length: Math.min(60, MIDNIGHT - (start ?? 0)) });
   const [fresh, setFresh] = useState<Pick<Block, "result" | "purpose" | "categoryId"> | null>(null);
   const saved = data.slots.find((one) => one.id === draft.id);
   // Opened for something that's gone by now, for example after Undo
@@ -48,8 +49,8 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
 
   const change = (next: Partial<Slot>) => {
     const all = { ...slot, ...next };
-    // Time ends when the calendar's day does
-    if (all.start !== null) all.length = Math.min(all.length, CHOICES.dayEnds - all.start);
+    // Time ends when the day does
+    if (all.start !== null) all.length = Math.min(all.length, MIDNIGHT - all.start);
     if (!saved) return setDraft(all);
     update(
       (state) => {
@@ -103,7 +104,7 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
       }
     >
       <div className="flex flex-col gap-6">
-        {!saved && !given && (
+        {!saved && !given?.blockId && (
           <SegmentedControl
             fullWidth
             aria-label="What kind of time"
@@ -120,7 +121,7 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
           <div className="text-heading font-medium tracking-tight">
             <InlineText label="What is it?" placeholder="What is it?" value={slot.title} onChange={(title) => change({ title })} />
           </div>
-        ) : block && (saved || given) ? (
+        ) : block && (saved || given?.blockId) ? (
           <TheResult block={block} onClose={onClose} link={Boolean(saved)} />
         ) : (
           <ChooseResult slot={slot} fresh={fresh} onFresh={setFresh} onChoose={(blockId) => change({ blockId })} />
@@ -133,8 +134,6 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
               <TimePicker
                 label="Time"
                 placeholder={mine ? "No hour" : "Choose"}
-                min={hhmm(CHOICES.dayStarts)}
-                max={hhmm(CHOICES.dayEnds - 15)}
                 disabled={slot.day === null}
                 value={slot.start === null ? null : hhmm(slot.start)}
                 onChange={(value) => (value || mine) && change({ start: value ? minutes(value) : null })}
@@ -154,7 +153,7 @@ export function TimeDialog({ day, start, slot: given, onClose }: TimeDialogProps
               label="Length"
               value={String(slot.length)}
               options={[...new Set([...LENGTHS, slot.length])]
-                .filter((length) => slot.start === null || slot.start + length <= CHOICES.dayEnds)
+                .filter((length) => slot.start === null || slot.start + length <= MIDNIGHT)
                 .sort((a, b) => a - b)
                 .map((length) => ({ value: String(length), label: duration(length) }))}
               onChange={(value) => change({ length: Number(value) })}
