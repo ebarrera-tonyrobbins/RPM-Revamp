@@ -13,7 +13,7 @@ import { nameOfBlock, openBlocks } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
 import type { Block, Project } from "@/lib/data/types";
 import { inSentence } from "@/lib/dates";
-import { Fold } from "@/screens/week/three/fold";
+import { Fold } from "@/components/shared/fold";
 import { useKept } from "@/screens/today/bits";
 import { addResult, joinProject, placeAt } from "../data/changes";
 import { partsOf } from "../data/read";

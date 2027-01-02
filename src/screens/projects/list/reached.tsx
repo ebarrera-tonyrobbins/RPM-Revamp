@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { colorOf } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import { inSentence } from "@/lib/dates";
-import { Fold } from "@/screens/week/three/fold";
+import { Fold } from "@/components/shared/fold";
 import { planOf } from "../data/changes";
 import { nameOfProject, planId } from "../data/read";
 import { usePlan } from "./start";

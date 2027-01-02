@@ -53,7 +53,7 @@ export const newCategory = (extra: Partial<Category> = {}): Category => ({
   ...extra,
 });
 
-export const newProject = (extra: Partial<Project> = {}): Project => ({ id: newId(), categoryId: "", result: "", purpose: "", by: null, achievedOn: null, ...extra });
+export const newProject = (extra: Partial<Project> = {}): Project => ({ id: newId(), categoryId: "", result: "", purpose: "", by: null, achievedOn: null, ideas: [], ...extra });
 
 export const newWeek = (): WeekPlan => ({ blockIds: [], thrive: [], ahead: [], missed: "", step: null, plannedOn: null });
 export const newDay = (): DayPlan => ({ blockIds: [], plannedOn: null, rough: false, closedOn: null, learned: "", who: "", before: null, closing: null });

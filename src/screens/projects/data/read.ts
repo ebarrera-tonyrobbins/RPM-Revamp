@@ -3,23 +3,22 @@ import type { Action, Block, Data, Day, Project, Slot } from "@/lib/data/types";
 import { format, minuteNow } from "@/lib/dates";
 
 /*
- * Questions about a project. It keeps three kinds of things, all as blocks with its projectId, so nothing else has to change:
- *   ideas    what came out of their head and has no place yet. They sit in one quiet block, set aside from every plan.
+ * Questions about a project. It keeps three kinds of things:
+ *   ideas    what came out of their head and has no place yet. They're on the project itself.
  *   groups   ideas that belong together and don't say what's wanted yet: a block without a Result.
  *   Results  everything that has its words.
  */
-export const ideasId = (projectId: string) => `${projectId}-ideas`;
 export const planId = (projectId: string) => `plan-${projectId}`;
 export const nameOfProject = (project: Project) => project.result.trim() || "A project without a name";
 export const openProjects = (data: Data) => data.projects.filter((project) => !project.achievedOn);
 
 /** shaping is the group someone is writing in right now. It stays a group until they're done. */
 export function partsOf(data: Data, project: Project, shaping: string | null = null) {
-  const all = projectBlocks(data, project).filter((block) => block.id !== ideasId(project.id));
+  const all = projectBlocks(data, project);
   const isGroup = (block: Block) => !block.achievedOn && (block.id === shaping || !block.result.trim());
   const results = all.filter((block) => !isGroup(block));
   return {
-    ideas: data.blocks.find((block) => block.id === ideasId(project.id))?.actions ?? [],
+    ideas: project.ideas,
     groups: all.filter(isGroup),
     results,
     open: results.filter((block) => !block.achievedOn && !block.resting),

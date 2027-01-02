@@ -1,9 +1,9 @@
 import { removeBlock } from "@/lib/data/actions";
 import { newAction, newBlock, newProject, newThought } from "@/lib/data/make";
 import { projectBlocks } from "@/lib/data/select";
-import type { Action, Block, Data, Project, SavedPlan } from "@/lib/data/types";
+import type { Action, Data, Project, SavedPlan } from "@/lib/data/types";
 import { today } from "@/lib/dates";
-import { ideasId, partsOf, planId } from "./read";
+import { partsOf, planId } from "./read";
 
 /* What can happen to a project. Each one changes a draft, like in lib/data/actions. */
 
@@ -24,16 +24,7 @@ export function changeCategory(draft: Data, id: string, categoryId: string) {
 
 /* ---- Thoughts inside a project ---- */
 
-/** The block that keeps thoughts without a place. It's set aside, so it stays out of every plan. */
-function keeper(draft: Data, projectId: string): Block {
-  const there = blockOf(draft, ideasId(projectId));
-  if (there) return Object.assign(there, { resting: true });
-  // This Week lists what's set aside, so it says what it is
-  const made = newBlock({ id: ideasId(projectId), projectId, categoryId: find(draft, projectId).categoryId, result: "Thoughts for a project", purpose: "They wait there until they become Results.", resting: true });
-  draft.blocks.push(made);
-  return made;
-}
-export const addIdeas = (draft: Data, projectId: string, texts: string[]) => void keeper(draft, projectId).actions.unshift(...texts.map((text) => newAction(text)));
+export const addIdeas = (draft: Data, projectId: string, texts: string[]) => void find(draft, projectId).ideas.unshift(...texts.map((text) => newAction(text)));
 
 function newGroup(draft: Data, projectId: string, actions: Action[]): string {
   const made = newBlock({ projectId, categoryId: find(draft, projectId).categoryId, resting: true, actions });
@@ -44,14 +35,15 @@ export const addGroup = (draft: Data, projectId: string) => newGroup(draft, proj
 
 /** Takes thoughts from where they are. A group that ends up empty goes away with them. */
 export function takeIdeas(draft: Data, projectId: string, ids: string[]): Action[] {
-  const taken: Action[] = [];
-  const { groups } = partsOf(draft, find(draft, projectId));
-  for (const block of [keeper(draft, projectId), ...groups]) {
+  const project = find(draft, projectId);
+  const taken = project.ideas.filter((idea) => ids.includes(idea.id));
+  project.ideas = project.ideas.filter((idea) => !ids.includes(idea.id));
+  for (const block of partsOf(draft, project).groups) {
     const mine = block.actions.filter((action) => ids.includes(action.id));
-    if (!mine.length && block.id !== ideasId(projectId)) continue;
+    if (!mine.length) continue;
     taken.push(...mine);
     block.actions = block.actions.filter((action) => !ids.includes(action.id));
-    if (!block.actions.length && (block.id === ideasId(projectId) || !block.purpose.trim())) removeBlock(draft, block.id);
+    if (!block.actions.length && !block.purpose.trim()) removeBlock(draft, block.id);
   }
   return taken;
 }
@@ -59,7 +51,7 @@ export function takeIdeas(draft: Data, projectId: string, ids: string[]): Action
 export function moveIdeas(draft: Data, projectId: string, ids: string[], to: string) {
   const taken = takeIdeas(draft, projectId, ids);
   if (to === "new") newGroup(draft, projectId, taken);
-  else if (to === "loose") keeper(draft, projectId).actions.push(...taken);
+  else if (to === "loose") find(draft, projectId).ideas.push(...taken);
   else blockOf(draft, to)?.actions.push(...taken);
 }
 export function settleIdeas(draft: Data, projectId: string, groups: string[][]) {
@@ -69,7 +61,7 @@ export function settleIdeas(draft: Data, projectId: string, groups: string[][]) 
 export function ungroup(draft: Data, projectId: string, id?: string) {
   for (const group of partsOf(draft, find(draft, projectId)).groups) {
     if (id && group.id !== id) continue;
-    if (group.actions.length) keeper(draft, projectId).actions.push(...group.actions);
+    if (group.actions.length) find(draft, projectId).ideas.push(...group.actions);
     removeBlock(draft, group.id);
   }
 }
@@ -137,7 +129,7 @@ export function removeProject(draft: Data, id: string, everything = false) {
     results.forEach((block) => leaveProject(draft, block.id));
     draft.thoughts.unshift(...[...ideas, ...groups.flatMap((group) => group.actions)].map((idea) => newThought(idea.text)));
   }
-  [ideasId(id), ...groups.map((group) => group.id)].forEach((one) => removeBlock(draft, one));
+  groups.forEach((group) => removeBlock(draft, group.id));
   draft.projects = draft.projects.filter((one) => one.id !== id);
 }
 

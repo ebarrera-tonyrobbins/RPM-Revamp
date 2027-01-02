@@ -61,6 +61,8 @@ export type Project = {
   purpose: string;
   by: Day | null;
   achievedOn: Day | null;
+  /** What came out of their head for it and has no place yet. It becomes part of its smaller Results. */
+  ideas: Action[];
   importId?: string;
 };
 

@@ -24,8 +24,7 @@ const at = (page: Page, name: "result" | "why" | "idea") => page.locator(`[id^='
 /** One project with thoughts that are still loose */
 const withThoughts = (texts = THOUGHTS): Data => {
   const data: Data = { ...emptyData(), welcomed: true };
-  data.projects = [newProject({ id: "wedding", categoryId: data.categories[0]?.id ?? "", result: "Create the wedding of a lifetime", purpose: "A remarkable start to our marriage." })];
-  data.blocks = [newBlock({ id: "wedding-ideas", projectId: "wedding", resting: true, result: "Thoughts for a project", actions: texts.map((text) => newAction(text)) })];
+  data.projects = [newProject({ id: "wedding", categoryId: data.categories[0]?.id ?? "", result: "Create the wedding of a lifetime", purpose: "A remarkable start to our marriage.", ideas: texts.map((text) => newAction(text)) })];
   return data;
 };
 

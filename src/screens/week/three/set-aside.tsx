@@ -10,7 +10,8 @@ import { Fold } from "@/components/shared/fold";
 /** What was set aside, at the very end. Nothing in here is lost, and all of it can come back. */
 export function SetAside() {
   const data = useData();
-  const blocks = data.blocks.filter((block) => block.resting && !block.achievedOn);
+  // Thoughts that are still gathering inside a project stay there
+  const blocks = data.blocks.filter((block) => block.resting && !block.achievedOn && !(block.projectId && !block.result.trim()));
   const thoughts = data.thoughts.filter((thought) => thought.resting);
   if (!blocks.length && !thoughts.length) return null;
   const back = (name: string, run: () => void) => (
