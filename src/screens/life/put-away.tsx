@@ -4,7 +4,7 @@ import { Dot } from "@/components/shared/category";
 import { useUi } from "@/components/shared/ui-context";
 import { Button } from "@/components/ui/button";
 import { update, useData } from "@/lib/data/store";
-import { Fold } from "@/screens/week/three/fold";
+import { Fold } from "@/components/shared/fold";
 import { edit, isBare, nameOfPart, remove } from "./parts";
 
 /** Parts of life that aren't in use now. Everything in them is still there. */

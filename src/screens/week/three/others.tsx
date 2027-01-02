@@ -14,7 +14,7 @@ import { CHOICES } from "@/lib/product-choices";
 import { hasBoth, joinWeek, unfinished } from "../gather/changes";
 import { MakeResult } from "../gather/make-result";
 import { addToTop, leaveWeek, topOf } from "./changes";
-import { Fold } from "./fold";
+import { Fold } from "@/components/shared/fold";
 
 export const FULL = `${CHOICES.thriveMost === 5 ? "Five" : CHOICES.thriveMost} is the most for one week. Take one out first.`;
 

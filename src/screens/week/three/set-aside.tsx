@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { rest } from "@/lib/data/actions";
 import { nameOfBlock } from "@/lib/data/select";
 import { update, useData } from "@/lib/data/store";
-import { Fold } from "./fold";
+import { Fold } from "@/components/shared/fold";
 
 /** What was set aside, at the very end. Nothing in here is lost, and all of it can come back. */
 export function SetAside() {
