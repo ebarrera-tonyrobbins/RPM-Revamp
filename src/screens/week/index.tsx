@@ -8,6 +8,7 @@ import { useUi } from "@/components/shared/ui-context";
 import { useToday } from "@/components/shared/use-now";
 import { Button } from "@/components/ui/button";
 import { EmptyNote, SectionTitle } from "@/components/shared/text";
+import { Tip } from "@/components/shared/tip";
 import { blocksInWeek, weekPlan } from "@/lib/data/select";
 import { useData } from "@/lib/data/store";
 import type { Day } from "@/lib/data/types";
@@ -77,7 +78,9 @@ export function WeekScreen() {
         <section className="empty:hidden">
           {results > 0 && (
             <>
-              <SectionTitle>Results for {name}</SectionTitle>
+              <SectionTitle>
+                Results for {name} <Tip id="blockTime" />
+              </SectionTitle>
               <div className="mt-2">
                 <Hours week={week} brief={(block) => !choosing && topOf(data, week).includes(block)} more={(block) => !past && !choosing && !block.achievedOn && <More block={block} week={week} name={name} />} />
               </div>

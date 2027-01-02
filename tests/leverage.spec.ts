@@ -8,7 +8,7 @@ const press = (page: Page, name: RegExp | string) => page.getByRole("button", { 
 const sheet = (page: Page) => page.getByRole("dialog").last();
 const action = async (page: Page, blockId: string, id: string) => (await saved(page)).blocks.find((one) => one.id === blockId)?.actions.find((one) => one.id === id)?.status;
 const handAction = async (page: Page) => {
-  await open(page, "/today?result=john");
+  await open(page, "/learn?result=john");
   await press(page, /^More for Cook/);
   await page.getByRole("menuitem", { name: /Hand it to someone/ }).click();
 };
@@ -72,7 +72,7 @@ test("a whole Result goes to someone new, by keyboard", async ({ page }) => {
 });
 
 test("the focus goes back to where the sheet was opened from, also over a Result", async ({ page }) => {
-  await open(page, "/today?result=sales");
+  await open(page, "/learn?result=sales");
   const from = page.getByRole("button", { name: "With Ana" });
   await from.focus();
   await page.keyboard.press("Enter");
@@ -82,7 +82,7 @@ test("the focus goes back to where the sheet was opened from, also over a Result
 });
 
 test("another day to check in, from the calendar", async ({ page }) => {
-  await open(page, "/today?result=sales");
+  await open(page, "/learn?result=sales");
   await press(page, "With Ana");
   const word = sheet(page).getByRole("button", { name: "Another day" });
   await word.click();
@@ -174,7 +174,7 @@ test("a whole Result that came back is only reached when its owner says so", asy
 });
 
 test("taking it back opens the action again, and Undo gives it back", async ({ page }) => {
-  await open(page, "/today?result=sales");
+  await open(page, "/learn?result=sales");
   await press(page, "With Ana");
   await press(page, "Take it back");
   await expect.poll(() => action(page, "sales", "proposal")).toBe("open");
@@ -185,7 +185,7 @@ test("taking it back opens the action again, and Undo gives it back", async ({ p
 });
 
 test("a hand-off can change: who, why and when", async ({ page }) => {
-  await open(page, "/today?result=sales");
+  await open(page, "/learn?result=sales");
   await press(page, "With Ana");
   await page.getByRole("textbox", { name: /^Why it matters/ }).fill("You know this client best.");
   await press(page, "With Ana. Change");
@@ -229,7 +229,7 @@ test("nothing sticks out of the sheet, however long the words", async ({ page })
   data.blocks.find((one) => one.id === "sales")!.actions.find((one) => one.id === "proposal")!.text = "Supercalifragilistic".repeat(8);
   await open(page, "/leverage", data);
   await fitsAcross(page);
-  await page.goto("/today?result=sales");
+  await page.goto("/learn?result=sales");
   await press(page, /^With Anastasia/);
   for (const width of [768, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -239,7 +239,7 @@ test("nothing sticks out of the sheet, however long the words", async ({ page })
 });
 
 test("a message in someone's own words is still there tomorrow", async ({ page }) => {
-  await open(page, "/today?result=sales");
+  await open(page, "/learn?result=sales");
   await press(page, "With Ana");
   const message = page.getByRole("textbox", { name: "Your message to Ana" });
   await message.fill("Ana, could you look at this one?");
@@ -254,7 +254,7 @@ test("a whole Result with someone else stops asking for this person's time, and 
   data.handoffs = [];
   const time = data.slots.filter((slot) => slot.blockId === "john" && slot.kind === "block");
   expect(time.length).toBeGreaterThan(0);
-  await open(page, "/today?result=john", data);
+  await open(page, "/learn?result=john", data);
   await page.getByRole("button", { name: "More for this Result" }).click();
   await page.getByRole("menuitem", { name: /Hand/ }).first().click();
   await sheet(page).getByRole("button", { name: "Dana" }).click();

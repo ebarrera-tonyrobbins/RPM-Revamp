@@ -225,3 +225,11 @@ test("no tour starts by itself", async ({ page }) => {
   await page.waitForTimeout(500);
   await expect(line(page)).toHaveCount(0);
 });
+
+test("a tip leads on to its page in Learn RPM", async ({ page }) => {
+  await open(page, "/learn?result=kids");
+  await page.getByRole("button", { name: "About: A menu, not a list" }).last().click();
+  await page.getByRole("button", { name: "Read more" }).click();
+  await expect(page).toHaveURL(/\/learn\/[a-z-]+$/i);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

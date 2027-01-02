@@ -79,6 +79,7 @@ export function ResultSheet({ id, onClose }: ResultSheetProps) {
               <div className={`min-w-0 flex-1 ${block.role ? "pl-1.5" : ""}`}>
                 <InlineText label="Who am I being?" placeholder="Who am I being?" value={block.role} onChange={(role) => set({ role }, "role")} className={block.role ? "font-medium" : ""} />
               </div>
+              {!block.role && <Tip id="roles" />}
             </div>
           </div>
         </Lit>

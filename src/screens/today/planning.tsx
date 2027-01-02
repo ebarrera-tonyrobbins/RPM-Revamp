@@ -126,9 +126,12 @@ export function Planning({ day, onDone }: { day: Day; onDone: () => void }) {
           results.length > 0 &&
           !loose.length &&
           !planned && (
-            <Button variant="secondary" onClick={() => setPicturing(true)}>
-              Picture it done
-            </Button>
+            <span className="flex items-center gap-1">
+              <Button variant="secondary" onClick={() => setPicturing(true)}>
+                Picture it done
+              </Button>
+              <Tip id="picture" />
+            </span>
           )
         }
       />

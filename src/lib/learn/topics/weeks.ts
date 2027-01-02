@@ -17,7 +17,7 @@ export const WEEKS: Part[] = [
         ],
         tracks: ["6.2", "6.5", "8.5"],
         also: "brain dump inbox ideas thoughts list write down remember overwhelmed mind",
-        tips: ["capture", "sorted"],
+        tips: ["capture", "sorted", "sortedByAi"],
       },
       {
         id: "chunking",
